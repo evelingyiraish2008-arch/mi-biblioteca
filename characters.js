@@ -21,7 +21,6 @@ function characterSheetHtml(workId, charId) {
     const pairs = characterPairs(w, c);
     const others = (w.characters || []).filter(o => o.id !== c.id && !pairs.includes(o));
     const scenes = c.scenes || [];
-    const realCouples = pairs.flatMap(o => couplesForCharacters(c, o, appData.couples).map(k => ({ k, o })));
     const lock = isLocked(w);
     return `<div class="char-sheet">
         <div class="char-head">
@@ -49,7 +48,6 @@ function characterSheetHtml(workId, charId) {
         <div class="detail-section"><div class="detail-section-title">💕 Con quién forma pareja</div>
             ${pairs.length ? `<div class="tag-list">${pairs.map(o => `<span class="chip char-pair"><button type="button" class="link-btn" data-act="char-open" data-id="${w.id}" data-item="${o.id}">${esc(o.name)}</button>
                 ${lock ? '' : `<button type="button" class="icon-btn sm" data-act="char-pair-del" data-id="${w.id}" data-item="${c.id}" data-other="${o.id}" aria-label="Quitar la pareja con ${esc(o.name)}">✕</button>`}</span>`).join('')}</div>` : '<p class="hint">Sin pareja apuntada.</p>'}
-            ${realCouples.length ? `<p class="hint">${realCouples.map(({ k, o }) => `Quienes los interpretan son pareja en la vida real: <button type="button" class="link-btn" data-act="char-couple" data-id="${k.id}">💕 ${esc(coupleTitle(k))}</button>`).join('<br>')}</p>` : ''}
             ${lock || !others.length ? '' : `<select class="text-input" id="charPairPick" data-work="${w.id}" data-item="${c.id}"><option value="">＋ Formar pareja con…</option>${others.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>`}</div>
     </div>`;
 }
@@ -59,7 +57,6 @@ function openCharacterDetail(workId, charId) {
 }
 FEATURE_ACTIONS['char-open'] = (id, el) => openCharacterDetail(id, el.dataset.item);
 FEATURE_ACTIONS['char-close-open'] = id => { closeModal('sheetModal'); openDetail(id); };
-FEATURE_ACTIONS['char-couple'] = id => openCoupleDetail(id);
 const editCharacter = (el, fn, msg, label) => {
     const { w, c } = getCharacter(el.dataset.id || el.dataset.work, el.dataset.item);
     if (!w || !c || isLocked(w)) return;

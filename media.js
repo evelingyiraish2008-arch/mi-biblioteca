@@ -389,7 +389,7 @@ function applyProfileBanner() {
 
 // Cambiar el banner desde la ficha, sin abrir el formulario de edición
 let quickBannerTarget = null;
-const BANNER_KINDS = () => ({ works: ['obra', getWorkById, r => r.title], persons: ['persona', getPersonById, r => r.name], couples: ['pareja', getCoupleById, r => r.name], collections: ['colección', getCollectionById, r => r.name] });
+const BANNER_KINDS = () => ({ works: ['obra', getWorkById, r => r.title], persons: ['persona', getPersonById, r => r.name], collections: ['colección', getCollectionById, r => r.name] });
 function openBannerSheet(kind, id) {
     const [, getter, nameOf] = BANNER_KINDS()[kind] || [];
     const rec = getter && getter(id);

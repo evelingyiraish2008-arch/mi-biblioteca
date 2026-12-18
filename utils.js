@@ -30,6 +30,7 @@ const IMAGE_SIZES = { poster: [480, 720, 0.8], gallery: [1200, 1200, 0.8], avata
 // ============================================================
 // 2. UTILIDADES
 // ============================================================
+const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -259,6 +260,7 @@ function sortWorks(list, key) {
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
         APP_LOCALE,
+        cap,
         setAppLocale,
         DEFAULT_SETTINGS,
         TYPE_META,

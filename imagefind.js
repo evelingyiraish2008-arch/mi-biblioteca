@@ -269,7 +269,7 @@ FEATURE_ACTIONS['img-search-use'] = async field => {
     const s = imgSearch;
     if (!s || !s.target || !s.selected.length) return;
     const { kind, id } = s.target;
-    const getter = { works: getWorkById, persons: getPersonById, couples: getCoupleById }[kind];
+    const getter = { works: getWorkById, persons: getPersonById }[kind];
     const rec = getter && getter(id);
     if (!rec) return;
     const picked = s.selected.slice();

@@ -86,18 +86,10 @@ async function applyMeta(i) {
     if (patch.seriesType) setFormField('seriesType', patch.seriesType);
     let n = 0;
     Object.entries(patch).forEach(([f, v]) => { if (f !== 'seriesType' && setFormField(f, v)) n++; });
-    // Temporadas con los episodios de cada una (TVmaze, TMDB): solo si aún no las tenías, para no pisar lo que escribiste
-    let seasonsFilled = 0;
-    if ((meta.seasonsList || []).length > 1 && (!$('f_multi').checked || overwrite)) {
-        const progress = Number(workForm.querySelector('[data-field="progress"]').value) || 0;
-        renderSeasonsEditor(distributeProgress(meta.seasonsList, progress));
-        seasonsFilled = meta.seasonsList.length;
-        n++;
-    }
     updateRangeOutputs(workForm);
     const coverUrl = meta.coverLarge || meta.cover;
     if (coverUrl && (overwrite || !$('f_image').value)) { await useCover(coverUrl); n++; }
-    const extra = (seasonsFilled ? ` · ${seasonsFilled} temporadas con sus episodios` : '') + (translated ? ' · sinopsis traducida 🌐' : '');
+    const extra = (translated ? ' · sinopsis traducida 🌐' : '');
     showToast(n ? `✨ ${n} ${n === 1 ? 'dato rellenado' : 'datos rellenados'} desde ${r.sourceLabel}${extra}` : 'Ya tenías todo rellenado 👌');
     if (translateFailed) showToast('🌐 No pude traducir la sinopsis ahora (sin conexión o cupo diario). Pulsa “Traducir al español” más tarde.', 'error');
 }
@@ -374,7 +366,7 @@ FEATURE_ACTIONS['bulk-all'] = () => { visibleWorkIds().forEach(id => selection.a
 FEATURE_ACTIONS['bulk-none'] = () => { selection.clear(); RENDERERS[currentPage](); renderBulkBar(); };
 FEATURE_ACTIONS['bulk-bl'] = () => {
     const allBl = selectedWorks().every(w => w.bl);
-    bulkMutate(w => { w.bl = !allBl; if (w.bl && autoCouplesOn()) createAutoCouples(pendingCouplePlans([w])); }, n => `${allBl ? '🤍 Quitado BL a' : '💖 Marcadas como BL'} ${n} ${n === 1 ? 'obra' : 'obras'}`, 'Cambiar BL en varias');
+    bulkMutate(w => { w.bl = !allBl; }, n => `${allBl ? '🤍 Quitado BL a' : '💖 Marcadas como BL'} ${n} ${n === 1 ? 'obra' : 'obras'}`, 'Cambiar BL en varias');
 };
 FEATURE_ACTIONS['bulk-fav'] = () => {
     const allFav = selectedWorks().every(w => w.favorite);

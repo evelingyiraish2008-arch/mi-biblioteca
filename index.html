@@ -165,242 +165,34 @@
                 </div>
             </section>
 
-            <!-- SERIES -->
-            <section class="page-view" id="page-series">
-                <div class="page-header">
-                    <div><h1 class="page-title">🎬 Series y Películas</h1><p class="page-subtitle">Explora y organiza todas tus series a tu manera.</p></div>
-                    <div class="header-actions">
-                        <button class="btn btn-secondary" data-act="select-mode" title="Elegir varias obras">☑️ Seleccionar</button>
-                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="seriesSearch" placeholder="Título, actor o etiqueta…" data-render="series"></div>
-                        <button class="btn btn-secondary is-on" data-toggle-filters="seriesFilterBar">🎛 Filtros</button>
-                        <button class="btn btn-secondary" data-act="variety-explore" title="Reality, talk shows, concursos…">🎪 Variedades</button>
-                        <button class="btn btn-primary" data-add="series">＋ Agregar</button>
-                    </div>
-                </div>
-                <div class="tabs" id="seriesTabs">
-                    <button class="tab active" data-filter="all">❤️ Todas <span class="count" id="seriesCountAll">0</span></button>
-                    <button class="tab" data-filter="bl">💕 BL <span class="count" id="seriesCountBl">0</span></button>
-                    <button class="tab" data-filter="viendo">▶️ Viendo <span class="count" id="seriesCountViendo">0</span></button>
-                    <button class="tab" data-filter="terminado">✅ Terminadas <span class="count" id="seriesCountTerminado">0</span></button>
-                    <button class="tab" data-filter="para rever">🔁 Para rever <span class="count" id="seriesCountRewatch">0</span></button>
-                    <button class="tab" data-filter="quiero ver">⏳ Pendientes <span class="count" id="seriesCountPlan">0</span></button>
-                </div>
-                <div class="filter-bar" id="seriesFilterBar">
-                    <span class="view-switch" data-view-switch="series" role="group" aria-label="Vista"></span>
-                    <span class="filter-sep"></span>
-                    <select class="filter-select" id="seriesSort" data-render="series"><option value="rating">Ordenar: mi calificación</option><option value="recent">Más recientes</option><option value="year">Año</option><option value="title">Título A-Z</option><option value="progress">Progreso</option></select>
-                    <select class="filter-select" id="seriesTypeFilter" data-render="series"><option value="all">Tipo: todos</option><option value="Serie">Serie</option><option value="Película">Película</option><option value="Variedad">Variedad</option></select>
-                    <select class="filter-select" id="seriesKindFilter" data-render="series" aria-label="Formato de variedades"><option value="all">Formato: todos</option><option>Reality</option><option>Talk show</option><option>Concurso</option><option>Comedia y panel</option><option>Musical</option><option>Viajes y comida</option><option>Documental</option><option>Variedades</option></select>
-                    <select class="filter-select" id="seriesYearFilter" data-render="series"><option value="all">Año: todos</option></select>
-                    <select class="filter-select" id="seriesSpicyFilter" data-render="series"><option value="all">🌶️ Spicy: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
-                    <select class="filter-select" id="seriesSadnessFilter" data-render="series"><option value="all">💧 Tristeza: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
-                    <select class="filter-select" id="seriesCountryFilter" data-render="series" aria-label="País"><option value="all">🌍 País: todos</option></select>
-                    <label class="checkbox-wrapper"><input type="checkbox" id="seriesFavFilter" data-render="series"> ❤️ Favoritos</label>
-                    <select class="filter-select" id="seriesDateFilter" data-render="series" aria-label="Fechas"><option value="any">📅 Fechas: cualquiera</option><option value="m">Este mes</option><option value="3m">Últimos 3 meses</option><option value="y">Este año</option><option value="py">Año pasado</option></select>
-                </div>
-                <div class="saved-views" data-saved-views="series"></div>
-                <div class="section">
-                    <div class="section-header"><h3 class="section-title" id="seriesSectionTitle">❤️ Todas</h3></div>
-                    <div class="card-grid" id="seriesGrid"></div>
-                </div>
-            </section>
-
-            <!-- ANIME -->
-            <section class="page-view" id="page-anime">
-                <div class="page-header">
-                    <div><h1 class="page-title">🎌 Anime</h1><p class="page-subtitle">Tu colección de animes con seguimiento de episodios.</p></div>
-                    <div class="header-actions">
-                        <button class="btn btn-secondary" data-act="select-mode" title="Elegir varias obras">☑️ Seleccionar</button>
-                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="animeSearch" placeholder="Título, estudio o etiqueta…" data-render="anime"></div>
-                        <button class="btn btn-secondary is-on" data-toggle-filters="animeFilterBar">🎛 Filtros</button>
-                        <button class="btn btn-primary" data-add="anime">＋ Agregar</button>
-                    </div>
-                </div>
-                <div class="filter-bar" id="animeFilterBar">
-                    <span class="view-switch" data-view-switch="anime" role="group" aria-label="Vista"></span>
-                    <span class="filter-sep"></span>
-                    <select class="filter-select" id="animeStatusFilter" data-render="anime"><option value="all">Estado: todos</option><option value="viendo">Viendo</option><option value="terminado">Terminado</option><option value="para rever">Para rever</option><option value="quiero ver">Quiero ver</option><option value="abandonado">Abandonado</option></select>
-                    <select class="filter-select" id="animeSort" data-render="anime"><option value="recent">Ordenar: recientes</option><option value="rating">Valoración</option><option value="title">Título A-Z</option><option value="episodes">Episodios</option><option value="progress">Progreso</option></select>
-                    <select class="filter-select" id="animeSpicyFilter" data-render="anime"><option value="all">🌶️ Spicy: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
-                    <select class="filter-select" id="animeSadnessFilter" data-render="anime"><option value="all">💧 Tristeza: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
-                    <select class="filter-select" id="animeCountryFilter" data-render="anime" aria-label="País"><option value="all">🌍 País: todos</option></select>
-                    <span class="filter-sep"></span>
-                    <label class="checkbox-wrapper"><input type="checkbox" id="animeBlFilter" data-render="anime"> 💖 Solo BL</label>
-                    <label class="checkbox-wrapper"><input type="checkbox" id="animeFavFilter" data-render="anime"> ❤️ Favoritos</label>
-                    <select class="filter-select" id="animeDateFilter" data-render="anime" aria-label="Fechas"><option value="any">📅 Fechas: cualquiera</option><option value="m">Este mes</option><option value="3m">Últimos 3 meses</option><option value="y">Este año</option><option value="py">Año pasado</option></select>
-                </div>
-                <div class="saved-views" data-saved-views="anime"></div>
-                <div class="section">
-                    <div class="section-header"><h3 class="section-title">🎌 Tu colección <span class="muted" id="animeCount"></span></h3></div>
-                    <div class="card-grid" id="animeGrid"></div>
-                </div>
-            </section>
-
-            <!-- MANHWA -->
-            <section class="page-view" id="page-manhwa">
-                <div class="page-header">
-                    <div><h1 class="page-title">📕 Manhwas</h1><p class="page-subtitle">Tu colección de manhwas con seguimiento de capítulos.</p></div>
-                    <div class="header-actions">
-                        <button class="btn btn-secondary" data-act="select-mode" title="Elegir varias obras">☑️ Seleccionar</button>
-                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="manhwaSearch" placeholder="Título, autor o etiqueta…" data-render="manhwa"></div>
-                        <button class="btn btn-secondary is-on" data-toggle-filters="manhwaFilterBar">🎛 Filtros</button>
-                        <button class="btn btn-primary" data-add="manhwa">＋ Agregar</button>
-                    </div>
-                </div>
-                <div class="filter-bar" id="manhwaFilterBar">
-                    <span class="view-switch" data-view-switch="manhwa" role="group" aria-label="Vista"></span>
-                    <span class="filter-sep"></span>
-                    <select class="filter-select" id="manhwaStatusFilter" data-render="manhwa"><option value="all">Estado: todos</option><option value="leyendo">Leyendo</option><option value="terminado">Terminado</option><option value="para releer">Para releer</option><option value="quiero leer">Quiero leer</option><option value="abandonado">Abandonado</option></select>
-                    <select class="filter-select" id="manhwaSort" data-render="manhwa"><option value="recent">Ordenar: recientes</option><option value="rating">Valoración</option><option value="title">Título A-Z</option><option value="chapters">Capítulos</option><option value="progress">Progreso</option></select>
-                    <select class="filter-select" id="manhwaSpicyFilter" data-render="manhwa"><option value="all">🌶️ Spicy: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
-                    <select class="filter-select" id="manhwaSadnessFilter" data-render="manhwa"><option value="all">💧 Tristeza: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
-                    <select class="filter-select" id="manhwaCountryFilter" data-render="manhwa" aria-label="País"><option value="all">🌍 País: todos</option></select>
-                    <span class="filter-sep"></span>
-                    <label class="checkbox-wrapper"><input type="checkbox" id="manhwaBlFilter" data-render="manhwa"> 💖 Solo BL</label>
-                    <label class="checkbox-wrapper"><input type="checkbox" id="manhwaFavFilter" data-render="manhwa"> ❤️ Favoritos</label>
-                    <select class="filter-select" id="manhwaDateFilter" data-render="manhwa" aria-label="Fechas"><option value="any">📅 Fechas: cualquiera</option><option value="m">Este mes</option><option value="3m">Últimos 3 meses</option><option value="y">Este año</option><option value="py">Año pasado</option></select>
-                </div>
-                <div class="saved-views" data-saved-views="manhwa"></div>
-                <div class="section">
-                    <div class="section-header"><h3 class="section-title">📖 Tu colección <span class="muted" id="manhwaCount"></span></h3></div>
-                    <div class="card-grid" id="manhwaGrid"></div>
-                </div>
-            </section>
-
-            <!-- SOLO BL -->
-            <section class="page-view" id="page-bl">
-                <div class="page-header">
-                    <div><h1 class="page-title">💖 Solo BL</h1><p class="page-subtitle">Todas tus obras BL, unificadas en un solo lugar.</p></div>
-                    <div class="header-actions">
-                        <button class="btn btn-secondary" data-act="select-mode" title="Elegir varias obras">☑️ Seleccionar</button>
-                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="blSearch" placeholder="Buscar en BL…" data-render="bl"></div>
-                        <button class="btn btn-secondary is-on" data-toggle-filters="blFilterBar">🎛 Filtros</button>
-                        <button class="btn btn-primary" data-add="series" data-bl="1">＋ Agregar BL</button>
-                    </div>
-                </div>
-                <div class="filter-bar" id="blFilterBar">
-                    <span class="view-switch" data-view-switch="bl" role="group" aria-label="Vista"></span>
-                    <span class="filter-sep"></span>
-                    <select class="filter-select" id="blTypeFilter" data-render="bl"><option value="all">Todos los tipos</option><option value="book">Libros</option><option value="series">Series</option><option value="anime">Anime</option><option value="manhwa">Manhwa</option></select>
-                    <select class="filter-select" id="blStatusFilter" data-render="bl"><option value="all">Todos los estados</option><option value="active">En curso</option><option value="terminado">Terminado</option><option value="plan">Pendiente</option><option value="abandonado">Abandonado</option></select>
-                    <select class="filter-select" id="blCountryFilter" data-render="bl" aria-label="País"><option value="all">🌍 País: todos</option></select>
-                    <select class="filter-select" id="blSort" data-render="bl"><option value="recent">Recientes</option><option value="rating">Valoración</option><option value="spicy">Más spicy</option><option value="title">Título A-Z</option></select>
-                    <span class="filter-sep"></span>
-                    <label class="checkbox-wrapper"><input type="checkbox" id="blMinRating" data-render="bl"> ⭐ Solo 4+ estrellas</label>
-                    <select class="filter-select" id="blDateFilter" data-render="bl" aria-label="Fechas"><option value="any">📅 Fechas: cualquiera</option><option value="m">Este mes</option><option value="3m">Últimos 3 meses</option><option value="y">Este año</option><option value="py">Año pasado</option></select>
-                </div>
-                <div class="saved-views" data-saved-views="bl"></div>
-                <div class="section">
-                    <div class="section-header"><h3 class="section-title">💖 Galería BL <span class="muted" id="blCount"></span></h3></div>
-                    <div class="card-grid" id="blGrid"></div>
-                </div>
-            </section>
-
             <!-- PERSONAS -->
             <section class="page-view" id="page-persons">
                 <div class="page-header">
-                    <div><h1 class="page-title">👥 Personas</h1><p class="page-subtitle">Actores, autores, directores y más.</p></div>
+                    <div><h1 class="page-title">✍️ Autores</h1><p class="page-subtitle">Quién escribió lo que lees y cuántos libros tienes de cada uno.</p></div>
                     <div class="header-actions">
                         <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="personSearch" placeholder="Buscar por nombre…" data-render="persons"></div>
-                        <span class="view-switch" role="group" aria-label="Vista"><button class="btn btn-secondary btn-sm is-on" data-act="person-view" data-id="cards" title="Tarjetas">🎴</button><button class="btn btn-secondary btn-sm" data-act="person-view" data-id="album" title="Álbum de fotos">🖼️</button><button class="btn btn-secondary btn-sm" data-act="person-view" data-id="top" title="Top numerado con banderas">🏆</button><button class="btn btn-secondary btn-sm" data-act="person-view" data-id="names" title="Nombres reales">🪪</button><button class="btn btn-secondary btn-sm" data-act="person-view" data-id="circles" title="Círculos">⭕</button></span>
+                        <span class="view-switch" role="group" aria-label="Vista"><button class="btn btn-secondary btn-sm is-on" data-act="person-view" data-id="cards" title="Tarjetas">🎴</button><button class="btn btn-secondary btn-sm" data-act="person-view" data-id="album" title="Álbum de fotos">🖼️</button></span>
                         <select class="filter-select" id="personSortSelect" data-render="persons" style="height:40px">
                             <option value="name">Ordenar: nombre</option>
-                            <option value="works">Más obras</option>
+                            <option value="works">Más libros</option>
                             <option value="rating">Mejor valoración</option>
                         </select>
-                        <button class="btn btn-primary" id="addPersonBtn">＋ Agregar persona</button>
+                        <button class="btn btn-primary" id="addPersonBtn">＋ Agregar autor</button>
                     </div>
-                </div>
-                <div class="tabs" id="personTabs">
-                    <button class="tab active" data-tab="general">📊 General</button>
-                    <button class="tab" data-tab="actor">🎭 Actores <span class="count" id="personActorsTab">0</span></button>
-                    <button class="tab" data-tab="author">✍️ Autores <span class="count" id="personAuthorsTab">0</span></button>
-                    <button class="tab" data-tab="director">🎬 Directores <span class="count" id="personDirectorsTab">0</span></button>
-                    <button class="tab" data-tab="bl">💖 BL <span class="count" id="personBlTab">0</span></button>
-                    <button class="tab" data-tab="characters">🎭 Personajes <span class="count" id="personCharsTab">0</span></button>
                 </div>
                 <div id="personLinkBanner"></div>
-                <div id="person-general">
-                    <div class="stats-grid cols-4">
-                        <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-value" id="personTotal">0</div><div class="stat-label">Total</div></div></div>
-                        <div class="stat-card"><div class="stat-icon pink">🎭</div><div><div class="stat-value" id="personActors">0</div><div class="stat-label">Actores</div></div></div>
-                        <div class="stat-card"><div class="stat-icon blue">✍️</div><div><div class="stat-value" id="personAuthors">0</div><div class="stat-label">Autores</div></div></div>
-                        <div class="stat-card"><div class="stat-icon orange">🎬</div><div><div class="stat-value" id="personDirectors">0</div><div class="stat-label">Directores</div></div></div>
-                    </div>
-                    <div class="two-column-layout">
-                        <div>
-                            <div class="section-header"><h3 class="section-title">✨ Todas las personas</h3></div>
-                            <div class="person-grid" id="allPersonsGrid"></div>
-                        </div>
-                        <div class="panel-card">
-                            <div class="panel-title">🏆 Top con más obras</div>
-                            <div class="ranking-list" id="personRanking"></div>
-                        </div>
-                    </div>
-                </div>
-                <div id="person-list" hidden>
-                    <div class="person-grid" id="personsGrid"></div>
-                </div>
-            </section>
-
-            <!-- PAREJAS BL -->
-            <section class="page-view" id="page-couples">
-                <div class="page-header">
-                    <div><h1 class="page-title">💕 Parejas BL</h1><p class="page-subtitle">Todas las parejas BL que forman parte de tu colección.</p></div>
-                    <div class="header-actions">
-                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="couplesSearch" placeholder="Buscar pareja, ship o actor…" data-render="couples"></div>
-                        <button class="btn btn-secondary" id="autoCouplesBtn" data-act="auto-couples" hidden>✨ Crear parejas de mis obras BL</button>
-                        <button class="btn btn-primary" id="addCoupleBtn">＋ Añadir pareja</button>
-                    </div>
-                </div>
-                <div class="tabs" id="coupleTabs">
-                    <button class="tab active" data-filter="all">Todas</button>
-                    <button class="tab" data-filter="favorite">❤️ Favoritas</button>
-                    <button class="tab" data-filter="consolidada">🤝 Consolidadas</button>
-                    <button class="tab" data-filter="rating">⭐ Mejor valoradas</button>
-                </div>
                 <div class="two-column-layout">
                     <div>
-                        <div class="section-header"><h3 class="section-title" id="coupleCount">0 parejas</h3></div>
-                        <div class="couple-grid" id="couplesGrid"></div>
+                        <div class="section-header"><h3 class="section-title">✨ Todos los autores <span class="muted" id="personTotal">0</span></h3></div>
+                        <div class="person-grid" id="personsGrid"></div>
                     </div>
                     <div class="panel-card">
-                        <div class="panel-title">🏆 Ranking de parejas</div>
-                        <div class="ranking-list" id="coupleRanking"></div>
+                        <div class="panel-title">🏆 Top con más libros</div>
+                        <div class="ranking-list" id="personRanking"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- CENTRO DE EMISIÓN -->
-            <section class="page-view" id="page-emission">
-                <div class="page-header">
-                    <div><h1 class="page-title">📡 Centro de Emisión</h1><p class="page-subtitle">Todo lo que estás siguiendo, organizado por día de emisión.</p></div>
-                    <div class="header-actions"><button class="btn btn-secondary" data-act="airing-refresh">🔄 Próximos episodios</button><button class="btn btn-secondary" data-act="export-ics">📅 Añadir a mi calendario (.ics)</button></div>
-                </div>
-                <div class="next-airing" id="nextAiring" hidden></div>
-                <div class="stats-grid cols-4">
-                    <div class="stat-card"><div class="stat-icon">📺</div><div><div class="stat-value" id="emissionToday">0</div><div class="stat-label">Hoy</div></div></div>
-                    <div class="stat-card"><div class="stat-icon pink">🗓️</div><div><div class="stat-value" id="emissionThisWeek">0</div><div class="stat-label">Esta semana</div></div></div>
-                    <div class="stat-card"><div class="stat-icon green">▶️</div><div><div class="stat-value" id="emissionTotal">0</div><div class="stat-label">En curso</div></div></div>
-                    <div class="stat-card"><div class="stat-icon orange">⏳</div><div><div class="stat-value" id="emissionPending">0</div><div class="stat-label">Pendientes</div></div></div>
-                </div>
-                <div class="section">
-                    <div class="section-header"><h3 class="section-title">📅 Calendario semanal</h3><span class="muted" style="font-size:12px;color:var(--text-muted)">Asigna el “Día de emisión” al editar una obra</span></div>
-                    <div class="weekly-calendar" id="weeklyCalendar"></div>
-                </div>
-                <div class="section" id="monthSection">
-                    <div class="section-header"><h3 class="section-title">🗓️ Calendario del mes</h3>
-                        <div class="seg-inline"><button type="button" class="btn btn-secondary btn-sm" data-act="cal-prev" aria-label="Mes anterior">◀</button><b id="calTitle" style="min-width:130px;text-align:center"></b><button type="button" class="btn btn-secondary btn-sm" data-act="cal-next" aria-label="Mes siguiente">▶</button><button type="button" class="btn btn-secondary btn-sm" data-act="cal-today">Hoy</button></div></div>
-                    <div class="month-cal" id="monthCalendar"></div>
-                    <div id="calDay" style="margin-top:12px"></div>
-                </div>
-                <div class="section" id="unscheduledSection">
-                    <div class="section-header"><h3 class="section-title">🕓 En curso sin día asignado</h3></div>
-                    <div class="card-grid" id="unscheduledGrid"></div>
-                </div>
-            </section>
-
-            <!-- QUÉ VER -->
             <!-- ESTANTES -->
             <section class="page-view" id="page-shelves">
                 <div class="page-header">
@@ -898,51 +690,6 @@
     </div>
 
     <!-- ===== MODAL PAREJAS ===== -->
-    <div class="modal-overlay" id="coupleModal" role="dialog" aria-modal="true" aria-labelledby="coupleModalTitle">
-        <div class="modal">
-            <header class="modal-header">
-                <h2 class="modal-title" id="coupleModalTitle">Añadir pareja BL</h2>
-                <button class="icon-btn sm" data-close aria-label="Cerrar">✕</button>
-            </header>
-            <div class="modal-body">
-                <input type="hidden" id="editCoupleId">
-                <div class="form-grid">
-                    <div class="field span-2 cover-picker">
-                        <div class="cover-preview wide"><img id="coupleImagePreview" alt="Imagen"></div>
-                        <div class="upload-row">
-                            <input type="text" class="text-input" id="coupleImage" placeholder="URL de la imagen">
-                            <button type="button" class="btn btn-secondary btn-sm" data-upload="coupleImageFile">📤 Subir</button>
-                            <input type="file" id="coupleImageFile" accept="image/*" hidden data-target="coupleImage" data-kind="couple">
-                        </div>
-                    </div>
-                    <label class="field"><span>Actor / actriz 1</span><select class="text-input" id="coupleA"></select></label>
-                    <label class="field"><span>Actor / actriz 2</span><select class="text-input" id="coupleB"></select></label>
-                    <label class="field span-2"><span>Nombre de ship <small class="muted">(como los fans la llaman: PoohPavel, PerthSanta…)</small></span><input type="text" id="coupleShip" placeholder="Es el nombre que se ve en todas partes" autocomplete="off">
-                        <small class="hint" id="coupleShipHint" hidden></small></label>
-                    <label class="field span-2"><span>Nombre completo</span><input type="text" id="coupleName" placeholder="Si lo dejas vacío: “Actor 1 & Actor 2”"></label>
-                    <label class="field"><span>Cómo van <small class="muted">(se calcula solo)</small></span><select class="text-input" id="coupleStatus"><option value="">Automático (según sus obras)</option><option value="nueva">🌱 Recién juntos</option><option value="consolidada">🤝 Pareja consolidada</option><option value="pasada">🕰️ Trabajaron juntos</option></select></label>
-                    <label class="field"><span>Primer año juntos <small class="muted">(opcional)</small></span><input type="number" class="text-input" id="coupleSince" min="1950" max="2100" placeholder="2024"></label>
-                    <div class="field span-2">
-                        <span class="field-label-row"><span>Sus obras juntos</span><small class="muted" id="coupleWorksCount"></small></span>
-                        <input type="search" class="text-input" id="coupleWorksSearch" placeholder="Buscar obra…">
-                        <div class="pick-list couple-works-picker" id="coupleWorksPicker"></div>
-                        <span class="hint">Las obras donde salen los dos en el reparto se marcan solas.</span>
-                    </div>
-                    <div class="field span-2"><span class="field-label">Banner <small class="muted">(cabecera de la pareja)</small></span>
-                        <div data-img-mount="coupleBanner" data-kind="banner" data-query-from="coupleName" data-ctx="couples"></div></div>
-                    <label class="field"><span>Obras juntos (si no las vinculas)</span><input type="number" id="coupleWorks" min="0" placeholder="0"></label>
-                    <div class="field checks" style="align-self:end;padding-bottom:10px"><label class="checkbox-wrapper"><input type="checkbox" id="coupleFavorite"> ❤️ Favorita</label></div>
-                    <div class="field span-2"><div class="sliders"><div class="slider-group"><span class="slider-label">⭐ Valoración</span><input type="range" class="rating" min="0" max="5" step="0.5" id="coupleRating" data-out="out_coupleRating"><output class="slider-value" id="out_coupleRating">–</output></div></div></div>
-                </div>
-            </div>
-            <footer class="modal-footer">
-                <button class="btn btn-secondary" data-close>Cancelar</button>
-                <button class="btn btn-primary" id="coupleSaveBtn">Guardar</button>
-            </footer>
-        </div>
-    </div>
-
-    <!-- ===== MODAL COLECCIONES ===== -->
     <div class="modal-overlay" id="collectionModal" role="dialog" aria-modal="true" aria-labelledby="collectionModalTitle">
         <div class="modal">
             <header class="modal-header">
@@ -1100,12 +847,8 @@
     <script src="moodboard.js"></script>
     <script src="watchkit.js"></script>
     <script src="watch.js"></script>
-    <script src="couplekit.js"></script>
     <script src="queuekit.js"></script>
-    <script src="personviews.js"></script>
-    <script src="autocouples.js"></script>
-    <script src="varietykit.js"></script>
-    <script src="variety.js"></script>
+    <script src="recientes.js"></script>
     <script src="readingkit.js"></script>
     <script src="lecturas.js"></script>
     <script src="queue.js"></script>

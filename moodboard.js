@@ -16,7 +16,7 @@ const MOODBOARD_CATS = {
     couples: [['oficial', '✨ Oficial'], ['bts', '🎬 Behind the scenes'], ['fanart', '🎨 Fanart'], ['moments', '💕 Moments']]
 };
 const moodboardState = {}; // `${kind}:${id}` → { o: 'all' | orientación, cat: 'all' | categoría }
-const mbGetter = kind => ({ works: getWorkById, persons: getPersonById, couples: getCoupleById }[kind]);
+const mbGetter = kind => ({ works: getWorkById, persons: getPersonById }[kind]);
 const mbMeta = (rec, i) => (rec.galleryInfo && rec.galleryInfo[i]) || {};
 
 /** Forma de una imagen (horizontal, vertical o cuadrada) cargándola. */

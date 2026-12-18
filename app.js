@@ -251,7 +251,7 @@ function workCard(w, opts = {}) {
           ${w.rating ? `<span class="pill rating">★ ${ratingText(w.rating)}</span>` : ''}
         </div>
         <div class="card-bottom">
-          ${(isActive(w) || opts.showProgress) && getTotal(w) && !cardHides('progress') ? `<span class="pill" ${hasSeasons(w) ? `title="${esc(seasonCardTitle(w))}"` : ''}>${esc(hasSeasons(w) ? seasonLabel(w) : getProgressText(w))}</span>` : ''}
+          ${(isActive(w) || opts.showProgress) && getTotal(w) && !cardHides('progress') ? `<span class="pill">${esc(getProgressText(w))}</span>` : ''}
           ${rereadBadge(w) ? `<span class="pill">${esc(rereadBadge(w))}</span>` : ''}
           <div class="card-actions">
             ${quickPlus ? `<button class="card-act" data-act="progress" title="Avanzar progreso" aria-label="Avanzar progreso">＋</button>` : ''}
@@ -260,7 +260,7 @@ function workCard(w, opts = {}) {
             <button class="card-act danger" data-act="delete" title="Eliminar" aria-label="Eliminar">✕</button>
           </div>
         </div>
-        ${p > 0 && p < 100 && !cardHides('progress') ? (hasSeasons(w) ? seasonCardBars(w) : `<div class="card-progress"><span style="width:${p}%"></span></div>`) : ''}
+        ${p > 0 && p < 100 && !cardHides('progress') ? `<div class="card-progress"><span style="width:${p}%"></span></div>` : ''}
       </div>
       <div class="card-body">
         <h4 class="card-title">${w.favorite ? '<span class="fav">♥</span>' : ''}<span class="t">${esc(w.title)}</span></h4>
@@ -307,37 +307,6 @@ function renderBooks() {
     renderGrid('booksGrid', sortWorks(list, val('booksSort')), ['📚', 'No hay libros aquí', 'Prueba con otros filtros o agrega un libro nuevo.', 'book'], 'booksCount', 'books');
 }
 
-let seriesTab = 'all';
-function renderSeries() {
-    const all = getWorksByType('series');
-    populateYearFilter('seriesYearFilter', all);
-    populateCountryFilter('seriesCountryFilter', all);
-    let list = filterWorks(all, {
-        search: val('seriesSearch'), fav: checked('seriesFavFilter'),
-        spicy: val('seriesSpicyFilter'), sadness: val('seriesSadnessFilter'), country: val('seriesCountryFilter')
-    });
-    if (seriesTab === 'bl') list = list.filter(w => w.bl);
-    else if (seriesTab !== 'all') list = list.filter(w => w.status === seriesTab);
-    const year = val('seriesYearFilter'), type = val('seriesTypeFilter');
-    if (year !== 'all') list = list.filter(w => String(w.year) === year);
-    if (type !== 'all') list = list.filter(w => (w.seriesType || 'Serie') === type);
-    const vkind = val('seriesKindFilter');
-    if (vkind && vkind !== 'all') list = list.filter(w => w.varietyKind === vkind);
-
-    $('seriesCountAll').textContent = all.length;
-    $('seriesCountBl').textContent = all.filter(w => w.bl).length;
-    $('seriesCountViendo').textContent = all.filter(w => w.status === 'viendo').length;
-    $('seriesCountTerminado').textContent = all.filter(w => w.status === 'terminado').length;
-    $('seriesCountPlan').textContent = all.filter(w => w.status === 'quiero ver').length;
-    $('seriesCountRewatch').textContent = all.filter(w => w.status === 'para rever').length;
-    document.querySelectorAll('#seriesTabs .tab').forEach(t => t.classList.toggle('active', t.dataset.filter === seriesTab));
-    const titles = { all: '❤️ Todas', bl: '💕 BL', viendo: '▶️ Viendo', terminado: '✅ Terminadas', 'para rever': '🔁 Para rever', 'quiero ver': '⏳ Pendientes' };
-    $('seriesSectionTitle').innerHTML = `${titles[seriesTab]} <span class="muted">${list.length ? '· ' + list.length : ''}</span>`;
-    list = filterByDate(list, val('seriesDateFilter'));
-    renderSavedViews('series');
-    renderGrid('seriesGrid', sortWorks(list, val('seriesSort')), ['🎬', 'No hay series aquí', 'Prueba con otra pestaña o agrega una serie.', 'series'], null, 'series');
-}
-/** Rellena el filtro de país con los países que ya tienen tus obras (con bandera y cuántas hay). */
 function populateCountryFilter(selectId, items) {
     const select = $(selectId);
     if (!select) return;
@@ -353,36 +322,6 @@ function populateYearFilter(selectId, items) {
     select.innerHTML = '<option value="all">Año: todos</option>' + years.map(y => `<option value="${esc(y)}">${esc(y)}</option>`).join('');
     select.value = years.map(String).includes(current) ? current : 'all';
 }
-function renderAnime() {
-    populateCountryFilter('animeCountryFilter', getWorksByType('anime'));
-    let list = filterWorks(getWorksByType('anime'), {
-        search: val('animeSearch'), status: val('animeStatusFilter'), bl: checked('animeBlFilter'), fav: checked('animeFavFilter'),
-        spicy: val('animeSpicyFilter'), sadness: val('animeSadnessFilter'), country: val('animeCountryFilter')
-    });
-    list = filterByDate(list, val('animeDateFilter'));
-    renderSavedViews('anime');
-    renderGrid('animeGrid', sortWorks(list, val('animeSort')), ['🎌', 'No hay animes aquí', 'Prueba con otros filtros o agrega un anime.', 'anime'], 'animeCount', 'anime');
-}
-function renderManhwa() {
-    populateCountryFilter('manhwaCountryFilter', getWorksByType('manhwa'));
-    let list = filterWorks(getWorksByType('manhwa'), {
-        search: val('manhwaSearch'), status: val('manhwaStatusFilter'), bl: checked('manhwaBlFilter'), fav: checked('manhwaFavFilter'),
-        spicy: val('manhwaSpicyFilter'), sadness: val('manhwaSadnessFilter'), country: val('manhwaCountryFilter')
-    });
-    list = filterByDate(list, val('manhwaDateFilter'));
-    renderSavedViews('manhwa');
-    renderGrid('manhwaGrid', sortWorks(list, val('manhwaSort')), ['📕', 'No hay manhwas aquí', 'Prueba con otros filtros o agrega un manhwa.', 'manhwa'], 'manhwaCount', 'manhwa');
-}
-function renderBL() {
-    populateCountryFilter('blCountryFilter', appData.works.filter(w => w.bl));
-    let list = filterWorks(appData.works.filter(w => w.bl), {
-        search: val('blSearch'), type: val('blTypeFilter'), status: val('blStatusFilter'), country: val('blCountryFilter'), minRating: checked('blMinRating') ? 4 : 0
-    });
-    list = sortWorks(filterByDate(list, val('blDateFilter')), val('blSort'));
-    renderSavedViews('bl');
-    renderGrid('blGrid', list, ['💖', 'No hay obras BL aquí', 'Marca “Es BL” al agregar o editar una obra.', 'series'], 'blCount', 'bl', { showType: true });
-}
-
 // ============================================================
 // 7. INICIO
 // ============================================================
@@ -556,7 +495,7 @@ function renderHero(inProgress) {
                 ${getSubtitle(w) !== getTypeLabel(w.type) ? `<span>${esc(getSubtitle(w))}</span>` : ''}
                 ${w.bl ? '<span>💖 BL</span>' : ''}
             </div>
-            ${total ? (hasSeasons(w) ? `<div class="hero-progress">${dualProgressHtml(w, 'hero')}</div>` : `<div class="hero-progress"><div class="progress-bar"><div class="progress-fill" style="width:${p}%"></div></div><div class="progress-text"><span>${esc(getProgressText(w))}</span><span>${p}%</span></div></div>`)
+            ${total ? (`<div class="hero-progress"><div class="progress-bar"><div class="progress-fill" style="width:${p}%"></div></div><div class="progress-text"><span>${esc(getProgressText(w))}</span><span>${p}%</span></div></div>`)
                     : (w.synopsis ? `<p class="hero-text">${esc(w.synopsis)}</p>` : '')}
             <div class="hero-actions">
                 ${total && (Number(w.progress) || 0) < total ? `<button class="btn btn-primary" data-act="progress" data-id="${w.id}">＋${step} ${TYPE_META[w.type].unit}</button>` : ''}
@@ -572,20 +511,17 @@ function changeProgress(id, delta) {
     if (!w || isLocked(w)) return;
     // Se calcula en una copia para saber qué mensaje mostrar
     const sim = JSON.parse(JSON.stringify(w));
-    const seasonStep = hasSeasons(sim) ? advanceSeason(sim, delta) : null;
     const total = getTotal(sim);
-    if (!seasonStep) {
-        let next = Math.max(0, (Number(sim.progress) || 0) + delta * TYPE_META[w.type].step);
-        if (total) next = Math.min(next, total);
-        sim.progress = next;
-    }
+    let next0 = Math.max(0, (Number(sim.progress) || 0) + delta * TYPE_META[w.type].step);
+    if (total) next0 = Math.min(next0, total);
+    sim.progress = next0;
     const next = Number(sim.progress) || 0;
     if (next === (Number(w.progress) || 0)) return;
     const finishes = total && next >= total && (w.status !== 'terminado' || w.rereading);
-    const unit = w.type === 'book' ? next + ' págs' : (w.type === 'manhwa' ? 'cap ' : 'ep ') + next;
-    const msg = finishes ? `🎉 ¡Terminaste “${w.title}”!` : `⏩ ${w.title}: ${seasonStep ? seasonLabel(sim) : unit}`;
+    const unit = next + ' págs';
+    const msg = finishes ? `🎉 ¡Terminaste “${w.title}”!` : `⏩ ${w.title}: ${unit}`;
     mutate(() => {
-        if (seasonStep) advanceSeason(w, delta); else w.progress = next;
+        w.progress = next;
         w.updatedAt = Date.now();
         if (delta > 0) bumpActivity(w);
         if (finishes) finishWork(w);
@@ -601,8 +537,7 @@ function changeProgress(id, delta) {
 // 8. NAVEGACIÓN
 // ============================================================
 const RENDERERS = {
-    home: renderHome, books: renderBooks, series: renderSeries, anime: renderAnime, manhwa: renderManhwa,
-    bl: renderBL, persons: renderPersons, couples: renderCouples, emission: renderEmission, stats: renderStats,
+    home: renderHome, books: renderBooks, persons: renderPersons, stats: renderStats,
     collections: renderCollections, notes: renderNotes, settings: renderSettings, extras: renderExtras, queue: renderQueue,
     shelves: renderShelves, readings: renderReadings
 };
@@ -667,7 +602,6 @@ function searchAll(raw, limit = 12) {
     });
     // Etiquetas: al tocarla salen las obras que la llevan
     tagStats(appData.works).filter(t => norm(t.label).includes(q)).slice(0, 3).forEach(t => results.push({ kind: 'tag', id: t.label, title: '#' + t.label, sub: `🏷️ Etiqueta · ${t.count} ${t.count === 1 ? 'obra' : 'obras'}`, icon: '🏷️' }));
-    appData.couples.forEach(c => { if (coupleMatches(c, raw, appData.persons)) results.push({ kind: 'couple', id: c.id, title: coupleTitle(c), sub: '💕 Pareja BL', image: c.image, ph: 'couple' }); });
     appData.collections.forEach(c => { if (norm(c.name).includes(q)) results.push({ kind: 'collection', id: c.id, title: c.name, sub: `${isSmart(c) ? '✨ Colección inteligente' : '🗂️ Colección'} · ${collectionWorks(c).length} obras`, icon: isSmart(c) ? '✨' : '🗂️' }); });
     appData.notes.forEach(n => { if (norm(n.content + ' ' + n.workTitle).includes(q)) results.push({ kind: 'note', id: n.workId, title: n.workTitle || 'Nota', sub: '📝 ' + n.content.slice(0, 50), icon: '📝' }); });
     appData.works.forEach(w => (w.quotes || []).forEach(qq => { if (norm(qq.text + ' ' + (qq.context || '')).includes(q)) results.push({ kind: 'work', id: w.id, title: w.title, sub: '❝ ' + qq.text.slice(0, 60), icon: '❝' }); }));
@@ -677,7 +611,6 @@ function openResult(r) {
     rememberSearch($('globalSearch').value);
     if (r.kind === 'work' || r.kind === 'note') openDetail(r.id);
     else if (r.kind === 'person') openPersonDetail(r.id);
-    else if (r.kind === 'couple') openCoupleDetail(r.id);
     else if (r.kind === 'tag') FEATURE_ACTIONS['tag-open'](r.id);
     else if (r.kind === 'collection') { navigateTo('collections'); openCollectionView(r.id); }
 }
@@ -703,8 +636,8 @@ function openSearchResult(i) {
 
 // ---------- Paleta de comandos (Ctrl K) ----------
 const PAGE_NAMES = {
-    home: '🏠 Inicio', books: '📖 Libros', shelves: '🗄️ Estantes', readings: '📅 Lecturas', series: '🎬 Series y Películas', anime: '🎌 Anime', manhwa: '📕 Manhwas', bl: '💖 Solo BL',
-    persons: '👥 Personas', couples: '💕 Parejas BL', queue: '🎲 Qué leer', emission: '📡 Centro de Emisión', collections: '🗂️ Colecciones',
+    home: '🏠 Inicio', books: '📖 Libros', shelves: '🗄️ Estantes', readings: '📅 Lecturas',
+    persons: '✍️ Autores', queue: '🎲 Qué leer', collections: '🗂️ Colecciones',
     stats: '📊 Estadísticas', notes: '📝 Notas', extras: '✨ Extras', settings: '⚙️ Personalizar'
 };
 let paletteItems = [], paletteIndex = 0;
@@ -892,7 +825,7 @@ async function optimizeStoredImages() {
 // ============================================================
 let lastFocus = null;
 /** Formularios que avisan antes de cerrarse con cambios sin guardar. */
-const DIRTY_MODALS = ['workModal', 'personModal', 'coupleModal', 'collectionModal'];
+const DIRTY_MODALS = ['workModal', 'personModal', 'collectionModal'];
 const modalBaselines = {};
 function modalSnapshot(id) {
     return [...$(id).querySelectorAll('input:not([type=file]), select, textarea')].map(el => (el.type === 'checkbox' ? el.checked : el.value)).join('\u0001');
@@ -953,10 +886,8 @@ function setFormType(type) {
     status.selectedIndex = idx;
     $('lbl_progress').textContent = TYPE_META[type].progressLabel;
     $('lbl_start').textContent = type === 'series' ? 'Fecha de estreno / inicio' : 'Fecha de inicio';
-    if ($('seasonsEditor') && $('workModal').classList.contains('active')) renderSeasonsEditor(readSeasonsEditor());
     const pv = $('workImagePreview');
     if (!$('f_image').value) pv.src = PH[type];
-    applyVarietyUi();
 }
 function updateRangeOutputs(root = document) {
     root.querySelectorAll('input[type=range][data-out]').forEach(r => {
@@ -1004,11 +935,9 @@ function fillWorkForm(src) {
     refreshImgFields(workForm);
     refreshChipInputs();
     if ($('workImagePreview').src === '' || !$('f_image').value) $('workImagePreview').src = PH[formType];
-    renderSeasonsEditor(src.seasonsList);
     updateTitleHint();
     updateTagsHint();
     updateMoreDetails();
-    applyVarietyUi();
 }
 /** "Más detalles" se abre solo si ya tiene algo escrito (o lo trajo "Rellenar datos"). */
 function updateMoreDetails() {
@@ -1063,7 +992,6 @@ function collectWorkForm() {
         else if ('num' in el.dataset) data[f] = el.value === '' ? (f === 'year' ? '' : 0) : Number(el.value);
         else data[f] = el.value.trim();
     });
-    if ($('f_multi')) data.seasonsList = readSeasonsEditor();
     return data;
 }
 /** Campos opcionales de "Más detalles" (se guardan solo si tienen algo). */
@@ -1087,7 +1015,7 @@ function saveWork() {
     if (total && data.progress > total) data.progress = total;
     if (data.endDate && data.startDate && data.endDate < data.startDate) { showToast('⚠️ La fecha de fin es anterior a la de inicio', 'error'); return; }
     const editing = editingWorkId;
-    let createdPeople = [], madeCouples = [], savedWork = null;
+    let createdPeople = [];
     const newPeople = createFormPeople({ dry: true }).length;
     // Fechas automáticas: al empezar o terminar se apunta el día de hoy si no hay otra fecha
     if ((data.status === 'leyendo' || data.status === 'viendo' || data.status === 'terminado') && !data.startDate) data.startDate = todayISO();
@@ -1109,30 +1037,22 @@ function saveWork() {
             if (!data.personIds) delete w.personIds;
             clearedDetails.forEach(f => { delete w[f]; });
             Object.assign(w, data, { updatedAt: Date.now() });
-            if (!hasSeasons(w)) delete w.seasonsList;
-            syncSeasonAggregates(w);
             if ((Number(w.progress) || 0) > before.progress || (w.status !== before.status && !isPlanned(w))) bumpActivity(w);
             if (w.rereading && w.status === 'terminado' && before.status !== 'terminado') finishWork(w);
             appData.notes.forEach(n => { if (n.workId === w.id) n.workTitle = w.title; });
             addMetaCharacters(w);
-            savedWork = w;
         } else {
             const w = { id: generateId(), type: formType, ...data, createdAt: Date.now(), updatedAt: Date.now() };
-            if (!hasSeasons(w)) delete w.seasonsList;
-            syncSeasonAggregates(w);
             if ((Number(w.progress) || 0) > 0) bumpActivity(w);
             addMetaCharacters(w);
             appData.works.push(w);
-            savedWork = w;
         }
-        madeCouples = autoCouplesForWork(savedWork);
         (data.personIds || []).forEach(id => { const p = getPersonById(id); if (p) { delete p.linkPending; personsCreatedInForm.delete(id); } });
     }, (editing ? '✅ Obra actualizada' : '✅ Obra agregada') + (newPeople ? ` · 👥 ${newPeople} ${newPeople === 1 ? 'persona nueva' : 'personas nuevas'} en Personas` : ''), { label: editing ? `Editar “${data.title}”` : `Agregar “${data.title}”` });
     if (ok) {
         if (!editing) clearDraft();
         closeModal('workModal', { force: true });
         if (createdPeople.length && linkSetting('photoOnSave')) queuePhotos(createdPeople);
-        if (madeCouples.length) showToast(coupleToast(madeCouples), 'info', 6000);
     }
 }
 function deleteWork(id) {
@@ -1348,15 +1268,15 @@ function renderDetail(fresh = false) {
         ${availabilityChipHtml(w) ? `<div class="watch-quick">${availabilityChipHtml(w)}</div>` : ''}${(w.watchLinks || []).length ? `<div class="watch-quick">${watchPrimaryHtml(w)}<button type="button" class="link-btn" data-act="watch-open-section" data-id="${w.id}">Otros enlaces…</button></div>` : ''}
         ${total ? `
         <div class="detail-progress">
-          <div class="detail-progress-row"><span>${esc(hasSeasons(w) ? seasonLabel(w) : getProgressText(w))}</span>
+          <div class="detail-progress-row"><span>${esc(getProgressText(w))}</span>
             <div class="stepper">
               <button class="icon-btn sm" data-act="progress-minus" data-id="${w.id}" aria-label="Retroceder">−</button>
               <button class="icon-btn sm" data-act="progress" data-id="${w.id}" aria-label="Avanzar">＋</button>
             </div>
           </div>
-          ${hasSeasons(w) ? dualProgressHtml(w, 'detail') : `<div class="progress-bar"><div class="progress-fill" style="width:${p}%"></div></div>
-          <div class="progress-text"><span>${p}% completado</span><span>${total - (Number(w.progress) || 0)} ${TYPE_META[w.type].unit} restantes</span></div>`}
-        </div>${specialsHtml(w)}` : specialsHtml(w)}
+          <div class="progress-bar"><div class="progress-fill" style="width:${p}%"></div></div>
+          <div class="progress-text"><span>${p}% completado</span><span>${total - (Number(w.progress) || 0)} ${TYPE_META[w.type].unit} restantes</span></div>
+        </div>` : ''}
         <div class="detail-stats">
           <div class="detail-stat detail-rating"><div class="k">Valoración ${w.rating ? '· ' + ratingText(w.rating) : ''}</div><div class="v">${starInput(w.id, w.rating)}</div></div>
           <div class="detail-stat"><div class="k">🌶️ Spicy</div><div class="v">${w.spicy || 0} / 5</div></div>
@@ -1369,8 +1289,7 @@ function renderDetail(fresh = false) {
           <p class="detail-text">${esc(w.synopsis || 'Sin sinopsis todavía.')}</p>${w.synopsis && needsTranslation(w.synopsis) ? `<button type="button" class="link-btn" data-act="work-translate" data-id="${w.id}">🌐 Traducir al español</button>` : ''}
         </div>
         ${tags.length ? `<div class="detail-section"><div class="detail-section-title">Etiquetas</div><div class="tag-list">${tags.map(tagChip).join('')}</div></div>` : ''}
-        ${seasonsSectionHtml(w, open.seasons)}
-        <details class="expandable" data-key="ficha" ${open.ficha ?? rel.length ? 'open' : ''}>
+                <details class="expandable" data-key="ficha" ${open.ficha ?? rel.length ? 'open' : ''}>
           <summary>🔗 Ficha</summary>
           <div class="expandable-content">
             ${rel.length ? `<dl class="kv">${rel.map(([k, v, people, link]) => `<dt>${k}</dt><dd>${people ? castChipsHtml(w, people) : link ? officialLinkHtml(v) : esc(v)}</dd>`).join('')}</dl>` : '<p>Sin información adicional. Edita la obra para añadirla.</p>'}
@@ -1482,7 +1401,6 @@ function openCollectionPicker(workId) {
 // ============================================================
 // 15. PERSONAS
 // ============================================================
-let personTab = 'general';
 function personCard(p) {
     const count = personWorkCount(p);
     return `
@@ -1501,49 +1419,25 @@ function personCard(p) {
 function renderPersons() {
     const q = norm(val('personSearch'));
     const sortBy = val('personSortSelect');
-    let all = appData.persons.filter(p => personNames(p).some(n => norm(n).includes(q)));
+    const all = appData.persons.filter(p => personNames(p).some(n => norm(n).includes(q)));
     if (sortBy === 'works') all.sort((a, b) => personWorkCount(b) - personWorkCount(a));
     else if (sortBy === 'rating') all.sort((a, b) => (b.rating || 0) - (a.rating || 0));
     else all.sort((a, b) => a.name.localeCompare(b.name, 'es'));
-
-    const byType = t => appData.persons.filter(p => personRoles(p).includes(t)).length;
     $('personTotal').textContent = appData.persons.length;
-    $('personActors').textContent = $('personActorsTab').textContent = byType('actor');
-    $('personAuthors').textContent = $('personAuthorsTab').textContent = byType('author');
-    $('personDirectors').textContent = $('personDirectorsTab').textContent = byType('director');
-    $('personBlTab').textContent = appData.persons.filter(p => p.bl).length;
-    $('personCharsTab').textContent = allCharacters(appData.works, appData.persons).length;
-    document.querySelectorAll('#personTabs .tab').forEach(t => t.classList.toggle('active', t.dataset.tab === personTab));
-    $('person-general').hidden = personTab !== 'general';
     $('personLinkBanner').innerHTML = linkBannerHtml();
-    $('person-list').hidden = personTab === 'general';
-
-    const emptyPersons = `<div class="empty-state"><div class="big">👥</div><h4>No hay personas aquí</h4><p>Agrega actores, autores o directores para ver sus obras.</p><button class="btn btn-primary btn-sm" data-act="person-new">＋ Agregar persona</button></div>`;
-    const view = appData.settings.personView || 'cards';
-    const album = view !== 'cards';
+    const view = appData.settings.personView === 'album' ? 'album' : 'cards';
     document.querySelectorAll('[data-act="person-view"]').forEach(b => b.classList.toggle('is-on', b.dataset.id === view));
-    const people = list => (!list.length ? emptyPersons : album ? personViewHtml(list, view, { tab: personTab, sort: sortBy }) : list.map(personCard).join(''));
-    if (personTab === 'general') {
-        $('allPersonsGrid').innerHTML = people(all);
-        $('allPersonsGrid').classList.toggle('is-album', album);
-        const top = appData.persons.slice().sort((a, b) => personWorkCount(b) - personWorkCount(a)).slice(0, 5);
-        $('personRanking').innerHTML = top.length ? top.map((p, i) => `
-            <button class="ranking-item" data-person="${p.id}">
-              <div class="ranking-number ${['gold', 'silver', 'bronze'][i] || ''}">${i + 1}</div>
-              <div class="ranking-avatar">${img(p.image, 'person', p.name)}</div>
-              <div class="ranking-info"><div class="ranking-name">${esc(p.name)}</div><div class="ranking-detail">${esc(PERSON_TYPE_LABEL[p.type] || p.type)} · ${personWorkCount(p)} obras</div></div>
-              ${p.rating ? `<div class="ranking-rating">★ ${ratingText(p.rating)}</div>` : ''}
-            </button>`).join('') : '<p class="panel-desc" style="margin:0">Sin datos todavía.</p>';
-    } else {
-        if (personTab === 'characters') {
-            $('personsGrid').innerHTML = charactersListHtml(q);
-            $('personsGrid').classList.remove('is-album');
-            return;
-        }
-        const list = personTab === 'bl' ? all.filter(p => p.bl) : all.filter(p => personRoles(p).includes(personTab));
-        $('personsGrid').innerHTML = people(list);
-        $('personsGrid').classList.toggle('is-album', album);
-    }
+    $('personsGrid').innerHTML = all.length ? all.map(personCard).join('')
+        : '<div class="empty-state"><div class="big">✍️</div><h4>No hay autores aquí</h4><p>Agrega un autor para ver todos sus libros juntos.</p><button class="btn btn-primary btn-sm" data-act="person-new">＋ Agregar autor</button></div>';
+    $('personsGrid').classList.toggle('is-album', view === 'album');
+    const top = appData.persons.slice().sort((a, b) => personWorkCount(b) - personWorkCount(a)).slice(0, 5);
+    $('personRanking').innerHTML = top.length ? top.map((p, i) => `
+        <button class="ranking-item" data-person="${p.id}">
+          <div class="ranking-number ${['gold', 'silver', 'bronze'][i] || ''}">${i + 1}</div>
+          <div class="ranking-avatar">${img(p.image, 'person', p.name)}</div>
+          <div class="ranking-info"><div class="ranking-name">${esc(p.name)}</div><div class="ranking-detail">${personWorkCount(p)} ${personWorkCount(p) === 1 ? 'libro' : 'libros'}</div></div>
+          ${p.rating ? `<div class="ranking-rating">★ ${ratingText(p.rating)}</div>` : ''}
+        </button>`).join('') : '<p class="panel-desc" style="margin:0">Sin datos todavía.</p>';
 }
 let currentPersonId = null;
 function openPersonDetail(id) {
@@ -1594,7 +1488,6 @@ function renderPersonDetail() {
           </div>
           ${p.nativeName || p.birthName || p.aliases ? `<p class="person-aka">${[p.nativeName ? `<b>${esc(p.nativeName)}</b>` : '', p.birthName ? `Nombre de nacimiento: <b>${esc(p.birthName)}</b>` : '', p.aliases ? `También: <b>${esc(splitList(p.aliases).join(', '))}</b>` : ''].filter(Boolean).join(' · ')}</p>` : ''}
           ${p.bio ? `<div class="person-bio">${esc(p.bio)}</div>` : ''}
-          ${couplesForPerson(p.id, appData.couples).length ? `<div class="tag-list" style="justify-content:center;margin-bottom:16px">${couplesForPerson(p.id, appData.couples).map(c => `<button class="chip chip-pink" data-couple="${c.id}">💕 ${esc(coupleTitle(c))}</button>`).join('')}</div>` : ''}
           ${social ? `<div class="tag-list" style="justify-content:center;margin-bottom:16px">${social}</div>` : ''}
           <div style="display:flex;gap:8px;justify-content:center;margin-bottom:20px;flex-wrap:wrap">
             <button class="btn btn-secondary btn-sm" data-act="person-edit" data-id="${p.id}">✏️ Editar</button>
@@ -1679,138 +1572,6 @@ function deletePerson(id) {
         if (clean) removePersonFromWorks(appData.works, p);
         trashRecord(appData, 'persons', id, Date.now(), { from: 'Personas' });
     }, `🗑️ ${p.name} enviada a la papelera`, { label: `Eliminar a ${p.name}` });
-}
-
-// ============================================================
-// 16. PAREJAS BL
-// ============================================================
-let coupleFilter = 'all';
-/** Las dos fotos redondas de la pareja, una sobre otra, con un corazón entre las dos. */
-function coupleDuoHtml(c) {
-    const a = getPersonById(c.personA), b = getPersonById(c.personB);
-    if (!a && !b) return '';
-    const av = p => (p ? `<span class="duo-av" title="${esc(p.name)}">${img(p.image, 'person', p.name)}</span>` : '');
-    return `<div class="couple-duo">${av(a)}<span class="duo-heart" aria-hidden="true">💕</span>${av(b)}</div>`;
-}
-/** Etiqueta suave de cómo van (la explica al pasar el ratón). */
-function coupleStatusChip(st) {
-    return st ? `<span class="chip couple-st st-${st.key}" title="${esc(st.hint)}${st.auto ? '' : ' (elegido por ti)'}">${st.icon} ${esc(st.label)}</span>` : '';
-}
-function renderCouples() {
-    updateAutoCouplesBtn();
-    const q = val('couplesSearch');
-    const statusOf = c => coupleStatus(c, appData.works, appData.persons);
-    let list = appData.couples.filter(c => coupleMatches(c, q, appData.persons));
-    if (coupleFilter === 'favorite') list = list.filter(c => c.favorite);
-    if (coupleFilter === 'consolidada') list = list.filter(c => (statusOf(c) || {}).key === 'consolidada');
-    if (coupleFilter === 'rating') { const order = rankCouples(list, appData.works, appData.persons).map(r => r.couple); list = order; }
-    document.querySelectorAll('#coupleTabs .tab').forEach(t => t.classList.toggle('active', t.dataset.filter === coupleFilter));
-    $('coupleCount').textContent = `${list.length} ${list.length === 1 ? 'pareja' : 'parejas'}`;
-    $('couplesGrid').innerHTML = list.length ? list.map(c => {
-        const info = coupleInfo(c), st = statusOf(c), duo = coupleDuoHtml(c), names = coupleNames(c, appData.persons);
-        const title = coupleTitle(c);
-        const sub = names && norm(names) !== norm(title) ? names : '';
-        return `
-        <article class="couple-card" data-couple="${c.id}" data-id="${c.id}" tabindex="0">
-          <div class="couple-image ${duo ? 'has-duo' : ''}">
-            ${duo ? `${bannerBgHtml(c.banner, c.image)}${duo}` : img(c.image, 'couple', c.name)}
-          </div>
-          <div class="couple-actions">
-            <button class="card-act ${c.favorite ? 'is-fav' : ''}" data-act="couple-fav" title="Favorita" aria-label="Favorita">${c.favorite ? '♥' : '♡'}</button>
-            <button class="card-act danger" data-act="couple-delete" title="Eliminar" aria-label="Eliminar">✕</button>
-          </div>
-          <div class="couple-info">
-            <div class="couple-name">${esc(title)}</div>
-            ${sub ? `<div class="couple-sub">${esc(sub)}</div>` : ''}
-            <div class="couple-chips">${coupleStatusChip(st)}</div>
-            <div class="couple-works">${info.count} ${info.count === 1 ? 'obra' : 'obras'} juntos${st && st.span ? ` · ${esc(st.span)}` : ''}${info.linked ? ' · 🔗' : ''}</div>
-            <div class="couple-rating"><span class="stars">${getStars(info.avgRating || c.rating)}</span><span class="value">${ratingText(Math.round((info.avgRating || c.rating || 0) * 10) / 10)}</span></div>
-          </div>
-        </article>`; }).join('')
-        : `<div class="empty-state"><div class="big">💕</div><h4>No hay parejas aquí</h4><p>Guarda tus parejas BL favoritas.</p><button class="btn btn-primary btn-sm" data-act="couple-new">＋ Añadir pareja</button></div>`;
-    const top = rankCouples(appData.couples, appData.works, appData.persons).slice(0, 5);
-    $('coupleRanking').innerHTML = top.length ? top.map(({ couple: c, score, count }, i) => `
-        <button class="ranking-item" data-couple="${c.id}">
-          <div class="ranking-number ${['gold', 'silver', 'bronze'][i] || ''}">${i + 1}</div>
-          <div class="ranking-avatar">${img(c.image, 'couple', c.name)}</div>
-          <div class="ranking-info"><div class="ranking-name">${esc(coupleTitle(c))}</div><div class="ranking-detail">${count} obras${c.favorite ? ' · ❤️' : ''}</div></div>
-          <div class="ranking-rating">★ ${ratingText(Math.round(score * 10) / 10)}</div>
-        </button>`).join('') : '<p class="panel-desc" style="margin:0">Sin datos todavía.</p>';
-}
-const updateCouplePreview = bindPreview('coupleImage', 'coupleImagePreview', 'couple');
-function openCoupleModal(c = null) {
-    $('editCoupleId').value = c ? c.id : '';
-    $('coupleName').value = c ? c.name : '';
-    $('coupleShip').value = c ? (c.ship || '') : '';
-    $('coupleStatus').value = c && c.status ? c.status : '';
-    $('coupleSince').value = c && c.since ? c.since : '';
-    $('coupleWorks').value = c ? (c.works || '') : '';
-    $('coupleRating').value = c ? (c.rating || 0) : 0;
-    $('coupleImage').value = c ? (c.image || '') : '';
-    $('coupleBanner').value = c ? (c.banner || '') : '';
-    refreshImgField('coupleBanner');
-    $('coupleFavorite').checked = c ? !!c.favorite : false;
-    $('coupleModalTitle').textContent = c ? '✏️ Editar pareja' : '＋ Añadir pareja BL';
-    fillCoupleLinks(c);
-    updateRangeOutputs($('coupleModal'));
-    updateCouplePreview();
-    updateShipHint();
-    openModal('coupleModal');
-}
-function saveCouple() {
-    const id = $('editCoupleId').value;
-    const links = collectCoupleLinks();
-    if (links.personA && links.personA === links.personB) { showToast('⚠️ Elige dos personas distintas', 'error'); return; }
-    const a = getPersonById(links.personA), b = getPersonById(links.personB);
-    // Si no escribes nombre, se usa "A & B"
-    const name = $('coupleName').value.trim() || (a && b ? `${a.name} & ${b.name}` : '');
-    if (!name) { showToast('⚠️ Escribe un nombre o elige a los dos actores', 'error'); $('coupleName').focus(); return; }
-    const ship = $('coupleShip').value.trim(), status = $('coupleStatus').value, since = Number($('coupleSince').value) || 0;
-    const data = { name, ship, status, since, works: Number($('coupleWorks').value) || 0, rating: Number($('coupleRating').value) || 0, image: $('coupleImage').value.trim(), banner: $('coupleBanner').value.trim(), favorite: $('coupleFavorite').checked, ...links };
-    const ok = mutate(() => {
-        // Lo que se deja vacío no se guarda (así el estado vuelve a calcularse solo)
-        const clean = Object.fromEntries(Object.entries(data).filter(([k, v]) => !['ship', 'status', 'since'].includes(k) || v));
-        if (id) { const cur = getCoupleById(id); ['ship', 'status', 'since'].forEach(k => delete cur[k]); Object.assign(cur, clean); }
-        else appData.couples.push({ id: generateId(), ...clean, createdAt: Date.now() });
-    }, id ? '✅ Pareja actualizada' : '✅ Pareja añadida');
-    if (ok) closeModal('coupleModal', { force: true });
-}
-function deleteCouple(id) {
-    const c = getCoupleById(id);
-    if (!c) return;
-    mutate(() => { trashRecord(appData, 'couples', id, Date.now(), { from: 'Parejas BL' }); }, `🗑️ “${coupleTitle(c)}” enviada a la papelera`, { label: `Eliminar pareja “${coupleTitle(c)}”` });
-}
-
-// ============================================================
-// 17. CENTRO DE EMISIÓN
-// ============================================================
-function renderEmission() {
-    const active = appData.works.filter(isActive);
-    const scheduled = active.filter(w => getAirDay(w) !== null);
-    const today = new Date().getDay();
-    $('emissionTotal').textContent = active.length;
-    $('emissionThisWeek').textContent = scheduled.length;
-    $('emissionToday').textContent = scheduled.filter(w => getAirDay(w) === today).length;
-    $('emissionPending').textContent = appData.works.filter(isPlanned).length;
-
-    const monday = new Date();
-    monday.setDate(monday.getDate() - ((today + 6) % 7));
-    $('weeklyCalendar').innerHTML = WEEK.map((d, i) => {
-        const date = new Date(monday);
-        date.setDate(monday.getDate() + i);
-        const items = scheduled.filter(w => getAirDay(w) === d.day);
-        return `
-        <div class="week-day ${d.day === today ? 'today' : ''}">
-          <div class="week-day-head"><div class="week-day-name">${d.short}</div><div class="week-day-date">${date.getDate()}</div></div>
-          ${items.map(w => `<button class="week-event" data-open="${w.id}" style="border-left-color:${TYPE_META[w.type].color}">${esc(w.title)}<small>${esc(getProgressText(w))}</small></button>`).join('') || '<div class="week-empty">—</div>'}
-        </div>`;
-    }).join('');
-    renderNextAiring();
-    renderMonthCalendar();
-    maybeRefreshAiring();
-    const unscheduled = active.filter(w => getAirDay(w) === null);
-    $('unscheduledSection').hidden = !unscheduled.length;
-    $('unscheduledGrid').innerHTML = unscheduled.map(w => workCard(w, { compact: true, showType: true })).join('');
 }
 
 // ============================================================
@@ -2066,7 +1827,6 @@ function renderSettings() {
 const TRASH_KIND = {
     works: ['Obras', w => w.title, w => img(w.image, w.type, w.title)],
     persons: ['Personas', p => p.name, p => img(p.image, 'person', p.name)],
-    couples: ['Parejas BL', c => coupleTitle(c), c => img(c.image, 'couple', c.name)],
     collections: ['Colecciones', c => c.name, () => '🗂️'],
     notes: ['Notas', n => `Nota de “${n.workTitle || 'obra'}”`, () => '📝']
 };
@@ -2257,9 +2017,6 @@ function handleAction(act, id, el) {
         case 'person-new': openPersonModal(); break;
         case 'person-edit': openPersonModal(getPersonById(id)); break;
         case 'person-delete': deletePerson(id); break;
-        case 'couple-new': openCoupleModal(); break;
-        case 'couple-fav': { const c = getCoupleById(id); if (c) mutate(() => { c.favorite = !c.favorite; }, c.favorite ? '🤍 Quitada de favoritas' : '❤️ Pareja favorita'); break; }
-        case 'couple-delete': deleteCouple(id); break;
         case 'mylist': toggleMyList(id); break;
         case 'notifications': openNotifications(); break;
         case 'pick': openPicker(); break;
@@ -2354,8 +2111,6 @@ document.addEventListener('click', e => {
     }
     const person = t.closest('[data-person]');
     if (person) { if (currentDetailId && person.closest('#detailPanel')) closeDetail(); openPersonDetail(person.dataset.person); return; }
-    const couple = t.closest('[data-couple]');
-    if (couple) { if (currentDetailId && couple.closest('#detailPanel')) closeDetail(); if (couple.closest('#personDetailOverlay')) closeModal('personDetailOverlay'); openCoupleDetail(couple.dataset.couple); return; }
     const coll = t.closest('[data-coll]');
     if (coll) { openCollectionView(coll.dataset.coll); return; }
     const scroll = t.closest('[data-scroll]');
@@ -2375,12 +2130,6 @@ document.addEventListener('click', e => {
     if (upload) { $(upload.dataset.upload).click(); return; }
     const typeBtn = t.closest('#workTypeTabs .seg-btn');
     if (typeBtn && !typeBtn.disabled) { setFormType(typeBtn.dataset.type); return; }
-    const seriesTabBtn = t.closest('#seriesTabs .tab');
-    if (seriesTabBtn) { seriesTab = seriesTabBtn.dataset.filter; renderSeries(); return; }
-    const personTabBtn = t.closest('#personTabs .tab');
-    if (personTabBtn) { personTab = personTabBtn.dataset.tab; renderPersons(); return; }
-    const coupleTabBtn = t.closest('#coupleTabs .tab');
-    if (coupleTabBtn) { coupleFilter = coupleTabBtn.dataset.filter; renderCouples(); return; }
     const color = t.closest('[data-color]');
     if (color) { updateSetting(isDarkNow() ? 'themeColor' : 'themeColorLight', color.dataset.color, '🎨 Color actualizado'); return; }
     const fit = t.closest('[data-fit]');
@@ -2404,7 +2153,6 @@ document.addEventListener('input', e => {
     if (onPersonalizeInput(t, 'input')) return;
     if (t.id === 'settingTmdbKey') { appData.settings.tmdbKey = t.value.trim(); saveData(); return; }
     if (t.closest && t.closest('#workForm')) {
-        if (t.dataset.sfield) toggleAggregateInputs();
         saveDraft();
         if (t.id === 'f_title') updateTitleHint();
         if (t.id === 'f_tags') updateTagsHint();
@@ -2416,8 +2164,6 @@ document.addEventListener('input', e => {
         $('tagSearch').focus();
         $('tagSearch').setSelectionRange(caret, caret);
     }
-    if (t.id === 'coupleWorksSearch') renderCoupleWorksPicker();
-    if (t.id === 'coupleShip') updateShipHint();
     if (t.dataset.render && RENDERERS[t.dataset.render]) RENDERERS[t.dataset.render]();
     if (t.type === 'range' && t.dataset.out) updateRangeOutputs(t.closest('.modal, .panel-card') || document);
     if (t.id === 'pdSearch') renderPersonDetail();
@@ -2436,18 +2182,12 @@ document.addEventListener('change', e => {
     if (t.id === 'settingLang') { appData.settings.lang = t.value; saveData(); applySettings(); renderSettings(); return; }
     if (t.id === 'diaryDate') { diaryDate = t.value && t.value <= todayISO() ? t.value : todayISO(); renderExtras(); return; }
     if (t.dataset.collSort) { onCollectionSort(t); return; }
-    if (t.id === 'f_multi') onMultiSeasonToggle();
     if (t.id === 'wrappedYear') { openWrapped(Number(t.value)); return; }
     if (t.id === 'importAnyFile') { readImportFile(t.files[0]); t.value = ''; }
     if (t.id === 'bulkStatus') { onBulkStatus(t); t.value = ''; }
     if (t.dataset.field === 'airDay' || t.id === 'f_status') updateAirDayHint();
     if (t.closest && t.closest('#workForm')) saveDraft();
     if (t.dataset.tagColor) onTagColorChange(t);
-    if (t.id === 'coupleA' || t.id === 'coupleB') { renderCoupleWorksPicker(); updateShipHint(); }
-    if (t.dataset.coupleWork) {
-        if (t.checked) coupleWorkPick.add(t.dataset.coupleWork); else coupleWorkPick.delete(t.dataset.coupleWork);
-        renderCoupleWorksPicker();
-    }
     if (t.name === 'noteType' && $('reviewCriteria')) $('reviewCriteria').hidden = t.value !== 'resena';
     if (t.dataset.pickColl) {
         const c = getCollectionById(t.dataset.pickColl), wid = t.dataset.work;
@@ -2511,10 +2251,8 @@ document.addEventListener('keydown', e => {
 // Botones con id
 $('workSaveBtn').addEventListener('click', saveWork);
 $('personSaveBtn').addEventListener('click', savePerson);
-$('coupleSaveBtn').addEventListener('click', saveCouple);
 $('collectionSaveBtn').addEventListener('click', saveCollection);
 $('addPersonBtn').addEventListener('click', () => openPersonModal());
-$('addCoupleBtn').addEventListener('click', () => openCoupleModal());
 $('addCollectionBtn').addEventListener('click', () => { pendingCollectWorkId = null; openCollectionModal(); });
 $('themeToggle').addEventListener('click', () => { const dark = isDarkNow(); appData.settings.themeAuto = false; updateSetting('darkMode', !dark, dark ? '☀️ Modo claro' : '🌙 Modo oscuro'); });
 $('resetSettingsBtn').addEventListener('click', () => {
@@ -2697,7 +2435,6 @@ if (isWebOrigin && 'serviceWorker' in navigator) {
     maybeAutoEnrich();
     maybeRefreshAirStatus();
     maybeCheckAvailability();
-    setTimeout(offerAutoCouples, 2500);
     checkNotifications().catch(() => {});
     if ((appData.settings.notify || {}).enabled) registerBackgroundCheck();
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open-work' && getWorkById(e.data.id)) openDetail(e.data.id); });

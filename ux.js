@@ -128,8 +128,8 @@ function renderFocus(bump = false) {
                 <h2>${esc(w.title)}</h2>
                 ${total ? `<div class="focus-progress">
                     <div class="focus-number ${bump ? 'bump' : ''}"><b>${Number(w.progress) || 0}</b><span>/ ${total} ${unit}</span></div>
-                    ${hasSeasons(w) ? dualProgressHtml(w, 'focus') : `<div class="progress-bar"><div class="progress-fill" style="width:${p}%"></div></div>`}
-                    <div class="focus-pct">${done ? '🎉 ¡Terminada!' : `${p} % · te faltan ${total - (Number(w.progress) || 0)}`}${hasSeasons(w) ? ' · ' + esc(seasonLabel(w)) : ''}</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:${p}%"></div></div>
+                    <div class="focus-pct">${done ? '🎉 ¡Terminada!' : `${p} % · te faltan ${total - (Number(w.progress) || 0)}`}</div>
                 </div>` : `<p class="focus-hint">Añade el total de ${unit} al editarla para seguir tu progreso aquí.</p>`}
                 <div class="focus-actions">
                     ${total && !done ? `<button class="btn btn-primary focus-big" data-act="focus-plus">＋${step} <small>${w.type === 'book' ? 'págs' : w.type === 'manhwa' ? 'cap' : 'ep'}</small></button>
@@ -155,7 +155,6 @@ FEATURE_ACTIONS['focus-finish'] = () => {
     mutate(() => {
         finishWork(w);
         if (getTotal(w)) w.progress = getTotal(w);
-        if (hasSeasons(w)) { w.seasonsList.forEach(s => { if (Number(s.episodes)) s.progress = Number(s.episodes); }); syncSeasonAggregates(w); }
         bumpActivity(w);
     }, `🎉 ¡Terminaste “${w.title}”!`, { type: 'success', label: `Terminar “${w.title}”` });
     renderFocus();
@@ -209,7 +208,7 @@ function worksTable(list, page) {
             <td class="c-title"><b>${w.favorite ? '<span class="fav">♥</span> ' : ''}${esc(w.title)}</b><small>${esc(getSubtitle(w))}</small></td>
             <td>${TYPE_META[w.type].icon}<span class="c-hide-sm"> ${esc(getTypeLabel(w.type))}</span></td>
             <td><span class="pill ${statusClass(w.status)}">${esc(getStatusLabel(w.status))}</span></td>
-            <td class="c-progress">${getTotal(w) ? `<span>${esc(hasSeasons(w) ? seasonLabel(w) : getProgressText(w))}</span><span class="progress-bar sm" ${hasSeasons(w) ? `title="${esc(seasonCardTitle(w))}"` : ''}><span class="progress-fill" style="width:${getProgress(w)}%"></span></span>` : '–'}</td>
+            <td class="c-progress">${getTotal(w) ? `<span>${esc(getProgressText(w))}</span><span class="progress-bar sm"><span class="progress-fill" style="width:${getProgress(w)}%"></span></span>` : '–'}</td>
             <td class="c-rating">${w.rating ? '★ ' + ratingText(w.rating) : '–'}</td>
             <td>${esc(w.year || '–')}</td>
         </tr>`).join('')}</tbody></table></div>`;
@@ -246,6 +245,7 @@ function personAlbum(list) {
         ${img(p.image, 'person', p.name)}<span class="album-name"><b>${esc(p.name)}</b><small>${esc(PERSON_TYPE_LABEL[p.type] || p.type)} · ${personWorkCount(p)} obras</small></span></button>`).join('')}</div>`;
 }
 FEATURE_ACTIONS['person-view'] = mode => { appData.settings.personView = mode; saveData(); renderPersons(); };
+FEATURE_ACTIONS['person-photo-fresh'] = id => { const p = getPersonById(id); if (p) openPhotoSearch(p); };
 
 // ============================================================
 // 5. ATAJOS DE TECLADO

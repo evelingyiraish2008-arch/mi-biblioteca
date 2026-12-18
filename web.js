@@ -56,7 +56,6 @@ FEATURE_ACTIONS['web-go'] = (id, el) => {
 FEATURE_ACTIONS['web-query'] = q => openWebSearch({ query: q });
 FEATURE_ACTIONS['web-work'] = id => { const w = getWorkById(id); if (w) openWebSearch({ query: w.title, kind: 'works', type: w.type, bl: !!w.bl, seriesType: w.seriesType || '' }); };
 FEATURE_ACTIONS['web-person'] = id => { const p = getPersonById(id); if (p) openWebSearch({ query: p.name, kind: 'persons' }); };
-FEATURE_ACTIONS['web-couple'] = id => { const c = getCoupleById(id); if (c) openWebSearch({ query: coupleTitle(c), kind: 'couples' }); };
 document.addEventListener('submit', e => {
     if (e.target.id !== 'webForm') return;
     e.preventDefault();
