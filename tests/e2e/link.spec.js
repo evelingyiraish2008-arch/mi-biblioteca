@@ -17,7 +17,8 @@ async function mockSources(page, { wikiTitle = null } = {}) {
     });
     await page.route('https://img.test/**', image);
     // El resto de fuentes de fotos, sin resultados: la prueba no debe depender de internet
-    await page.route(/commons\.wikimedia\.org|googleapis\.com|api\.openverse\.org|wikidata\.org/, route => route.fulfill({ json: {} }));
+    await page.route('https://graphql.anilist.co/**', route => route.fulfill({ json: { data: { Page: { staff: [], characters: [], media: [] } } } }));
+    await page.route(/commons\.wikimedia\.org|api\.jikan\.moe|api\.themoviedb\.org|googleapis\.com|api\.openverse\.org|wikidata\.org/, route => route.fulfill({ json: {} }));
 }
 
 test('al guardar un libro, los autores nuevos se crean en Autores (con foto si se encuentra)', async ({ page }) => {
