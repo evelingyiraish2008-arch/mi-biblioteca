@@ -151,7 +151,7 @@ async function fetchMetadataDetails(meta, { fetchFn = fetch } = {}) {
 }
 
 /** Campos que se rellenarían: solo los que están vacíos en el formulario (lo que escribiste no se toca). */
-const META_FIELDS = ['title', 'author', 'country', 'genre', 'year', 'pages', 'tags', 'language', 'basedOn', 'score', 'officialUrl', 'publisher'];
+const META_FIELDS = ['title', 'author', 'country', 'genre', 'year', 'pages', 'tags', 'synopsis', 'altTitle', 'language', 'basedOn', 'score', 'officialUrl', 'publisher'];
 function mergeMetadata(current, meta, { overwrite = false } = {}) {
     const patch = {};
     const empty = v => v === undefined || v === null || v === '' || v === 0 || (typeof v === 'number' && isNaN(v));
