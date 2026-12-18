@@ -4,6 +4,7 @@ const { openApp, goTo, stored } = require('./helpers');
 
 test('búsqueda avanzada en la página, en la paleta y con ayuda', async ({ page }) => {
     const errors = await openApp(page);
+    await page.evaluate(() => { getWorkById('w1').tags = 'BL'; saveData(); refreshView(); });
     await goTo(page, 'books');
     await page.fill('#booksSearch', 'nota:>=4.5 -tag:BL');
     await expect(page.locator('#booksGrid .card')).toHaveCount(2);
@@ -12,26 +13,26 @@ test('búsqueda avanzada en la página, en la paleta y con ayuda', async ({ page
     await page.keyboard.type('BL nota:5');
     await expect(page.locator('#paletteList')).toContainText('Ver todos');
     await page.keyboard.press('Enter');
-    await expect(page.locator('#sheetBody .pick-item')).toHaveCount(3);
+    await expect(page.locator('#sheetBody .pick-item')).toHaveCount(1);
     await expect(page.locator('#sheetBody')).toContainText('es BL y valoración es 5');
     // Ayuda: probar una búsqueda y crear una colección inteligente con ella
     await page.evaluate(() => { closeModal('sheetModal'); openQueryHelp(); });
-    await page.fill('#queryTry', 'tipo:anime');
+    await page.fill('#queryTry', 'estado:terminado');
     await expect(page.locator('#queryTryHint')).toContainText('2 obras');
     await page.press('#queryTry', 'Enter');
     await page.click('[data-act="query-to-smart"]');
     await expect(page.locator('#collectionSmart')).toBeChecked();
-    await page.fill('#collectionName', 'Mis animes');
+    await page.fill('#collectionName', 'Mis terminados');
     await page.click('#collectionSaveBtn');
-    const c = (await stored(page)).collections.find(x => x.name === 'Mis animes');
-    expect([c.smart, c.query]).toEqual([true, 'tipo:anime']);
+    const c = (await stored(page)).collections.find(x => x.name === 'Mis terminados');
+    expect([c.smart, c.query]).toEqual([true, 'estado:terminado']);
     expect(errors).toEqual([]);
 });
 
 test('colección inteligente: se actualiza sola al cambiar las obras', async ({ page }) => {
     await openApp(page);
     await goTo(page, 'collections');
-    await page.evaluate(() => openCollectionModal());
+    await page.evaluate(() => { getWorkById('w1').sadness = 4; saveData(); openCollectionModal(); });
     await page.fill('#collectionName', 'Para llorar');
     await page.check('#collectionSmart');
     await page.locator('[data-act="smart-example"]', { hasText: 'Para llorar' }).click();
@@ -52,10 +53,11 @@ test('colección manual: ordenar, cambiar orden y compartir por enlace', async (
     await page.evaluate(() => openCollectionView('col2'));
     await expect(page.locator('#sheetBody .pick-item b').first()).toHaveText("Heaven Official's Blessing");
     await page.locator('#sheetBody [data-act="coll-move"][data-dir="1"]').first().click();
-    await expect(page.locator('#sheetBody .pick-item b').first()).toHaveText('Only Friends');
-    expect((await stored(page)).collections.find(c => c.id === 'col2').items).toEqual(['w4', 'w1']);
+    await expect(page.locator('#sheetBody .pick-item b').first()).toHaveText('El Problema de los Tres Cuerpos');
+    expect((await stored(page)).collections.find(c => c.id === 'col2').items).toEqual(['w3', 'w1']);
     await page.selectOption('[data-coll-sort="col2"]', 'title');
-    await expect(page.locator('#sheetBody .pick-item b').first()).toHaveText("Heaven Official's Blessing");
+    await expect(page.locator('#sheetBody .pick-item')).toHaveCount(2);
+    await expect(page.locator('#sheetBody .pick-item b').first()).toHaveText('El Problema de los Tres Cuerpos'); // por título
 
     const link = await page.evaluate(() => collectionShareLink(getCollectionById('col2'), 7));
     expect(link).toContain('#compartido=');
@@ -81,7 +83,7 @@ test('vistas guardadas y filtro por fechas', async ({ page }) => {
     await page.click('[data-act="view-save"][data-id="books"]');
     await expect(page.locator('[data-saved-views="books"]')).toContainText('Leídos');
     await page.selectOption('#booksStatusFilter', 'all');
-    await expect(page.locator('#booksGrid .card')).toHaveCount(3);
+    await expect(page.locator('#booksGrid .card')).toHaveCount(4);
     await page.locator('[data-act="view-apply"]').click();
     await expect(page.locator('#booksStatusFilter')).toHaveValue('terminado');
     await expect(page.locator('#booksGrid .card')).toHaveCount(2);
@@ -94,7 +96,7 @@ test('vistas guardadas y filtro por fechas', async ({ page }) => {
 
 test('obras parecidas con sus motivos', async ({ page }) => {
     await openApp(page);
-    await page.evaluate(() => openDetail('w3'));
+    await page.evaluate(() => { getWorkById('w1').tags = 'fantasía, aventura'; getWorkById('w2').tags = 'fantasía, aventura'; saveData(); openDetail('w1'); });
     await page.locator('#detailPanel details[data-key="similar"] [data-act="similar"]').click();
     await expect(page.locator('#sheetBody .pick-item').first()).toContainText('% parecida');
 });

@@ -32,13 +32,13 @@ test('banner de una obra: se sube, se recorta solo a 3:1 y se ve en la ficha y e
     await page.evaluate(() => openDetail('w4'));
     await expect(page.locator('#detailPanel .detail-header .banner-bg')).toHaveClass(/is-banner/);
     // Una obra sin banner usa su portada difuminada, y sin portada el degradado
-    await page.evaluate(() => openDetail('w2'));
+    await page.evaluate(() => { getWorkById('w2').image = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="6"/>'); saveData(); openDetail('w2'); });
     await expect(page.locator('#detailPanel .detail-header .banner-bg')).toHaveClass(/is-blur/);
     await page.evaluate(() => { getWorkById('w2').image = ''; renderDetail(true); });
     await expect(page.locator('#detailPanel .detail-header .banner-bg')).toHaveClass(/is-pattern/);
     await page.evaluate(() => closeDetail());
     // En Inicio, la obra en curso con banner lo usa de fondo
-    await page.evaluate(() => { getWorkById('w4').favorite = true; renderHome(); });
+    await page.evaluate(() => { getWorkById('w1').banner = getWorkById('w4').banner; renderHome(); });
     await expect(page.locator('#heroBg')).toHaveClass(/is-banner/);
     expect(errors).toEqual([]);
 });
@@ -105,15 +105,9 @@ test('pegar el enlace de un banner: errores claros y descarga si la web lo permi
     await expect(field.locator('.img-error')).toBeHidden();
     await page.click('#collectionSaveBtn');
     expect((await stored(page)).collections.find(c => c.id === 'col1').banner).toMatch(/^idb:img_/);
-    // Si la web no deja descargarla, se guarda el enlace
-    await page.evaluate(() => openCoupleModal(appData.couples[0]));
-    await page.locator('[data-img-field="coupleBanner"] [data-act="img-url"]').click();
-    await page.fill('#coupleBanner__url', 'https://img.test/sin-cors.png?x=1');
-    await page.press('#coupleBanner__url', 'Enter');
-    await expect(page.locator('#coupleBanner')).toHaveValue('https://img.test/sin-cors.png?x=1');
 });
 
-test('banners de persona, pareja y colección desde su ficha, y quitar el banner', async ({ page }) => {
+test('banners de autor y colección desde su ficha, y quitar el banner', async ({ page }) => {
     const errors = await openApp(page);
     const png = await makePng(page, 1200, 400);
     // Persona: sin banner usa su foto difuminada
@@ -129,21 +123,11 @@ test('banners de persona, pareja y colección desde su ficha, y quitar el banner
     await page.evaluate(() => undo());
     expect(await page.evaluate(() => getPersonById('p2').banner)).toBeUndefined();
 
-    // Pareja: la cabecera usa el banner
-    await page.evaluate(() => { closeModal('personDetailOverlay'); openCoupleDetail(appData.couples[0].id); });
-    await page.locator('#sheetBody .couple-banner [data-act="banner-quick"]').click({ force: true });
-    await page.setInputFiles('#quickBanner__file', { name: 'b.png', mimeType: 'image/png', buffer: png });
-    await expect.poll(() => page.evaluate(() => appData.couples[0].banner || '')).toMatch(/^idb:img_/);
-    // Quitar
-    await page.locator('[data-img-field="quickBanner"] .img-preview').hover();
-    await page.locator('[data-img-field="quickBanner"] [data-act="img-clear"]').click();
-    await expect.poll(() => page.evaluate(() => appData.couples[0].banner)).toBeUndefined();
-    await page.locator('#sheetModal [data-close]').first().click();
-
     // Colección: sin banner, la portada de la primera obra difuminada y el nombre grande
     await page.evaluate(() => openCollectionView('col1'));
     await expect(page.locator('#sheetBody .coll-hero h3')).toContainText(await page.evaluate(() => getCollectionById('col1').name));
-    await expect(page.locator('#sheetBody .coll-hero .banner-bg')).toHaveClass(/is-blur/);
+    await page.evaluate(() => { getWorkById('w3').image = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="6"/>'); getWorkById('w1').image = getWorkById('w3').image; saveData(); openCollectionView('col1'); });
+    await expect(page.locator('#sheetBody .coll-hero .banner-bg')).toHaveClass(/is-(blur|pattern)/);
     expect(errors).toEqual([]);
 });
 

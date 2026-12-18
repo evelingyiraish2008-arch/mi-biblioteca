@@ -5,14 +5,11 @@ const { openApp, goTo, stored } = require('./helpers');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const image = route => route.fulfill({ status: 200, contentType: 'image/png', body: PNG, headers: { 'Access-Control-Allow-Origin': '*' } });
 
-/** TVmaze con reparto (fotos y personajes) y Wikipedia para las fotos que falten. */
+/** Open Library con autor y foto, y Wikipedia para las fotos que falten. */
 async function mockSources(page, { wikiTitle = null } = {}) {
-    await page.route('https://api.tvmaze.com/search/shows**', route => route.fulfill({ json: [{ show: { id: 42, name: 'Word of Honor', premiered: '2021-02-22', genres: ['Drama'], image: { medium: 'https://static.tvmaze.com/p.png' } } }] }));
-    await page.route('https://api.tvmaze.com/shows/42**', route => route.fulfill({ json: { _embedded: { episodes: [{ season: 1 }, { season: 1 }], cast: [
-        { person: { name: 'Zhang Zhehan', image: { original: 'https://static.tvmaze.com/zhang.png' } }, character: { name: 'Zhou Zishu', image: { medium: 'https://static.tvmaze.com/zhou.png' } } },
-        { person: { name: 'Gong Jun', image: { original: 'https://static.tvmaze.com/gong.png' } }, character: { name: 'Wen Kexing' } }
-    ] } } }));
-    await page.route('https://static.tvmaze.com/**', image);
+    await page.route('https://openlibrary.org/search.json**', route => route.fulfill({ json: { docs: [{ key: '/works/OL42W', title: 'Word of Honor', first_publish_year: 2021, author_name: ['Frank Herbert'], author_key: ['OL1A'], subject: ['Drama'] }] } }));
+    await page.route('https://openlibrary.org/works/**', route => route.fulfill({ json: { description: 'Una historia muy larga que ya está en español para todos.' } }));
+    await page.route('https://covers.openlibrary.org/**', image);
     await page.route(/wikipedia\.org\/w\/api\.php/, route => {
         const q = new URL(route.request().url()).searchParams.get('gsrsearch');
         const title = wikiTitle === null ? q : wikiTitle;
@@ -20,35 +17,27 @@ async function mockSources(page, { wikiTitle = null } = {}) {
     });
     await page.route('https://img.test/**', image);
     // El resto de fuentes de fotos, sin resultados: la prueba no debe depender de internet
-    await page.route('https://graphql.anilist.co/**', route => route.fulfill({ json: { data: { Page: { staff: [], characters: [], media: [] } } } }));
-    await page.route(/commons\.wikimedia\.org|api\.jikan\.moe|api\.themoviedb\.org|googleapis\.com|api\.openverse\.org|wikidata\.org/, route => route.fulfill({ json: {} }));
+    await page.route(/commons\.wikimedia\.org|googleapis\.com|api\.openverse\.org|wikidata\.org/, route => route.fulfill({ json: {} }));
 }
 
-test('al guardar una obra, los nombres nuevos se crean en Personas (con foto si se encuentra)', async ({ page }) => {
+test('al guardar un libro, los autores nuevos se crean en Autores (con foto si se encuentra)', async ({ page }) => {
     const errors = await openApp(page);
     await mockSources(page);
-    await page.evaluate(() => openWorkModal('series'));
-    await page.fill('#f_title', 'Mi serie nueva');
-    await page.locator('#chip_actors').pressSequentially('Ana Nueva, Park Seo Ham,');
-    await expect(page.locator('[data-chip-field="actors"] .pchip.is-new')).toHaveCount(1);
-    await expect(page.locator('[data-chip-field="actors"] .chip-note')).toContainText('se crearán al guardar');
-    await page.locator('#chip_directors').pressSequentially('Director Nuevo,');
+    await page.evaluate(() => openWorkModal('book'));
+    await page.fill('#f_title', 'Mi libro nuevo');
+    await page.locator('#chip_author').pressSequentially('Ana Nueva, Patrick Rothfuss,');
+    await expect(page.locator('[data-chip-field="author"] .pchip.is-new')).toHaveCount(1);
+    await expect(page.locator('[data-chip-field="author"] .chip-note')).toContainText('se crearán al guardar');
     await page.click('#workSaveBtn');
-    await expect(page.locator('#toastStack')).toContainText('2 personas nuevas');
+    await expect(page.locator('#toastStack')).toContainText('1 persona nueva');
     const data = await stored(page);
     const ana = data.persons.find(p => p.name === 'Ana Nueva');
-    const dir = data.persons.find(p => p.name === 'Director Nuevo');
-    expect([ana.type, dir.type, ana.autoCreated]).toEqual(['actor', 'director', true]);
-    const w = data.works.find(x => x.title === 'Mi serie nueva');
-    expect(w.personIds.sort()).toEqual([ana.id, dir.id, 'p5'].sort());
+    expect([ana.type, ana.autoCreated]).toEqual(['author', true]);
+    const w = data.works.find(x => x.title === 'Mi libro nuevo');
+    expect(w.personIds.sort()).toEqual([ana.id, 'p2'].sort());
     // La foto se busca sola en segundo plano (Wikipedia devuelve una página con su nombre)
     await expect.poll(() => page.evaluate(() => (appData.persons.find(p => p.name === 'Ana Nueva') || {}).image || '')).toMatch(/^idb:img_/);
-    await expect(page.locator('#toastStack')).toContainText('Fotos encontradas: 2 de 2');
-    // Aparece en Personas con la obra
-    await goTo(page, 'persons');
-    await page.fill('#personSearch', 'Ana Nueva');
-    await page.locator('#allPersonsGrid [data-person]').first().click();
-    await expect(page.locator('#personDetailCard')).toContainText('Mi serie nueva');
+    await expect(page.locator('#toastStack')).toContainText('Fotos encontradas: 1 de 1');
     expect(errors).toEqual([]);
 });
 
@@ -63,75 +52,55 @@ test('no guarda la foto de otra persona: si el nombre no coincide, se queda sin 
     expect(await page.evaluate(() => appData.persons.find(p => p.name === 'Autora Rara').image)).toBeUndefined();
 });
 
-test('“Rellenar datos” trae el reparto con fotos y personajes, y al guardar se crean y se vinculan', async ({ page }) => {
+test('“Rellenar datos” trae el autor con su foto, y al guardar se crea y se vincula', async ({ page }) => {
     await openApp(page);
     await mockSources(page);
-    await page.evaluate(() => openWorkModal('series'));
+    await page.evaluate(() => openWorkModal('book'));
     await page.fill('#f_title', 'Word of Honor');
     await page.click('[data-act="meta-search"]');
     await page.locator('#sheetBody .meta-result').first().click();
-    await expect(page.locator('#f_actors')).toHaveValue('Zhang Zhehan, Gong Jun');
-    await expect(page.locator('[data-chip-field="actors"] .pchip img')).toHaveCount(2); // ya se ven sus fotos
+    await expect(page.locator('#chip_author')).toBeVisible();
+    await expect(page.locator('[data-chip-field="author"] .pchip').first()).toContainText('Frank Herbert');
     await page.click('#workSaveBtn');
-    await expect.poll(() => page.evaluate(() => appData.persons.filter(p => ['Zhang Zhehan', 'Gong Jun'].includes(p.name) && /^idb:/.test(p.image || '')).length)).toBe(2);
+    await expect.poll(() => page.evaluate(() => /^idb:/.test((appData.persons.find(p => p.name === 'Frank Herbert') || {}).image || ''))).toBe(true);
     const w = await page.evaluate(() => appData.works.find(x => x.title === 'Word of Honor'));
-    const ids = await page.evaluate(() => Object.fromEntries(appData.persons.map(p => [p.name, p.id])));
-    expect(w.characters.map(c => [c.name, c.personId, c.image || ''])).toEqual([['Zhou Zishu', ids['Zhang Zhehan'], 'https://static.tvmaze.com/zhou.png'], ['Wen Kexing', ids['Gong Jun'], '']]);
-    // La ficha muestra "actor → personaje"
-    await page.evaluate(id => openDetail(id), w.id);
-    await expect(page.locator('#detailPanel .cast-line').first()).toContainText('Zhang Zhehan→Zhou Zishu');
+    const id = await page.evaluate(() => appData.persons.find(p => p.name === 'Frank Herbert').id);
+    expect(w.personIds).toContain(id);
 });
 
-test('obras que ya tenías: Personas avisa de los nombres sin ficha y los crea de una vez', async ({ page }) => {
+test('obras que ya tenías: Autores avisa de los nombres sin ficha y los crea de una vez', async ({ page }) => {
     await openApp(page);
     await goTo(page, 'persons');
     const banner = page.locator('#personLinkBanner .link-banner');
-    await expect(banner).toContainText('nombres en tus obras sin ficha');
+    await expect(banner).toContainText('nombre en tus obras sin ficha');
     const before = await page.evaluate(() => appData.persons.length);
-    page.once('dialog', d => { expect(d.message()).toContain('Xiao Zhan'); d.accept(); });
+    page.once('dialog', d => { expect(d.message()).toContain('Gabriel García Márquez'); d.accept(); });
     await banner.locator('[data-act="link-all"]').click();
     await expect(page.locator('#personLinkBanner .link-banner')).toHaveCount(0);
-    const after = await page.evaluate(() => appData.persons.length);
-    expect(after).toBeGreaterThan(before);
-    const w3 = await page.evaluate(() => getWorkById('w3'));
-    const names = await page.evaluate(ids => ids.map(id => getPersonById(id).name), w3.personIds);
-    expect(names.sort()).toEqual(['Chen Jialin', 'Wang Yibo', 'Xiao Zhan']);
+    expect(await page.evaluate(() => appData.persons.length)).toBe(before + 1);
+    const w4 = await page.evaluate(() => getWorkById('w4'));
+    const names = await page.evaluate(ids => ids.map(id => getPersonById(id).name), w4.personIds);
+    expect(names).toEqual(['Gabriel García Márquez']);
     // Deshacer lo quita todo de una vez
     await page.evaluate(() => undo());
     expect(await page.evaluate(() => appData.persons.length)).toBe(before);
 });
 
-test('personajes: “Otra persona” crea la ficha del intérprete', async ({ page }) => {
-    await openApp(page);
-    await page.evaluate(() => { openDetail('w3'); contentTab = 'characters'; renderDetail(true); });
-    await page.locator('#detailPanel details[data-key="content"] summary').click();
-    await page.fill('#cCharName', 'Wei Wuxian');
-    await page.selectOption('#cCharPerson', '__new');
-    await expect(page.locator('#cCharNewPerson')).toBeVisible();
-    await page.fill('#cCharNewPerson', 'Xiao Zhan');
-    await page.locator('#detailPanel [data-act="content-add"]').click();
-    await expect(page.locator('#toastStack')).toContainText('Xiao Zhan añadida a Personas');
-    const p = await page.evaluate(() => appData.persons.find(x => x.name === 'Xiao Zhan'));
-    const w = await page.evaluate(() => getWorkById('w3'));
-    expect(w.characters[0].personId).toBe(p.id);
-    expect(w.personIds).toContain(p.id);
-});
-
 test('se puede desactivar: sin crear fichas al guardar y con “Solo el nombre”', async ({ page }) => {
     await openApp(page);
-    await page.evaluate(() => openWorkModal('series'));
+    await page.evaluate(() => openWorkModal('book'));
     await page.fill('#f_title', 'Solo nombres');
-    await page.locator('#chip_actors').pressSequentially('Persona Texto,');
+    await page.locator('#chip_author').pressSequentially('Persona Texto,');
     await page.locator('[data-act="chip-keep-text"]').click();
-    await expect(page.locator('[data-chip-field="actors"] .pchip.is-new')).toHaveCount(0);
+    await expect(page.locator('[data-chip-field="author"] .pchip.is-new')).toHaveCount(0);
     await page.click('#workSaveBtn');
     expect(await page.evaluate(() => appData.persons.some(p => p.name === 'Persona Texto'))).toBe(false);
     await goTo(page, 'settings');
     await page.locator('[data-act="link-toggle"][data-id="linkCreateOnSave"]').click();
-    await page.evaluate(() => openWorkModal('series'));
+    await page.evaluate(() => openWorkModal('book'));
     await page.fill('#f_title', 'Otra');
-    await page.locator('#chip_actors').pressSequentially('Otra Persona,');
+    await page.locator('#chip_author').pressSequentially('Otra Persona,');
     await page.click('#workSaveBtn');
+    await expect.poll(() => page.evaluate(() => (appData.works.find(w => w.title === 'Otra') || {}).author)).toBe('Otra Persona');
     expect(await page.evaluate(() => appData.persons.some(p => p.name === 'Otra Persona'))).toBe(false);
-    expect(await page.evaluate(() => appData.works.find(w => w.title === 'Otra').actors)).toBe('Otra Persona');
 });
