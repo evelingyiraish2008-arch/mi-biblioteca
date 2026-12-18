@@ -41,29 +41,29 @@ test('moodboard de una obra: subir varias, ampliar y usar de portada; se conserv
 
 test('personajes, música, premios y curiosidades', async ({ page }) => {
     await openApp(page);
-    await page.evaluate(() => { openDetail('w8'); contentTab = 'characters'; renderDetail(true); });
+    await page.evaluate(() => { openDetail('w1'); contentTab = 'characters'; renderDetail(true); });
     const sec = page.locator('#detailPanel details[data-key="content"]');
     await sec.locator('summary').click();
     await page.fill('#cCharName', 'Chu Jae Young');
-    await page.selectOption('#cCharPerson', 'p5');
+    await page.selectOption('#cCharPerson', 'p1');
     await sec.locator('[data-act="content-add"]').click();
-    await expect(sec.locator('.character-item')).toContainText('Park Seo Ham');
+    await expect(sec.locator('.character-item')).toContainText('Mo Xiang Tong Xiu');
 
     await sec.locator('[data-act="content-tab"][data-id="soundtrack"]').click();
-    await page.fill('#cSongTitle', 'Semantic Error OST');
+    await page.fill('#cSongTitle', 'Heaven Official OST');
     await page.fill('#cSongUrl', 'javascript:alert(1)');
     await sec.locator('[data-act="content-add"]').click();
     await expect(sec.locator('.song-item')).toHaveCount(1);
     await expect(sec.locator('.song-item a')).toHaveCount(0); // los enlaces que no son http no se guardan
 
     await sec.locator('[data-act="content-tab"][data-id="awards"]').click();
-    await page.fill('#cAwardName', 'Mejor BL coreano');
+    await page.fill('#cAwardName', 'Mejor novela');
     await page.fill('#cAwardYear', '2022');
     await sec.locator('[data-act="content-add"]').click();
     await sec.locator('[data-act="content-tab"][data-id="trivia"]').click();
     await page.fill('#cTrivia', 'Basado en un webtoon');
     await sec.locator('[data-act="content-add"]').click();
     await expect(sec.locator('summary')).toContainText('· 4');
-    await page.evaluate(() => { closeDetail(); navigateTo('series'); });
-    await expect(page.locator('#seriesGrid .card', { hasText: 'Semantic Error' }).locator('.pill.award')).toHaveCount(1);
+    await page.evaluate(() => { closeDetail(); navigateTo('books'); });
+    await expect(page.locator('#booksGrid .card', { hasText: "Heaven Official" }).locator('.pill.award')).toHaveCount(1);
 });

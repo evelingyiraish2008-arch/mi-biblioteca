@@ -66,7 +66,7 @@ test('validación del formulario de conexión', async ({ browser }) => {
 test('crear cuenta sube los datos de este dispositivo', async ({ browser }) => {
     const { page, context, errors } = await newDevice(browser);
     await signIn(page, { create: true });
-    expect(cloudWorks()).toHaveLength(10);
+    expect(cloudWorks()).toHaveLength(4);
     expect([...fake.rows.values()].some(r => r.kind === 'settings')).toBe(true);
     expect(await page.evaluate(async () => (await store.getOutbox()).length)).toBe(0);
     await expect(page.locator('#cloudChip')).toHaveText('☁️');
@@ -134,7 +134,7 @@ test('un dispositivo nuevo puede usar solo los datos de la nube', async ({ brows
     const asked = await signIn(laptop.page, { onConfirm: false }); // Cancelar = usar solo la nube
     expect(asked[0]).toContain('Tu cuenta ya tiene datos');
     const titles = await laptop.page.evaluate(() => appData.works.map(w => w.title).sort());
-    expect(titles).toEqual(["El Nombre del Viento", "El Problema de los Tres Cuerpos", "Heaven Official's Blessing"]);
+    expect(titles).toEqual(["Cien años de soledad", "El Nombre del Viento", "El Problema de los Tres Cuerpos", "Heaven Official's Blessing"]);
     expect(cloudWorks().some(r => r.id === 'solo-local')).toBe(false);
     await phone.context.close();
     await laptop.context.close();
@@ -190,7 +190,7 @@ test('la sesión se mantiene al recargar y al cerrar sesión se conservan los da
     page.once('dialog', d => d.accept());
     await page.click('[data-cloud="signout"]');
     await expect(page.locator('#cloudEmail')).toBeVisible();
-    expect(await page.evaluate(() => appData.works.length)).toBe(10);
+    expect(await page.evaluate(() => appData.works.length)).toBe(4);
     await context.close();
 });
 
