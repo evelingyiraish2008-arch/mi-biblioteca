@@ -18,7 +18,7 @@ test('estadísticas avanzadas: comparativas, ritmo, rankings, distribuciones y n
     // Cambiar el periodo cambia los rankings
     await page.locator('[data-act="stats-period"][data-id="prev"]').click();
     await expect(page.locator('[data-stats-period="prev"]')).toHaveClass(/is-on/);
-    await expect(page.locator('#statsRankings')).toContainText('Valora tus obras');
+    await expect(page.locator('#statsRankings')).toContainText('Valora tus libros');
     expect(errors).toEqual([]);
 });
 

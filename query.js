@@ -1,9 +1,9 @@
 /*
  * Mi Biblioteca · query.js
- * Búsqueda avanzada con una sintaxis sencilla, obras parecidas y filtros por fechas. Funciones puras.
+ * Búsqueda avanzada con una sintaxis sencilla, libros parecidas y filtros por fechas. Funciones puras.
  *
  * Ejemplos:
- *   BL nota:5                     → obras BL con 5 estrellas
+ *   BL nota:5                     → libros BL con 5 estrellas
  *   estado:pendiente año:>2020    → pendientes de después de 2020
  *   tag:fantasía tag:romance      → con las dos etiquetas
  *   autor:"Mo Xiang"              → comillas para frases
@@ -131,8 +131,8 @@ function describeQuery(str) {
     }).join(' y ')).join(' — o — ');
 }
 
-// ---------- Obras parecidas ----------
-/** Parecido entre dos obras (0–1) y los motivos. */
+// ---------- Libros parecidas ----------
+/** Parecido entre dos libros (0–1) y los motivos. */
 function workSimilarity(a, b) {
     let score = 0;
     const why = [];
@@ -157,7 +157,7 @@ function similarWorks(work, works, limit = 12) {
 
 // ---------- Filtro por fechas ----------
 const DATE_FILTERS = { any: 'Fechas: cualquiera', m: 'Este mes', '3m': 'Últimos 3 meses', y: 'Este año', py: 'Año pasado' };
-/** Obras con alguna fecha (agregada, empezada o terminada) dentro del rango elegido. */
+/** Libros con alguna fecha (agregada, empezada o terminada) dentro del rango elegido. */
 function filterByDate(works, key, now = Date.now()) {
     if (!key || key === 'any') return works;
     const d = new Date(now);

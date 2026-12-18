@@ -1,6 +1,6 @@
 /*
  * Mi Biblioteca · content.js
- * Contenido extra de cada obra: citas (y "Cita del día"), moodboard (moodboard.js), personajes favoritos,
+ * Contenido extra de cada libro: citas (y "Cita del día"), moodboard (moodboard.js), personajes favoritos,
  * banda sonora, premios y curiosidades. Se carga antes que app.js.
  */
 'use strict';

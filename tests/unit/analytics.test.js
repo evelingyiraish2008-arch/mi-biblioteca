@@ -33,7 +33,7 @@ describe('comparativas', () => {
 });
 
 describe('ritmo y proyección', () => {
-    it('ritmo de una obra, fecha estimada y aviso si se ha frenado', () => {
+    it('ritmo de un libro, fecha estimada y aviso si se ha frenado', () => {
         const w = { type: 'book', pages: 300, progress: 100, startDate: '2026-09-25', status: 'leyendo', activity: { '2026-09-20': 1, '2026-09-21': 1, '2026-09-22': 1 } };
         const p = a.workPace(w, NOW);
         assert.equal(p.days, 10);

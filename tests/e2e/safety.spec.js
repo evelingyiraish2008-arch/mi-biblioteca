@@ -8,7 +8,7 @@ async function clickToastAction(page, text, action) {
 }
 const toast = page => page.locator('#toastStack');
 
-test('eliminar una obra la manda a la papelera y el aviso permite deshacerlo', async ({ page }) => {
+test('eliminar un libro la manda a la papelera y el aviso permite deshacerlo', async ({ page }) => {
     const errors = await openApp(page);
     await goTo(page, 'books');
     await page.locator('#booksGrid .card', { hasText: 'El Nombre del Viento' }).click();
@@ -41,7 +41,7 @@ test('Ctrl+Z deshace y Ctrl+Shift+Z rehace, también desde el historial', async 
     expect((await stored(page)).works.find(w => w.id === 'w4').progress).toBe(0);
 });
 
-test('papelera: restaurar devuelve la obra con sus notas y colecciones; vaciar pide doble confirmación', async ({ page }) => {
+test('papelera: restaurar devuelve el libro con sus notas y colecciones; vaciar pide doble confirmación', async ({ page }) => {
     await openApp(page);
     // Heaven Official (w1) tiene una nota y está en una colección: pregunta antes
     let asked = '';
@@ -62,7 +62,7 @@ test('papelera: restaurar devuelve la obra con sus notas y colecciones; vaciar p
     expect(await page.evaluate(() => [appData.notes.some(n => n.workId === 'w1'), getCollectionById('col2').items.includes('w1')])).toEqual([true, true]);
 
     // Vaciar: dos confirmaciones
-    await page.evaluate(() => { appData.persons.push({ id: 'p9', name: 'Sin obras', type: 'author', createdAt: Date.now() }); deleteWork('w2'); deletePerson('p9'); });
+    await page.evaluate(() => { appData.persons.push({ id: 'p9', name: 'Sin libros', type: 'author', createdAt: Date.now() }); deleteWork('w2'); deletePerson('p9'); });
     await expect(page.locator('#trashBody .trash-item')).toHaveCount(2);
     let confirms = 0;
     page.on('dialog', d => { confirms++; d.accept(); });
@@ -86,7 +86,7 @@ test('lo que lleva más de 30 días en la papelera se borra al abrir la app', as
     expect((await stored(page)).works.some(w => w.id === 'w2')).toBe(false);
 });
 
-test('historial de una obra: muestra los cambios y permite volver a una versión anterior', async ({ page }) => {
+test('historial de un libro: muestra los cambios y permite volver a una versión anterior', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => openDetail('w4'));
     await page.locator('#detailPanel [data-act="edit"]').click();
@@ -102,7 +102,7 @@ test('historial de una obra: muestra los cambios y permite volver a una versión
     expect(await page.evaluate(() => getWorkById('w4').status)).toBe('quiero leer');
 });
 
-test('una obra bloqueada no se puede editar, avanzar, valorar ni borrar', async ({ page }) => {
+test('un libro bloqueada no se puede editar, avanzar, valorar ni borrar', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => openDetail('w4'));
     await page.locator('#detailPanel [data-act="lock"]').click();
@@ -145,27 +145,27 @@ test('avisa de títulos parecidos mientras escribes y al guardar', async ({ page
     page.once('dialog', d => { asked = d.message(); d.dismiss(); });
     await page.click('#workSaveBtn');
     expect(asked).toContain('Se parece mucho a “El Nombre del Viento”');
-    // Pulsar la sugerencia abre la obra que ya tienes
+    // Pulsar la sugerencia abre el libro que ya tienes
     page.once('dialog', d => d.accept()); // descartar el formulario
     await page.locator('#titleHint [data-open]').click();
     await expect(page.locator('#detailPanel .detail-title')).toHaveText('El Nombre del Viento');
 });
 
-test('confirmaciones inteligentes: persona con obras y colección con obras', async ({ page }) => {
+test('confirmaciones inteligentes: persona con libros y colección con libros', async ({ page }) => {
     await openApp(page);
     const msgs = [];
     page.on('dialog', d => { msgs.push(d.message()); d.dismiss(); });
-    await page.evaluate(() => deletePerson('p1')); // Mo Xiang Tong Xiu aparece en una obra
+    await page.evaluate(() => deletePerson('p1')); // Mo Xiang Tong Xiu aparece en un libro
     await page.evaluate(() => deleteCollection('col2'));
-    await page.evaluate(() => { appData.persons.push({ id: 'p9', name: 'Sin obras', type: 'author', createdAt: Date.now() }); });
-    expect(msgs[0]).toContain('aparece en 1 obra');
-    expect(msgs[1]).toContain('tiene 2 obras');
-    await page.evaluate(() => deletePerson('p9')); // sin obras: no pregunta
+    await page.evaluate(() => { appData.persons.push({ id: 'p9', name: 'Sin libros', type: 'author', createdAt: Date.now() }); });
+    expect(msgs[0]).toContain('aparece en 1 libro');
+    expect(msgs[1]).toContain('tiene 2 libros');
+    await page.evaluate(() => deletePerson('p9')); // sin libros: no pregunta
     expect(msgs).toHaveLength(2);
     expect(await page.evaluate(() => appData.trash.persons.map(p => p.id))).toEqual(['p9']);
 });
 
-test('editar una obra sin cambiar nada no apunta cambios raros en su historial', async ({ page }) => {
+test('editar un libro sin cambiar nada no apunta cambios raros en su historial', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => openWorkModal(null, getWorkById('w2')));
     await page.fill('#f_title', 'El Nombre del Viento ');

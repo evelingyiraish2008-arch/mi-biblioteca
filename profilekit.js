@@ -7,7 +7,7 @@
 const PROFILE_TYPES = ['book'];
 const PROFILE_PERSON_TYPES = ['author'];
 
-/** Deja solo lo que sirve para libros: obras del tipo permitido, autores, colecciones y notas de esas obras. */
+/** Deja solo lo que sirve para libros: libros del tipo permitido, autores, colecciones y notas de esas libros. */
 function profileData(data, types = PROFILE_TYPES) {
     const src = data && typeof data === 'object' ? data : {};
     const all = k => [...(Array.isArray(src[k]) ? src[k] : []), ...(src.trash && Array.isArray(src.trash[k]) ? src.trash[k] : [])];

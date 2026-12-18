@@ -50,7 +50,7 @@ function marathonHtml() {
     const minutes = Math.max(0, Math.round((Number(queueUi.hours) || 0) * 60));
     if (!minutes) return '<p class="hint">Escribe cuántas horas tienes.</p>';
     const plan = marathonPlan(appData.works, minutes);
-    if (!plan.episodes.length && !plan.whole.length) return `<p class="hint">Con ${esc(fmtMinutes(minutes))} no cabe nada entero. Prueba con más tiempo o añade la duración a tus obras (“Rellenar datos”).</p>`;
+    if (!plan.episodes.length && !plan.whole.length) return `<p class="hint">Con ${esc(fmtMinutes(minutes))} no cabe nada entero. Prueba con más tiempo o añade la duración a tus libros (“Rellenar datos”).</p>`;
     const unit = w => (w.type === 'book' ? 'págs' : w.type === 'manhwa' ? 'caps' : 'eps');
     return `${plan.episodes.length ? `<div class="detail-section-title">Lo que estás siguiendo</div><ul class="queue-list">${plan.episodes.map(e => `<li class="queue-row"><button type="button" class="queue-main" data-open="${e.work.id}">
             <span class="thumb">${img(e.work.image, e.work.type, e.work.title)}</span>
@@ -65,7 +65,7 @@ function renderQueue() {
     $('queueCount').textContent = items.length ? `· ${items.length}` : '';
     $('queueList').innerHTML = items.length
         ? `<ol class="queue-list">${items.map((w, i) => queueRowHtml(w, i, items.length)).join('')}</ol>`
-        : emptyState('🎲', 'Tu cola está vacía', 'Las obras “Quiero ver/leer” y “Para rever/releer” aparecen aquí para que las ordenes.');
+        : emptyState('🎲', 'Tu cola está vacía', 'Los libros “Quiero ver/leer” y “Para rever/releer” aparecen aquí para que las ordenes.');
     $('marathonHours').value = queueUi.hours;
     $('marathonBody').innerHTML = marathonHtml();
     const rec = recommendFromLiked(appData.works);
@@ -73,7 +73,7 @@ function renderQueue() {
         ? `<ul class="queue-list">${rec.map(r => `<li class="queue-row"><button type="button" class="queue-main" data-open="${r.work.id}">
             <span class="thumb">${img(r.work.image, r.work.type, r.work.title)}</span>
             <span class="info"><b>${esc(r.work.title)}</b><small>Porque te gustó ${r.because.map(esc).join(', ')}</small></span></button></li>`).join('')}</ul>`
-        : '<p class="hint">Cuando valores con 4 o más estrellas alguna obra terminada, aquí verás lo de tu cola que se le parece.</p>';
+        : '<p class="hint">Cuando valores con 4 o más estrellas alguna libro terminada, aquí verás lo de tu cola que se le parece.</p>';
 }
 function reorderQueue(id, where) {
     const items = queueItems(appData.works);

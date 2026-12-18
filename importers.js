@@ -1,7 +1,7 @@
 /*
  * Mi Biblioteca · importers.js
  * Leer listas de otras apps: CSV (Goodreads, Letterboxd, hojas de cálculo…), XML de MyAnimeList,
- * listas de AniList y JSON. Todo se convierte en obras de Mi Biblioteca. Funciones puras. Dependen de utils.js.
+ * listas de AniList y JSON. Todo se convierte en libros de Mi Biblioteca. Funciones puras. Dependen de utils.js.
  */
 'use strict';
 
@@ -116,7 +116,7 @@ function normalizeDate(value) {
 const truthy = v => /^(1|true|si|sí|yes|y|x|✓|❤️?)$/i.test(String(v || '').trim());
 const TOTAL_FIELD = { book: 'pages', series: 'totalEpisodes', anime: 'totalEpisodes', manhwa: 'totalChapters' };
 
-/** Filas + asignación de columnas → obras (sin id). */
+/** Filas + asignación de columnas → libros (sin id). */
 function rowsToWorks(rows, mapping, { defaultType = 'book' } = {}) {
     const col = field => Object.keys(mapping).find(h => mapping[h] === field);
     const get = (row, field) => { const h = col(field); return h ? row[h] : ''; };
@@ -244,7 +244,7 @@ function parseJsonImport(text) {
 
 // ---------- Plan de importación ----------
 /**
- * Decide qué hacer con cada obra según lo que ya tienes (mismo tipo y título):
+ * Decide qué hacer con cada libro según lo que ya tienes (mismo tipo y título):
  * mode = 'update' (completa la existente), 'skip' (la ignora) o 'duplicate' (la añade igualmente).
  */
 function planImport(incoming, existing, mode = 'update') {

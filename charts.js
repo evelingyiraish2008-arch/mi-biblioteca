@@ -89,7 +89,7 @@ function dotStrip(rows, { max = 5, caption = '', unit = '★' } = {}) {
         ${rows.map(r => {
             const seen = new Map();
             const dots = r.values.map(v => { const n = seen.get(v) || 0; seen.set(v, n + 1); return { v, n }; });
-            return `<div class="viz-strip-row" ${tipAttrs(`Mediana ${fmtNum(r.median)} ${unit}`, `${r.label} · de ${fmtNum(Math.min(...r.values))} a ${fmtNum(Math.max(...r.values))} · ${r.values.length} ${r.values.length === 1 ? 'obra' : 'obras'}`)}>
+            return `<div class="viz-strip-row" ${tipAttrs(`Mediana ${fmtNum(r.median)} ${unit}`, `${r.label} · de ${fmtNum(Math.min(...r.values))} a ${fmtNum(Math.max(...r.values))} · ${r.values.length} ${r.values.length === 1 ? 'libro' : 'libros'}`)}>
                 <span class="viz-strip-label">${esc(r.label)}</span>
                 <span class="viz-strip-track">
                     ${dots.map(d => `<i style="left:${d.v / max * 100}%;bottom:${50 + Math.min(d.n, 6) * 9}%;background:${r.color}"></i>`).join('')}
@@ -99,7 +99,7 @@ function dotStrip(rows, { max = 5, caption = '', unit = '★' } = {}) {
         }).join('')}
         <div class="viz-strip-axis"><span></span><span class="viz-strip-ticks">${ticks.map(t => `<span style="left:${t / max * 100}%">${t}</span>`).join('')}</span></div>
     </div>
-    ${dataTable(['', 'Obras', 'Mínima', 'Mediana', 'Máxima'], rows.map(r => [r.label, String(r.values.length), fmtNum(Math.min(...r.values)), fmtNum(r.median), fmtNum(Math.max(...r.values))]), caption)}`;
+    ${dataTable(['', 'Libros', 'Mínima', 'Mediana', 'Máxima'], rows.map(r => [r.label, String(r.values.length), fmtNum(Math.min(...r.values)), fmtNum(r.median), fmtNum(Math.max(...r.values))]), caption)}`;
 }
 
 /** Barras horizontales de una sola serie: [{ label, value, display? }]. */
@@ -173,7 +173,7 @@ function heatGrid(matrix, { rows, cols, rowTitle, colTitle, caption = '', cellAc
         <span class="viz-hg-ytitle">${esc(rowTitle)}</span>
         ${matrix.map((row, r) => `
             <span class="viz-hg-label">${esc(rows[r])}</span>
-            ${row.map((v, c) => `<button type="button" class="viz-hg-cell l${heatLevel(v, max)}" ${cellAction ? `data-act="${cellAction}" data-id="${r}:${c}"` : ''} ${tipAttrs(`${v} ${v === 1 ? 'obra' : 'obras'}`, `${rowTitle} ${rows[r]} · ${colTitle} ${cols[c]}`)}>${v || ''}</button>`).join('')}
+            ${row.map((v, c) => `<button type="button" class="viz-hg-cell l${heatLevel(v, max)}" ${cellAction ? `data-act="${cellAction}" data-id="${r}:${c}"` : ''} ${tipAttrs(`${v} ${v === 1 ? 'libro' : 'libros'}`, `${rowTitle} ${rows[r]} · ${colTitle} ${cols[c]}`)}>${v || ''}</button>`).join('')}
         `).join('')}
         <span></span>${cols.map(c => `<span class="viz-hg-label is-col">${esc(c)}</span>`).join('')}
         <span></span><span class="viz-hg-xtitle">${esc(colTitle)}</span>

@@ -56,7 +56,7 @@ test('autores como chips: sugerencias, "ya añadido", nombres parecidos y teclad
     await page.click('#workSaveBtn');
     const w = (await stored(page)).works.find(x => x.title === 'Mi libro');
     expect(w.personIds.sort()).toEqual(['p2', 'p3']);
-    // La ficha del autor lo muestra como obra asociada
+    // La ficha del autor lo muestra como libro asociada
     await page.evaluate(() => openPersonDetail('p3'));
     await expect(page.locator('#personDetailCard')).toContainText('Mi libro');
     expect(errors).toEqual([]);
@@ -114,7 +114,7 @@ test('pegar varios nombres: los conocidos se vinculan y los nuevos se crean de u
     expect(await page.evaluate(() => appData.persons.filter(p => ['Ana Nueva', 'Beto Nuevo'].includes(p.name)).map(p => p.type))).toEqual(['author', 'author']);
 });
 
-test('si cierras sin guardar, ofrece borrar las personas creadas y sin obra', async ({ page }) => {
+test('si cierras sin guardar, ofrece borrar las personas creadas y sin libro', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => openWorkModal('book'));
     await page.fill('#f_title', 'Borrador');
@@ -126,7 +126,7 @@ test('si cierras sin guardar, ofrece borrar las personas creadas y sin obra', as
     page.on('dialog', d => { asked.push(d.message()); d.accept(); });
     await page.locator('#workModal [data-close]').first().click();
     await expect.poll(() => asked.length).toBe(2);
-    expect(asked[1]).toContain('1 persona creada sin obra vinculada (Persona Suelta)');
+    expect(asked[1]).toContain('1 persona creada sin libro vinculada (Persona Suelta)');
     await expect.poll(() => page.evaluate(() => appData.persons.some(p => p.name === 'Persona Suelta'))).toBe(false);
 });
 
@@ -211,7 +211,7 @@ test('Personalizar: auto-vinculación (crear automáticamente) y limpiar huérfa
     await expect(page.locator('#quickPerson')).toHaveCount(0); // sin preguntar
     expect(await page.evaluate(() => appData.persons.some(p => p.name === 'Nombre Nuevo' && p.autoCreated))).toBe(true);
     // Se cierra sin guardar y se dice que no: queda huérfana. Se limpia desde Personalizar.
-    page.on('dialog', d => (d.message().includes('sin obra vinculada') ? d.dismiss() : d.accept()));
+    page.on('dialog', d => (d.message().includes('sin libro vinculada') ? d.dismiss() : d.accept()));
     await page.evaluate(() => closeModal('workModal', { force: true }));
     await page.waitForTimeout(100);
     await page.evaluate(() => renderSettings());
@@ -239,7 +239,7 @@ test('moodboard de una persona: categorías, filtros, mover, quitar y deshacer',
     await card.locator('[data-act="mb-filter"][data-cat="all"]').click();
     // Mover la segunda al principio: su categoría viaja con ella
     await card.locator('.mb-item').nth(1).locator('[data-act="mb-move"][data-dir="-1"]').click({ force: true });
-    expect(await page.evaluate(() => getPersonById('p2').galleryInfo.map(m => m.cat || ''))).toEqual(['editorial', '']);
+    await expect.poll(() => page.evaluate(() => getPersonById('p2').galleryInfo.map(m => m.cat || ''))).toEqual(['editorial', '']);
     await card.locator('.mb-item').first().locator('[data-act="mb-del"]').click({ force: true });
     await expect(card.locator('.mb-item')).toHaveCount(1);
     expect(await page.evaluate(() => getPersonById('p2').galleryInfo)).toEqual([{ o: 'square', title: 'uno' }]);

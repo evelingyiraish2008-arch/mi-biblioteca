@@ -42,7 +42,7 @@ describe('sintaxis de búsqueda', () => {
 });
 
 describe('parecidas y fechas', () => {
-    it('obras parecidas con motivos', () => {
+    it('libros parecidas con motivos', () => {
         const s = q.similarWorks(works[0], works);
         assert.equal(s[0].work.id, '3');
         assert.ok(s[0].why.includes('BL'));

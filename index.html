@@ -138,7 +138,7 @@
                 <div class="page-header">
                     <div><h1 class="page-title">📖 Libros</h1><p class="page-subtitle">Tu biblioteca personal de lecturas.</p></div>
                     <div class="header-actions">
-                        <button class="btn btn-secondary" data-act="select-mode" title="Elegir varias obras">☑️ Seleccionar</button>
+                        <button class="btn btn-secondary" data-act="select-mode" title="Elegir varios libros">☑️ Seleccionar</button>
                         <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="booksSearch" placeholder="Título, autor o etiqueta…" data-render="books"></div>
                         <button class="btn btn-secondary is-on" data-toggle-filters="booksFilterBar">🎛 Filtros</button>
                         <button class="btn btn-primary" data-add="book">＋ Agregar</button>
@@ -238,11 +238,11 @@
                         <div class="viz-body" id="statsCalendar"></div>
                     </div>
                     <div class="viz-card span-4">
-                        <div class="viz-head"><div><div class="viz-title">🎯 Reto anual</div><div class="viz-sub">Obras terminadas este año</div></div></div>
+                        <div class="viz-head"><div><div class="viz-title">🎯 Reto anual</div><div class="viz-sub">Libros terminadas este año</div></div></div>
                         <div id="statsGoal"></div>
                     </div>
                     <div class="viz-card span-12">
-                        <div class="viz-head"><div><div class="viz-title">📅 Comparativas</div><div class="viz-sub">Obras terminadas frente al periodo anterior</div></div></div>
+                        <div class="viz-head"><div><div class="viz-title">📅 Comparativas</div><div class="viz-sub">Libros terminadas frente al periodo anterior</div></div></div>
                         <div class="cmp-tiles" id="statsCompareTiles"></div>
                     </div>
                     <div class="viz-card span-8">
@@ -273,7 +273,7 @@
                         <div class="rank-grid" id="statsRankings"></div>
                     </div>
                     <div class="viz-card span-6">
-                        <div class="viz-head"><div><div class="viz-title">🎚️ Notas por tipo</div><div class="viz-sub">Cada punto es una obra; la raya marca la mediana</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-head"><div><div class="viz-title">🎚️ Notas por tipo</div><div class="viz-sub">Cada punto es un libro; la raya marca la mediana</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
                         <div class="viz-body" id="statsSpread"></div>
                     </div>
                     <div class="viz-card span-6">
@@ -309,7 +309,7 @@
                         <div class="viz-body" id="statsMonthly"></div>
                     </div>
                     <div class="viz-card span-4">
-                        <div class="viz-head"><div><div class="viz-title">📦 Estado de tu colección</div><div class="viz-sub">Obras en cada estado</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-head"><div><div class="viz-title">📦 Estado de tu colección</div><div class="viz-sub">Libros en cada estado</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
                         <div class="viz-body" id="statsStatus"></div>
                     </div>
                     <div class="viz-card span-6">
@@ -317,11 +317,11 @@
                         <div class="viz-body" id="statsTime"></div>
                     </div>
                     <div class="viz-card span-6">
-                        <div class="viz-head"><div><div class="viz-title">⭐ Tus valoraciones</div><div class="viz-sub" id="statsRatingSub">Cuántas obras tienen cada nota</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-head"><div><div class="viz-title">⭐ Tus valoraciones</div><div class="viz-sub" id="statsRatingSub">Cuántas libros tienen cada nota</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
                         <div class="viz-body" id="statsRatings"></div>
                     </div>
                     <div class="viz-card span-6">
-                        <div class="viz-head"><div><div class="viz-title">💞 Mapa de emociones</div><div class="viz-sub">Spicy frente a tristeza · pulsa una casilla para ver esas obras</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-head"><div><div class="viz-title">💞 Mapa de emociones</div><div class="viz-sub">Spicy frente a tristeza · pulsa una casilla para ver esas libros</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
                         <div class="viz-body" id="statsMood"></div>
                     </div>
                     <div class="viz-card span-6">
@@ -346,7 +346,7 @@
             <!-- COLECCIONES -->
             <section class="page-view" id="page-collections">
                 <div class="page-header">
-                    <div><h1 class="page-title">🗂️ Colecciones</h1><p class="page-subtitle">Crea listas personalizadas para organizar tus obras.</p></div>
+                    <div><h1 class="page-title">🗂️ Colecciones</h1><p class="page-subtitle">Crea listas personalizadas para organizar tus libros.</p></div>
                     <div class="header-actions">
                         <button class="btn btn-secondary" data-act="coll-templates">📋 Plantillas</button>
                         <button class="btn btn-primary" id="addCollectionBtn">＋ Nueva colección</button>
@@ -463,9 +463,9 @@
                         </div>
                         <div class="panel-card">
                             <div class="panel-title">🔎 Búsqueda de datos</div>
-                            <div class="setting-row" style="margin-top:12px"><span>🔄 Poner al día mis obras solas (etiquetas, país, sinopsis en español…)</span><button class="toggle-switch" data-act="auto-enrich-toggle" id="autoEnrichToggle" role="switch" aria-checked="true" aria-label="Poner al día mis obras solas"></button></div>
-                            <p class="panel-desc" style="margin:6px 0 10px">Al abrir la app, busca por el título las obras a las que les falta información y la completa. Solo añade lo que falta: nunca cambia lo que escribiste. Se puede deshacer.</p>
-                            <button type="button" class="btn btn-secondary" data-act="enrich-now">🔄 Poner al día mis obras ahora</button>
+                            <div class="setting-row" style="margin-top:12px"><span>🔄 Poner al día mis libros solos (etiquetas, país, sinopsis en español…)</span><button class="toggle-switch" data-act="auto-enrich-toggle" id="autoEnrichToggle" role="switch" aria-checked="true" aria-label="Poner al día mis libros solos"></button></div>
+                            <p class="panel-desc" style="margin:6px 0 10px">Al abrir la app, busca por el título los libros a las que les falta información y la completa. Solo añade lo que falta: nunca cambia lo que escribiste. Se puede deshacer.</p>
+                            <button type="button" class="btn btn-secondary" data-act="enrich-now">🔄 Poner al día mis libros ahora</button>
                             <p class="panel-desc" id="enrichStatus" role="status" style="margin:8px 0 0"></p>
                         </div>
                         <div class="panel-card" id="notifyPanel">
@@ -525,14 +525,14 @@
     <div class="focus-mode" id="focusMode" hidden role="dialog" aria-modal="true" aria-label="Modo foco"></div>
 
     <!-- ===== SELECCIÓN DE VARIAS OBRAS ===== -->
-    <div class="bulk-bar" id="bulkBar" hidden role="toolbar" aria-label="Acciones con las obras seleccionadas"></div>
+    <div class="bulk-bar" id="bulkBar" hidden role="toolbar" aria-label="Acciones con los libros seleccionadas"></div>
     <input type="file" id="importAnyFile" hidden>
     <datalist id="dlAuthors"></datalist><datalist id="dlStudios"></datalist><datalist id="dlPlatforms"></datalist>
     <datalist id="dlCountries"></datalist><datalist id="dlGenres"></datalist><datalist id="dlActors"></datalist><datalist id="dlDirectors"></datalist>
 
     <!-- ===== DETAIL PANEL ===== -->
     <div class="overlay" id="detailOverlay"></div>
-    <aside class="detail-panel" id="detailPanel" aria-hidden="true" aria-label="Detalle de la obra"></aside>
+    <aside class="detail-panel" id="detailPanel" aria-hidden="true" aria-label="Detalle del libro"></aside>
 
     <!-- ===== PERSON DETAIL ===== -->
     <div class="modal-overlay" id="personDetailOverlay" role="dialog" aria-modal="true">
@@ -564,7 +564,7 @@
                         <span class="hint">Se reduce automáticamente para ahorrar espacio.</span>
                     </div>
                     <div class="form-grid">
-                        <label class="field span-2"><span>Título *</span><input type="text" id="f_title" data-field="title" placeholder="Nombre de la obra" required></label>
+                        <label class="field span-2"><span>Título *</span><input type="text" id="f_title" data-field="title" placeholder="Nombre del libro" required></label>
                         <div class="title-hint span-2" id="titleHint" hidden></div>
                         <div class="span-2 meta-actions">
                             <button type="button" class="btn btn-secondary btn-sm" data-act="meta-search">🔎 Rellenar datos por el título</button>
@@ -612,7 +612,7 @@
                 </form>
             </div>
             <footer class="modal-footer">
-                <button class="btn btn-ghost btn-sm footer-left" data-act="quick-from-form" title="Agregar varias obras seguidas solo con el título">⚡ Modo rápido</button>
+                <button class="btn btn-ghost btn-sm footer-left" data-act="quick-from-form" title="Agregar varios libros seguidas solo con el título">⚡ Modo rápido</button>
                 <button class="btn btn-secondary" data-close>Cancelar</button>
                 <button class="btn btn-primary" id="workSaveBtn">Guardar</button>
             </footer>
@@ -644,7 +644,7 @@
                     <div class="title-hint span-2" id="personNameHint" hidden></div>
                     <label class="field"><span>Nacionalidad</span><input type="text" id="personNationality" placeholder="Corea del Sur"></label>
                     <label class="field"><span>Fecha de nacimiento</span><input type="date" id="personBirthDate"></label>
-                    <label class="field"><span>Obras (si no están en tu colección)</span><input type="number" id="personWorks" min="0" placeholder="0"></label>
+                    <label class="field"><span>Libros (si no están en tu colección)</span><input type="number" id="personWorks" min="0" placeholder="0"></label>
                     <div class="field span-2"><div class="sliders"><div class="slider-group"><span class="slider-label">⭐ Valoración</span><input type="range" class="rating" min="0" max="5" step="0.5" id="personRating" data-out="out_personRating"><output class="slider-value" id="out_personRating">–</output></div></div></div>
                     <label class="field span-2"><span>Biografía</span><textarea id="personBio" placeholder="Biografía…"></textarea></label>
                     <label class="field span-2"><span>Redes sociales (enlaces o usuarios, separados por comas)</span><input type="text" id="personSocialLinks" placeholder="https://instagram.com/…, @usuario"></label>
@@ -674,7 +674,7 @@
                 <div class="form-grid">
                     <label class="field span-2"><span>Nombre *</span><input type="text" id="collectionName" placeholder="Ej: Para maratonear"></label>
                     <label class="field span-2"><span>Descripción</span><textarea id="collectionDesc" placeholder="¿Qué hay en esta colección?"></textarea></label>
-                    <div class="field span-2"><span class="field-label">Banner <small class="muted">(si no pones uno, se usa la portada de la primera obra)</small></span>
+                    <div class="field span-2"><span class="field-label">Banner <small class="muted">(si no pones uno, se usa la portada de el primer libro)</small></span>
                         <div data-img-mount="collectionBanner" data-kind="banner" data-query-from="collectionName" data-ctx="collections"></div></div>
                     <div class="field span-2">
                         <label class="checkbox-wrapper"><input type="checkbox" id="collectionSmart"> ✨ Colección inteligente (se llena sola con una búsqueda)</label>
@@ -776,7 +776,7 @@
     <!-- ===== PALETA DE COMANDOS (Ctrl K) ===== -->
     <div class="modal-overlay palette-overlay" id="paletteModal" role="dialog" aria-modal="true" aria-label="Buscar o ir a">
         <div class="palette">
-            <div class="palette-input"><span aria-hidden="true">🔍</span><input type="text" id="paletteInput" placeholder="Busca obras, personas… o escribe una acción" autocomplete="off" aria-controls="paletteList"><kbd>Esc</kbd></div>
+            <div class="palette-input"><span aria-hidden="true">🔍</span><input type="text" id="paletteInput" placeholder="Busca libros, personas… o escribe una acción" autocomplete="off" aria-controls="paletteList"><kbd>Esc</kbd></div>
             <div class="palette-list" id="paletteList" role="listbox"></div>
         </div>
     </div>

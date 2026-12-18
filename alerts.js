@@ -1,6 +1,6 @@
 /*
  * Mi Biblioteca · alerts.js
- * Avisos del sistema (notificaciones), recordatorios de cada obra y descubrimientos.
+ * Avisos del sistema (notificaciones), recordatorios de cada libro y descubrimientos.
  * Con la app abierta se comprueba cada minuto; instalada en Android/Chrome también en segundo plano
  * (Periodic Background Sync, ver sw.js). Se carga antes que app.js.
  */
@@ -89,7 +89,7 @@ function renderNotifyPanel() {
             ${row('weekly', '🗓️ Resumen semanal', `<select class="text-input notify-time" data-notify="weekly.day" aria-label="Día">${days.map((d, i) => `<option value="${i}" ${Number(ns.weekly.day) === i ? 'selected' : ''}>${d}</option>`).join('')}</select>${time('weekly')}`)}
             ${row('streak', '🔥 Racha en peligro', time('streak'))}
             ${row('inactivity', '🌙 Si llevas días sin avanzar', `<select class="text-input notify-time" data-notify="inactivity.days" aria-label="Días">${[2, 3, 5, 7, 14].map(d => `<option value="${d}" ${Number(ns.inactivity.days) === d ? 'selected' : ''}>${d} días</option>`).join('')}</select>`)}
-            ${row('reminders', '🔔 Recordatorios de cada obra')}
+            ${row('reminders', '🔔 Recordatorios de cada libro')}
         </div>
         <div class="seg-inline" style="margin-top:12px"><button class="btn btn-secondary btn-sm" data-act="notify-test">Probar un aviso</button><button class="btn btn-ghost btn-sm" data-act="notify-off">Desactivar</button></div>` : ''}`;
 }
@@ -116,7 +116,7 @@ FEATURE_ACTIONS['notify-test'] = async () => {
     showToast(`${n.title} · ${n.body}`);
 };
 
-// ---------- Recordatorio de una obra ----------
+// ---------- Recordatorio de un libro ----------
 function reminderText(r) {
     if (!r || !r.mode) return '';
     if (r.mode === 'once') return `el ${fmtDate(r.at)} a las ${new Date(r.at).toTimeString().slice(0, 5)}`;
@@ -170,7 +170,7 @@ FEATURE_ACTIONS['reminder-clear'] = id => {
     closeModal('sheetModal');
     mutate(() => { delete w.reminder; }, '🔕 Recordatorio quitado', { label: `Quitar recordatorio de “${w.title}”` });
 };
-/** Recordatorios de obras que tocan hoy (para la campana, aunque no estén activados los avisos del sistema). */
+/** Recordatorios de libros que tocan hoy (para la campana, aunque no estén activados los avisos del sistema). */
 function reminderBellItems(now = Date.now()) {
     return appData.works.filter(w => { const at = reminderDueAt(w, now); return at && now >= at && dayKey(at) === dayKey(now); })
         .map(w => ({ id: `rem:${w.id}:${dayKey(now)}`, icon: '🔔', workId: w.id, title: w.title, text: w.reminder.note || `Recordatorio ${reminderText(w.reminder)}` }));
@@ -186,7 +186,7 @@ function renderDiscoveries() {
     box.innerHTML = `
         ${list.length ? `<div class="disc-list">${list.map(d => `<div class="disc-item"><span class="disc-icon">${d.icon}</span><span>${esc(d.text)}</span>
             <button class="icon-btn sm" data-act="disc-save" data-id="${esc(d.id)}" title="Guardar" aria-label="Guardar descubrimiento" ${saved.some(s => s.id === d.id) ? 'disabled' : ''}>${saved.some(s => s.id === d.id) ? '✓' : '📌'}</button></div>`).join('')}</div>`
-            : '<p class="viz-empty">Valora y termina algunas obras más y aquí aparecerán curiosidades sobre tus gustos.</p>'}
+            : '<p class="viz-empty">Valora y termina algunas libros más y aquí aparecerán curiosidades sobre tus gustos.</p>'}
         ${sugg.length ? `<div class="disc-title">✨ Para ti, de tus pendientes</div><div class="pace-list">${sugg.map(x => `<button class="pace-item" data-open="${x.work.id}"><span class="thumb">${img(x.work.image, x.work.type, x.work.title)}</span>
             <span class="info"><b>${esc(x.work.title)}</b><small>Porque ${esc(x.reason)}</small></span></button>`).join('')}</div>` : ''}
         ${saved.length ? `<div class="disc-title">📌 Guardados</div><div class="disc-list">${saved.slice().reverse().map(s => `<div class="disc-item is-saved"><span class="disc-icon">${s.icon}</span><span>${esc(s.text)} <small class="muted">· ${esc(fmtDate(s.at))}</small></span>

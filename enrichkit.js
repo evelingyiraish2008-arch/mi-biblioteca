@@ -1,13 +1,13 @@
 /*
  * Mi Biblioteca · enrichkit.js
- * Actualización automática de las obras que ya tienes: busca sus datos por el título y completa
+ * Actualización automática de los libros que ya tienes: busca sus datos por el título y completa
  * SOLO lo que falta (etiquetas nuevas, país, sinopsis, año…), sin tocar nada de lo que escribiste.
  * Funciones puras (sin DOM): dependen de utils.js (splitList, norm), history.js (titleSimilarity) y metadata.js (mergeMetadata, joinTags).
  */
 'use strict';
 
-const ENRICH_RECHECK_DAYS = 30;     // una obra revisada no se vuelve a consultar hasta pasado este tiempo
-const ENRICH_BATCH = 8;              // obras por tanda (para no saturar los servicios gratuitos)
+const ENRICH_RECHECK_DAYS = 30;     // un libro revisada no se vuelve a consultar hasta pasado este tiempo
+const ENRICH_BATCH = 8;              // libros por tanda (para no saturar los servicios gratuitos)
 const ENRICH_MIN_MATCH = 0.85;       // parecido mínimo entre tu título y el resultado para fiarse
 const ENRICH_TAG_GOAL = 5;           // menos etiquetas que esto = merece la pena buscar más
 
@@ -24,7 +24,7 @@ function enrichGaps(w, needsTranslationFn = () => false) {
     if (!w.genre) gaps.push('genre');
     return gaps;
 }
-/** Obras que tocan en la próxima tanda: con huecos y sin revisar en los últimos días. Las más recientes primero. */
+/** Libros que tocan en la próxima tanda: con huecos y sin revisar en los últimos días. Las más recientes primero. */
 function enrichCandidates(works, { now = Date.now(), needsTranslationFn, limit = ENRICH_BATCH } = {}) {
     const stale = ENRICH_RECHECK_DAYS * 86400000;
     return works
@@ -32,11 +32,11 @@ function enrichCandidates(works, { now = Date.now(), needsTranslationFn, limit =
         .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))
         .slice(0, limit);
 }
-/** Cuántas obras quedan por revisar en total (para decir "quedan 12"). */
+/** Cuántas libros quedan por revisar en total (para decir "quedan 12"). */
 const enrichPending = (works, opts = {}) => enrichCandidates(works, { ...opts, limit: Infinity }).length;
 
 /**
- * Resultado de la búsqueda que corresponde a la obra, o null si no hay uno claro.
+ * Resultado de la búsqueda que corresponde a el libro, o null si no hay uno claro.
  * Exige un título casi igual (también el alternativo) y, si los dos traen año, que no difieran más de 1.
  */
 function pickBestMatch(work, results, sim = titleSimilarity) {
@@ -58,7 +58,7 @@ function joinNames(current, extra, max = 10) {
     return out.slice(0, Math.max(max, mine)).join(', ');
 }
 /**
- * Qué se le añade a la obra: lo que tiene vacío + etiquetas nuevas (las suyas se conservan siempre).
+ * Qué se le añade a el libro: lo que tiene vacío + etiquetas nuevas (las suyas se conservan siempre).
  * No cambia el título, el tipo (película/serie), si es BL ni nada que ya tuviera escrito (progreso, totales…).
  */
 function enrichPatch(work, meta, mergeFn = mergeMetadata, joinFn = joinTags) {

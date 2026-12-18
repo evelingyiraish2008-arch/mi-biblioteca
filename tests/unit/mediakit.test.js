@@ -72,7 +72,7 @@ test('buscar en internet: enlaces de cada buscador y búsquedas sugeridas', () =
     assert.equal(links.find(l => l.id === 'pinterest').url, 'https://www.pinterest.com/search/pins/?q=The%20Untamed%20BL');
     assert.equal(links.find(l => l.id === 'googleimg').url, 'https://www.google.com/search?tbm=isch&q=The%20Untamed%20BL');
     assert.ok(links.some(l => l.id === 'mydramalist'));
-    assert.ok(!webSearchLinks('Dune', 'collections').some(l => l.id === 'mydramalist')); // solo para obras, personas y parejas
+    assert.ok(!webSearchLinks('Dune', 'collections').some(l => l.id === 'mydramalist')); // solo para libros, personas y parejas
     assert.deepEqual(webSearchLinks('  ', 'works'), []);
     assert.equal(webSearchLinks('a&b=c#d', 'works')[0].url, 'https://www.google.com/search?q=a%26b%3Dc%23d'); // lo escrito no rompe la dirección
     const w = webSuggestions({ name: 'Only Friends', kind: 'works', type: 'series', bl: true });

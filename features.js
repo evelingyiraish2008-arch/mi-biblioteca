@@ -21,7 +21,7 @@ function setTagMeta(tag, patch) {
     if (Object.keys(next).length) all[tagKey(tag)] = next; else delete all[tagKey(tag)];
     appData.settings.tagMeta = all;
 }
-/** Chip de etiqueta con su color y emoji. Al pulsarlo muestra las obras que la llevan. */
+/** Chip de etiqueta con su color y emoji. Al pulsarlo muestra los libros que la llevan. */
 function tagChip(tag) {
     const m = tagMeta(tag);
     return `<button type="button" class="chip tag-chip" ${m.color ? `style="--tag:${esc(m.color)}"` : ''} data-act="tag-open" data-id="${esc(tag)}">${m.emoji ? esc(m.emoji) + ' ' : ''}${esc(tag)}</button>`;
@@ -42,24 +42,24 @@ function renderTagManager() {
         const m = tagMeta(t.label);
         return `<div class="tag-row">
             <span class="chip tag-chip" ${m.color ? `style="--tag:${esc(m.color)}"` : ''}>${m.emoji ? esc(m.emoji) + ' ' : ''}${esc(t.label)}</span>
-            <small class="tag-row-info">${t.count} ${t.count === 1 ? 'obra' : 'obras'}${t.lastUsed > 1 ? ' · ' + esc(relativeTime(t.lastUsed)) : ''}</small>
+            <small class="tag-row-info">${t.count} ${t.count === 1 ? 'libro' : 'libros'}${t.lastUsed > 1 ? ' · ' + esc(relativeTime(t.lastUsed)) : ''}</small>
             <span class="tag-row-actions">
                 <label class="tag-color" title="Color"><input type="color" data-tag-color="${esc(t.label)}" value="${esc(m.color || TAG_COLORS[0])}" aria-label="Color de ${esc(t.label)}"></label>
                 <button class="icon-btn sm" data-act="tag-emoji" data-id="${esc(t.label)}" title="Emoji" aria-label="Emoji">${m.emoji ? esc(m.emoji) : '😀'}</button>
                 <button class="icon-btn sm" data-act="tag-rename" data-id="${esc(t.label)}" title="Renombrar" aria-label="Renombrar">✏️</button>
                 <button class="icon-btn sm" data-act="tag-merge" data-id="${esc(t.label)}" title="Unir con otra" aria-label="Unir con otra">🔀</button>
-                <button class="icon-btn sm" data-act="tag-delete" data-id="${esc(t.label)}" title="Quitar de todas las obras" aria-label="Eliminar">🗑️</button>
+                <button class="icon-btn sm" data-act="tag-delete" data-id="${esc(t.label)}" title="Quitar de todas los libros" aria-label="Eliminar">🗑️</button>
             </span>
         </div>`;
     };
     const single = list.filter(t => t.count === 1);
     return `
         <input type="search" class="text-input" id="tagSearch" placeholder="Buscar etiqueta…" value="${esc(tagFilter)}" style="margin-bottom:12px">
-        ${stats.length ? '' : emptyState('🏷️', 'Sin etiquetas todavía', 'Escribe etiquetas al agregar o editar una obra (separadas por comas).')}
+        ${stats.length ? '' : emptyState('🏷️', 'Sin etiquetas todavía', 'Escribe etiquetas al agregar o editar un libro (separadas por comas).')}
         <div class="tag-list-manage">${list.filter(t => t.count > 1).map(row).join('')}</div>
-        ${single.length ? `<div class="trash-group-title" style="margin-top:14px">Usadas en una sola obra · ${single.length}</div><p class="hint" style="margin:0 0 8px">¿Alguna es una errata? Únela con la buena con 🔀.</p><div class="tag-list-manage">${single.map(row).join('')}</div>` : ''}
+        ${single.length ? `<div class="trash-group-title" style="margin-top:14px">Usadas en una sola libro · ${single.length}</div><p class="hint" style="margin:0 0 8px">¿Alguna es una errata? Únela con la buena con 🔀.</p><div class="tag-list-manage">${single.map(row).join('')}</div>` : ''}
         ${orphans.length ? `<div class="trash-group-title" style="margin-top:14px">Sin uso · ${orphans.length}</div><div class="tag-list-manage">${orphans.map(k => `
-            <div class="tag-row"><span class="chip chip-muted">${esc(k)}</span><small class="tag-row-info">Ya no la usa ninguna obra</small>
+            <div class="tag-row"><span class="chip chip-muted">${esc(k)}</span><small class="tag-row-info">Ya no la usa ninguna libro</small>
             <span class="tag-row-actions"><button class="btn btn-secondary btn-sm" data-act="tag-forget" data-id="${esc(k)}">Olvidar</button></span></div>`).join('')}</div>` : ''}`;
 }
 FEATURE_ACTIONS['tags'] = () => openTagManager();
@@ -69,7 +69,7 @@ FEATURE_ACTIONS['tag-open'] = tag => {
     openSheet(`🏷️ ${tag}`, () => list.length ? `<div class="pick-list">${list.map(w => `
         <button class="pick-item" data-open="${w.id}"><div class="thumb">${img(w.image, w.type, w.title)}</div>
         <span class="info"><b>${esc(w.title)}</b><small>${TYPE_META[w.type].icon} ${esc(getTypeLabel(w.type))} · ${esc(getStatusLabel(w.status))}</small></span></button>`).join('')}</div>`
-        : emptyState('🏷️', 'Ninguna obra', 'Ya ninguna obra lleva esta etiqueta.'));
+        : emptyState('🏷️', 'Ninguna libro', 'Ya ninguna libro lleva esta etiqueta.'));
 };
 FEATURE_ACTIONS['tag-rename'] = tag => {
     const to = (prompt(`Nuevo nombre para “${tag}”:`, tag) || '').trim();
@@ -98,7 +98,7 @@ FEATURE_ACTIONS['tag-merge'] = tag => {
 };
 FEATURE_ACTIONS['tag-delete'] = tag => {
     const n = appData.works.filter(w => splitList(w.tags).some(t => tagKey(t) === tagKey(tag))).length;
-    if (!confirm(`¿Quitar la etiqueta “${tag}” de ${n} ${n === 1 ? 'obra' : 'obras'}? Las obras no se borran.`)) return;
+    if (!confirm(`¿Quitar la etiqueta “${tag}” de ${n} ${n === 1 ? 'libro' : 'libros'}? Los libros no se borran.`)) return;
     mutate(() => { removeTag(appData.works, tag); setTagMeta(tag, { color: '', emoji: '' }); }, `🗑️ Etiqueta “${tag}” quitada`, { label: `Quitar etiqueta “${tag}”` });
 };
 FEATURE_ACTIONS['tag-emoji'] = tag => {
@@ -113,7 +113,7 @@ function onTagColorChange(input) {
     mutate(() => setTagMeta(tag, { color: input.value }), '🎨 Color de la etiqueta guardado', { label: `Color de “${tag}”` });
 }
 
-/** Debajo del campo de etiquetas: "¿Quisiste decir…?", etiquetas de tus obras, del catálogo detallado y "Más etiquetas". */
+/** Debajo del campo de etiquetas: "¿Quisiste decir…?", etiquetas de tus libros, del catálogo detallado y "Más etiquetas". */
 let tagsMoreOpen = false;
 function updateTagsHint() {
     const el = $('tagsHint'), input = $('f_tags');
@@ -131,7 +131,7 @@ function updateTagsHint() {
     el.hidden = false;
     el.innerHTML = [
         fixes.length ? `<div>🤔 ¿Quisiste decir ${fixes.map(f => `<button type="button" class="link-btn" data-act="tag-fix" data-id="${esc(f.typed)}" data-to="${esc(f.suggestion)}">${esc(f.suggestion)}</button>`).join(', ')}?</div>` : '',
-        suggested.length ? `<div>✨ De tus obras: ${suggested.map(t => chip(t)).join(' ')}</div>` : '',
+        suggested.length ? `<div>✨ De tus libros: ${suggested.map(t => chip(t)).join(' ')}</div>` : '',
         catalog.length ? `<div>🏷️ ${typed ? 'Etiquetas que encajan' : 'Más específicas'}: ${catalog.map(t => chip(t, !!typed)).join(' ')}</div>` : '',
         `<div><button type="button" class="link-btn" data-act="tags-more" aria-expanded="${tagsMoreOpen}">${tagsMoreOpen ? '▴ Menos etiquetas' : '▾ Ver todas las etiquetas por grupos'}</button></div>`,
         tagsMoreOpen ? catalogGroups(own).map(g => `<div class="tag-group"><strong>${esc(g.group)}</strong> ${g.tags.map(t => chip(t)).join(' ')}</div>`).join('') : ''
@@ -275,7 +275,7 @@ function rereadsSectionHtml(w, openState) {
         </div>
     </details>`;
 }
-/** Marca una obra como terminada; si era una relectura, la apunta como otra vez más. */
+/** Marca un libro como terminada; si era una relectura, la apunta como otra vez más. */
 function finishWork(w) {
     if (w.rereading) addReread(w, { date: todayISO(), rating: w.rating });
     w.status = 'terminado';
@@ -292,7 +292,7 @@ function workDatesHtml(w) {
     const mine = `<div class="date-card"><div class="k">🎬 Mi recorrido</div>
         ${m && (m.start || m.end) ? `<div class="v">${m.start ? 'Empecé ' + esc(fmtDate(m.start)) : 'Sin fecha de inicio'} <span class="arrow">→</span> ${m.end ? 'Terminé ' + esc(fmtDate(m.end)) : isDone(w) ? 'Sin fecha de fin' : '<em>en curso</em>'}</div>
         <small>${[m.days !== null ? `La ${w.type === 'book' || w.type === 'manhwa' ? 'leí' : 'vi'} en ${daysText(m.days)}` : '', m.rereads ? `🔁 ${m.rereads} ${m.rereads === 1 ? 'vez más' : 'veces más'}` : ''].filter(Boolean).join(' · ') || ' '}</small>`
-        : `<div class="v muted">Sin apuntar</div><small>Edita la obra para poner cuándo la empezaste y la terminaste.</small>`}</div>`;
+        : `<div class="v muted">Sin apuntar</div><small>Edita el libro para poner cuándo la empezaste y la terminaste.</small>`}</div>`;
     return `<div class="date-cards">${aired}${mine}</div>`;
 }
 /** Especiales: no cuentan en el porcentaje; aquí se lleva su cuenta aparte. */
@@ -318,7 +318,7 @@ FEATURE_ACTIONS['special-minus'] = id => {
     mutate(() => { w.specialsSeen = Number(w.specialsSeen) - 1; if (!w.specialsSeen) delete w.specialsSeen; w.updatedAt = Date.now(); }, null, { label: `Especial de “${w.title}”` });
 };
 
-/** Marca una obra terminada como "Para rever/releer" (y la devuelve a Terminado si te arrepientes). Las estadísticas la siguen contando como terminada. */
+/** Marca un libro terminada como "Para rever/releer" (y la devuelve a Terminado si te arrepientes). Las estadísticas la siguen contando como terminada. */
 const rewatchStatusOf = w => (w.type === 'book' || w.type === 'manhwa' ? 'para releer' : 'para rever');
 FEATURE_ACTIONS['rewatch-mark'] = id => {
     const w = getWorkById(id);

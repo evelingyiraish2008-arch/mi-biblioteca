@@ -87,7 +87,7 @@ test('sinopsis en español: Rellenar datos la traduce, el botón del formulario 
     await page.fill('[data-field="synopsis"]', 'A spy, an assassin and a telepath form a family for the world.');
     await page.click('[data-act="synopsis-translate"]');
     await expect(page.locator('[data-field="synopsis"]')).toHaveValue('Dos jóvenes se enamoran en la universidad.');
-    // En la ficha de una obra guardada (con deshacer)
+    // En la ficha de un libro guardada (con deshacer)
     await page.evaluate(() => { closeModal('workModal', { force: true }); const w = appData.works.find(x => x.id === 'w4'); w.synopsis = 'Sorcerers fight curses that are born from the world and the people.'; saveData(); openDetail('w4'); });
     await page.locator('#detailPanel [data-act="work-translate"]').click();
     await expect.poll(async () => (await stored(page)).works.find(x => x.id === 'w4').synopsis).toBe('Dos jóvenes se enamoran en la universidad.');

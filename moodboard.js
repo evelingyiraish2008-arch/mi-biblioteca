@@ -1,6 +1,6 @@
 /*
  * Mi Biblioteca · moodboard.js
- * Moodboards: un tablero de imágenes por obra, persona o pareja.
+ * Moodboards: un tablero de imágenes por libro, persona o pareja.
  * Las imágenes se guardan en rec.gallery (lista de imágenes) y sus datos en rec.galleryInfo, otra lista
  * en el mismo orden (origen, título, forma y categoría). Así las galerías antiguas siguen funcionando
  * y los datos no se pierden al exportar o importar (aunque cambie la referencia de la imagen).

@@ -40,7 +40,7 @@ async function loadData() {
         const moved = await externalizeImages(appData, store);
         await store.save(appData);
         archiveLegacyData(legacy.raw);
-        console.info(`Datos migrados a IndexedDB (${appData.works.length} obras, ${moved} imágenes).`);
+        console.info(`Datos migrados a IndexedDB (${appData.works.length} libros, ${moved} imágenes).`);
     } else {
         appData = emptyData();
         seedSampleData();
@@ -94,7 +94,7 @@ function runAfterSaves(fn) {
 /**
  * Aplica un cambio en memoria, lo guarda y actualiza la vista.
  * Se apunta en el historial para poder deshacerlo (opts.undo = false para no hacerlo) y,
- * si cambió alguna obra, en el historial de versiones de esa obra.
+ * si cambió alguna libro, en el historial de versiones de ese libro.
  */
 function mutate(fn, msg, opts = {}) {
     if (appData.settings.readOnly && !opts.allowReadOnly) {
@@ -226,7 +226,7 @@ const getWorkById = id => appData.works.find(w => w.id === id);
 const getPersonById = id => appData.persons.find(p => p.id === id);
 const getCoupleById = id => appData.couples.find(c => c.id === id);
 const getCollectionById = id => appData.collections.find(c => c.id === id);
-/** Obras de una persona: las vinculadas por id y las que la nombran (por su nombre o seudónimo). */
+/** Libros de una persona: las vinculadas por id y las que la nombran (por su nombre o seudónimo). */
 function worksForPerson(p) { return p && p.name ? worksOfPerson(p, appData.works) : []; }
 function personWorkCount(p) { return Math.max(worksForPerson(p).length, Number(p.works) || 0); }
 function findPersonByName(name) { return appData.persons.find(p => personHasName(p, name)); }
@@ -340,7 +340,7 @@ function renderHome() {
     const inProgress = appData.works.filter(isActive).sort((a, b) => lastTouched(b) - lastTouched(a));
     $('homeContinueWatching').innerHTML = inProgress.length
         ? inProgress.slice(0, 12).map(w => workCard(w, { compact: true, showType: true })).join('')
-        : emptyState('🍿', 'Nada en curso', 'Marca una obra como “Leyendo” o “Viendo” para seguirla desde aquí.');
+        : emptyState('🍿', 'Nada en curso', 'Marca un libro como “Leyendo” o “Viendo” para seguirla desde aquí.');
 
     const favs = appData.works.filter(w => w.favorite).sort((a, b) => (b.rating || 0) - (a.rating || 0));
     $('homeFavSection').hidden = !favs.length;
@@ -348,10 +348,10 @@ function renderHome() {
 
     const recent = sortWorks(appData.works, 'recent').slice(0, 12);
     $('homeRecent').innerHTML = recent.length ? recent.map(w => workCard(w, { compact: true, showType: true })).join('')
-        : emptyState('✨', 'Tu mundo está vacío', 'Agrega tu primera obra para empezar.', 'book');
+        : emptyState('✨', 'Tu biblioteca está vacía', 'Agrega tu primer libro para empezar.', 'book');
 
     $('homeGenresChart').innerHTML = barList(tagCounts(appData.works).slice(0, 8).map(([label, value]) => ({ label, value })),
-        { caption: 'Etiquetas más usadas', empty: 'Añade etiquetas a tus obras para ver las más populares.' });
+        { caption: 'Etiquetas más usadas', empty: 'Añade etiquetas a tus libros para ver las más populares.' });
     renderHero(inProgress);
     renderToday();
     renderQuoteOfDay();
@@ -372,7 +372,7 @@ function renderToday() {
         <button class="today-card" data-nav="stats">
             <div class="today-icon fire">🔥</div>
             <div><div class="t-title">Racha</div><div class="t-value">${st.current} ${st.current === 1 ? 'día' : 'días'}</div>
-            <div class="t-sub">${st.today ? '¡Hoy ya sumaste! 💪' : st.current ? 'Avanza algo hoy para no perderla' : 'Avanza una obra para empezar una racha'}</div></div>
+            <div class="t-sub">${st.today ? '¡Hoy ya sumaste! 💪' : st.current ? 'Avanza algo hoy para no perderla' : 'Avanza un libro para empezar una racha'}</div></div>
         </button>
         <button class="today-card" data-nav="stats">
             <div class="today-icon">🎯</div>
@@ -412,12 +412,12 @@ function openNotifications() {
     renderBell();
 }
 
-// ---------- ¿Qué veo hoy? ----------
+// ---------- ¿Qué leo hoy? ----------
 let pickType = 'all', pickExclude = [], pickCurrent = null;
 function openPicker() {
     pickExclude = [];
     pickCurrent = pickForToday(appData.works, { type: pickType });
-    openSheet('🎲 ¿Qué veo hoy?', renderPicker);
+    openSheet('🎲 ¿Qué leo hoy?', renderPicker);
 }
 function renderPicker() {
     const types = [['all', 'Todo'], ['book', '📚 Libro']];
@@ -434,7 +434,7 @@ function renderPicker() {
                     <button class="btn btn-secondary btn-sm" data-act="pick-again">🎲 Otra</button>
                 </div>
             </div>
-        </div>` : emptyState('🤷', 'No hay nada pendiente', 'Marca obras como “Quiero ver” o “Quiero leer” y aquí te propondré una al azar.')}`;
+        </div>` : emptyState('🤷', 'No hay nada pendiente', 'Marca libros como “Quiero ver” o “Quiero leer” y aquí te propondré una al azar.')}`;
 }
 
 // ---------- Valorar con estrellas ----------
@@ -474,8 +474,8 @@ function renderHero(inProgress) {
             <div class="hero-info">
                 <span class="hero-badge">✨ Bienvenida</span>
                 <h2 class="hero-title">Tu biblioteca, organizada.</h2>
-                <p class="hero-text">Guarda libros, series, anime y manhwas, sigue tu progreso y descubre tus hábitos.</p>
-                <div class="hero-actions"><button class="btn btn-primary" data-add="book">＋ Agregar mi primera obra</button></div>
+                <p class="hero-text">Guarda tus libros, sigue tu progreso y descubre tus hábitos.</p>
+                <div class="hero-actions"><button class="btn btn-primary" data-add="book">＋ Agregar mi primer libro</button></div>
             </div>`;
         return;
     }
@@ -582,7 +582,7 @@ function renderSidebar() {
 // 9. BÚSQUEDA GLOBAL
 // ============================================================
 let searchResults = [], searchIndex = -1;
-/** Busca en obras, personas, parejas, colecciones y notas. */
+/** Busca en libros, personas, parejas, colecciones y notas. */
 function searchAll(raw, limit = 12) {
     const q = norm(raw);
     const results = [];
@@ -599,9 +599,9 @@ function searchAll(raw, limit = 12) {
         const hit = personNames(p).find(n => norm(n).includes(q));
         if (hit) results.push({ kind: 'person', id: p.id, title: p.name, sub: '👤 ' + (PERSON_TYPE_LABEL[p.type] || p.type) + (norm(p.name).includes(q) ? '' : ` · ${hit}`), image: p.image, ph: 'person' });
     });
-    // Etiquetas: al tocarla salen las obras que la llevan
-    tagStats(appData.works).filter(t => norm(t.label).includes(q)).slice(0, 3).forEach(t => results.push({ kind: 'tag', id: t.label, title: '#' + t.label, sub: `🏷️ Etiqueta · ${t.count} ${t.count === 1 ? 'obra' : 'obras'}`, icon: '🏷️' }));
-    appData.collections.forEach(c => { if (norm(c.name).includes(q)) results.push({ kind: 'collection', id: c.id, title: c.name, sub: `${isSmart(c) ? '✨ Colección inteligente' : '🗂️ Colección'} · ${collectionWorks(c).length} obras`, icon: isSmart(c) ? '✨' : '🗂️' }); });
+    // Etiquetas: al tocarla salen los libros que la llevan
+    tagStats(appData.works).filter(t => norm(t.label).includes(q)).slice(0, 3).forEach(t => results.push({ kind: 'tag', id: t.label, title: '#' + t.label, sub: `🏷️ Etiqueta · ${t.count} ${t.count === 1 ? 'libro' : 'libros'}`, icon: '🏷️' }));
+    appData.collections.forEach(c => { if (norm(c.name).includes(q)) results.push({ kind: 'collection', id: c.id, title: c.name, sub: `${isSmart(c) ? '✨ Colección inteligente' : '🗂️ Colección'} · ${collectionWorks(c).length} libros`, icon: isSmart(c) ? '✨' : '🗂️' }); });
     appData.notes.forEach(n => { if (norm(n.content + ' ' + n.workTitle).includes(q)) results.push({ kind: 'note', id: n.workId, title: n.workTitle || 'Nota', sub: '📝 ' + n.content.slice(0, 50), icon: '📝' }); });
     appData.works.forEach(w => (w.quotes || []).forEach(qq => { if (norm(qq.text + ' ' + (qq.context || '')).includes(q)) results.push({ kind: 'work', id: w.id, title: w.title, sub: '❝ ' + qq.text.slice(0, 60), icon: '❝' }); }));
     return results.slice(0, limit);
@@ -643,11 +643,8 @@ let paletteItems = [], paletteIndex = 0;
 function paletteActions() {
     return [
         { icon: '📚', title: 'Agregar libro', run: () => openWorkModal('book') },
-        { icon: '🎬', title: 'Agregar serie o película', run: () => openWorkModal('series') },
-        { icon: '🎌', title: 'Agregar anime', run: () => openWorkModal('anime') },
-        { icon: '📕', title: 'Agregar manhwa', run: () => openWorkModal('manhwa') },
         { icon: '👤', title: 'Agregar persona', run: () => openPersonModal() },
-        { icon: '🎲', title: '¿Qué veo hoy?', run: openPicker },
+        { icon: '🎲', title: '¿Qué leo hoy?', run: openPicker },
         { icon: '🔔', title: 'Ver avisos', run: openNotifications },
         { icon: isDarkNow() ? '☀️' : '🌙', title: isDarkNow() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro', run: () => { const d = isDarkNow(); appData.settings.themeAuto = false; updateSetting('darkMode', !d); } },
         { icon: '⌨️', title: 'Ver atajos de teclado', sub: '?', run: openShortcuts },
@@ -665,10 +662,10 @@ function paletteActions() {
         { icon: '🏷️', title: 'Gestionar etiquetas', run: openTagManager },
         { icon: '🔎', title: 'Ayuda de búsqueda avanzada', sub: 'BL nota:5 · estado:pendiente año:>2020…', run: openQueryHelp },
         { icon: '✨', title: 'Nueva colección inteligente', run: () => openCollectionModal(null, { smart: true }) },
-        { icon: '⚡', title: 'Modo rápido: agregar varias obras', run: openQuickAdd },
+        { icon: '⚡', title: 'Modo rápido: agregar varios libros', run: openQuickAdd },
         { icon: '🌐', title: 'Importar de Goodreads, MyAnimeList, AniList o CSV', run: openImportWizard },
         { icon: '📄', title: 'Exportar a CSV (Excel)', run: () => FEATURE_ACTIONS['export-csv']() },
-        { icon: '☑️', title: 'Seleccionar varias obras', run: () => { if (!SELECT_PAGES.includes(currentPage)) navigateTo('books'); setSelecting(true); } },
+        { icon: '☑️', title: 'Seleccionar varios libros', run: () => { if (!SELECT_PAGES.includes(currentPage)) navigateTo('books'); setSelecting(true); } },
         { icon: '🗑️', title: 'Abrir papelera', run: openTrash },
         ...(cloud.state === 'signedIn' ? [{ icon: '🔄', title: 'Sincronizar ahora', run: () => cloud.syncNow() }] : [])
     ];
@@ -999,7 +996,7 @@ function saveWork() {
     const data = collectWorkForm();
     if (!data.title) { showToast('⚠️ El título es obligatorio', 'error'); $('f_title').focus(); return; }
     const total = formType === 'book' ? data.pages : formType === 'manhwa' ? data.totalChapters : data.totalEpisodes;
-    // "Más detalles": lo que se deja vacío no se guarda (así una obra editada sin cambios no apunta cambios raros) y se quita si lo vaciaste
+    // "Más detalles": lo que se deja vacío no se guarda (así un libro editada sin cambios no apunta cambios raros) y se quita si lo vaciaste
     const clearedDetails = WORK_DETAIL_FIELDS.filter(f => !data[f]);
     clearedDetails.forEach(f => delete data[f]);
     if (data.specialsSeen && data.specialsSeen > (data.specialsTotal || 0)) data.specialsSeen = data.specialsTotal || 0;
@@ -1026,7 +1023,7 @@ function saveWork() {
         if (sim && !confirm(`Se parece mucho a “${sim.work.title}” (${getTypeLabel(sim.work.type)}). ¿Agregarla de todas formas?`)) return;
     }
     const ok = mutate(() => {
-        // Los nombres nuevos se convierten en fichas de Personas (y se unen a la obra por su id)
+        // Los nombres nuevos se convierten en fichas de Personas (y se unen a el libro por su id)
         createdPeople = createFormPeople();
         data.personIds = formPersonIds(data);
         if (!data.personIds.length) delete data.personIds;
@@ -1073,10 +1070,10 @@ function toggleFavorite(id) {
     mutate(() => { w.favorite = !w.favorite; w.updatedAt = Date.now(); }, w.favorite ? '🤍 Quitado de favoritos' : '❤️ Añadido a favoritos');
 }
 
-/** Si la obra está bloqueada, avisa y devuelve true. */
+/** Si el libro está bloqueada, avisa y devuelve true. */
 function isLocked(w) {
     if (!w || !w.locked) return false;
-    showToast('🔒 Esta obra está bloqueada. Desbloquéala en su ficha para cambiarla.', 'error');
+    showToast('🔒 Esta libro está bloqueada. Desbloquéala en su ficha para cambiarla.', 'error');
     return true;
 }
 function toggleLock(id) {
@@ -1087,7 +1084,7 @@ function toggleLock(id) {
 function openDuplicate(id) {
     const w = getWorkById(id);
     if (!w) return;
-    openSheet('⧉ Duplicar obra', () => `
+    openSheet('⧉ Duplicar libro', () => `
         <p class="panel-desc" style="margin:0 0 12px">Se creará una copia de “${esc(w.title)}” sin progreso, fechas ni valoración, como pendiente. ¿De qué tipo?</p>
         <div class="pick-list">${TYPE_ORDER.map(t => `
             <button class="pick-item" data-act="duplicate-as" data-id="${w.id}" data-type="${t}">
@@ -1112,14 +1109,14 @@ function duplicatePersonById(id) {
     openPersonModal(getPersonById(copy.id));
 }
 
-// ---------- Historial de versiones de una obra ----------
+// ---------- Historial de versiones de un libro ----------
 const FIELD_LABELS = {
     firstAired: 'Primer episodio', lastAired: 'Último episodio', specialsTotal: 'Especiales', specialsSeen: 'Especiales vistos',
     title: 'Título', status: 'Estado', progress: 'Progreso', rating: 'Valoración', favorite: 'Favorito', bl: 'BL', author: 'Autor',
     studio: 'Estudio', platform: 'Plataforma', country: 'País', genre: 'Género', year: 'Año', actors: 'Actores', directors: 'Directores',
     pages: 'Páginas', totalEpisodes: 'Episodios', totalChapters: 'Capítulos', seasons: 'Temporadas', season: 'Temporada',
     airDay: 'Día de emisión', startDate: 'Inicio', endDate: 'Fin', tags: 'Etiquetas', synopsis: 'Sinopsis', spicy: 'Spicy',
-    sadness: 'Tristeza', image: 'Portada', banner: 'Banner', watchLinks: 'Dónde verla', bookFormat: 'Formato', saga: 'Saga', sagaNumber: 'N.º en la saga', altTitle: 'Título original', airStatus: 'Estado de emisión', runtime: 'Duración', language: 'Idioma original', basedOn: 'Basada en', score: 'Nota en las fuentes', officialUrl: 'Web oficial', publisher: 'Editorial', seriesType: 'Tipo', locked: 'Bloqueo', type: 'Tipo de obra'
+    sadness: 'Tristeza', image: 'Portada', banner: 'Banner', watchLinks: 'Dónde verla', bookFormat: 'Formato', saga: 'Saga', sagaNumber: 'N.º en la saga', altTitle: 'Título original', airStatus: 'Estado de emisión', runtime: 'Duración', language: 'Idioma original', basedOn: 'Basada en', score: 'Nota en las fuentes', officialUrl: 'Web oficial', publisher: 'Editorial', seriesType: 'Tipo', locked: 'Bloqueo', type: 'Tipo de libro'
 };
 function fieldValueText(field, v) {
     if (v === null || v === undefined || v === '') return '—';
@@ -1138,7 +1135,7 @@ function fieldValueText(field, v) {
 function versionsHtml(w) {
     const versions = w.versions || [];
     const added = w.createdAt && !w.sample ? `<p class="hint" style="margin:10px 0 0">➕ Agregada el ${fmtDate(w.createdAt)}</p>` : '';
-    if (!versions.length) return `<p>Aún no hay cambios. Aquí verás tus últimos ${MAX_VERSIONS} cambios en esta obra y podrás volver atrás.</p>${added}`;
+    if (!versions.length) return `<p>Aún no hay cambios. Aquí verás tus últimos ${MAX_VERSIONS} cambios en esta libro y podrás volver atrás.</p>${added}`;
     return `<div class="version-list">${versions.map((v, i) => ({ v, i })).reverse().map(({ v, i }) => `
         <div class="version-item">
           <div class="version-head"><b>${esc(relativeTime(v.at))}</b>
@@ -1178,7 +1175,7 @@ function closeDetail() {
     currentDetailId = null;
     rememberSession({ detail: null });
 }
-// ---------- Recuperar la sesión (si la app se cerró con una obra abierta) ----------
+// ---------- Recuperar la sesión (si la app se cerró con un libro abierta) ----------
 const SESSION_KEY = 'mi_biblioteca_sesion';
 function rememberSession(patch) {
     try { localStorage.setItem(SESSION_KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(SESSION_KEY) || '{}'), ...patch, at: Date.now() })); }
@@ -1286,7 +1283,7 @@ function renderDetail(fresh = false) {
                 <details class="expandable" data-key="ficha" ${open.ficha ?? rel.length ? 'open' : ''}>
           <summary>🔗 Ficha</summary>
           <div class="expandable-content">
-            ${rel.length ? `<dl class="kv">${rel.map(([k, v, people, link]) => `<dt>${k}</dt><dd>${people ? castChipsHtml(w, people) : link ? officialLinkHtml(v) : esc(v)}</dd>`).join('')}</dl>` : '<p>Sin información adicional. Edita la obra para añadirla.</p>'}
+            ${rel.length ? `<dl class="kv">${rel.map(([k, v, people, link]) => `<dt>${k}</dt><dd>${people ? castChipsHtml(w, people) : link ? officialLinkHtml(v) : esc(v)}</dd>`).join('')}</dl>` : '<p>Sin información adicional. Edita el libro para añadirla.</p>'}
             ${castLinesHtml(w) ? `<div class="detail-section-title" style="margin-top:12px">🎭 Reparto</div>${castLinesHtml(w)}` : ''}
           </div>
         </details>
@@ -1294,9 +1291,9 @@ function renderDetail(fresh = false) {
         ${contentSectionHtml(w, open.content)}
         ${rereadsSectionHtml(w, open.rereads)}
         <details class="expandable" data-key="similar" ${open.similar ?? similar.length ? 'open' : ''}>
-          <summary>🔍 Obras similares</summary>
+          <summary>🔍 Libros similares</summary>
           <div class="expandable-content">
-            ${similar.length ? `<div class="mini-grid">${similar.map(miniCard).join('')}</div><button class="btn btn-secondary btn-sm" data-act="similar" data-id="${w.id}" style="margin-top:10px">🔍 Ver todas las parecidas y por qué</button>` : `<p>${tags.length ? 'No hay obras parecidas todavía.' : 'Añade etiquetas, autor o reparto para ver recomendaciones.'}</p>`}
+            ${similar.length ? `<div class="mini-grid">${similar.map(miniCard).join('')}</div><button class="btn btn-secondary btn-sm" data-act="similar" data-id="${w.id}" style="margin-top:10px">🔍 Ver todas las parecidas y por qué</button>` : `<p>${tags.length ? 'No hay libros parecidas todavía.' : 'Añade etiquetas, autor o reparto para ver recomendaciones.'}</p>`}
           </div>
         </details>
         <details class="expandable" data-key="history" ${open.history ? 'open' : ''}>
@@ -1312,7 +1309,7 @@ function renderDetail(fresh = false) {
 function renderCollections() {
     const list = $('collectionsList');
     if (!appData.collections.length) {
-        list.innerHTML = `<div class="empty-state"><div class="big">🗂️</div><h4>Aún no tienes colecciones</h4><p>Agrupa tus obras como quieras: “Para llorar”, “Maratón de finde”, “Top BL”…</p><button class="btn btn-primary btn-sm" data-act="coll-new">＋ Nueva colección</button></div>`;
+        list.innerHTML = `<div class="empty-state"><div class="big">🗂️</div><h4>Aún no tienes colecciones</h4><p>Agrupa tus libros como quieras: “Para llorar”, “Maratón de finde”, “Top BL”…</p><button class="btn btn-primary btn-sm" data-act="coll-new">＋ Nueva colección</button></div>`;
         return;
     }
     list.innerHTML = appData.collections.map(c => {
@@ -1358,14 +1355,14 @@ function saveCollection() {
     const ok = mutate(() => {
         if (id) Object.assign(getCollectionById(id), { name, description, banner, ...extra });
         else appData.collections.push({ id: generateId(), name, description, banner, ...extra, items: pendingCollectWorkId && !smart ? [pendingCollectWorkId] : [], createdAt: Date.now() });
-    }, id ? '✅ Colección actualizada' : (pendingCollectWorkId ? '✅ Colección creada con la obra' : '✅ Colección creada'));
+    }, id ? '✅ Colección actualizada' : (pendingCollectWorkId ? '✅ Colección creada con el libro' : '✅ Colección creada'));
     if (ok) { pendingCollectWorkId = null; closeModal('collectionModal', { force: true }); }
 }
 function deleteCollection(id) {
     const c = getCollectionById(id);
     if (!c) return;
     const n = isSmart(c) ? 0 : c.items.filter(getWorkById).length;
-    if (n && !confirm(`La colección “${c.name}” tiene ${n} ${n === 1 ? 'obra' : 'obras'} (las obras no se borran).\n\nSe enviará a la papelera. ¿Continuar?`)) return;
+    if (n && !confirm(`La colección “${c.name}” tiene ${n} ${n === 1 ? 'libro' : 'libros'} (los libros no se borran).\n\nSe enviará a la papelera. ¿Continuar?`)) return;
     mutate(() => { trashRecord(appData, 'collections', id, Date.now(), { from: 'Colecciones' }); }, `🗑️ Colección “${c.name}” enviada a la papelera`, { label: `Eliminar colección “${c.name}”` });
 }
 function openCollectionView(id) {
@@ -1385,7 +1382,7 @@ function openCollectionPicker(workId) {
           ${manualCollections().map(c => `
             <label class="pick-item" style="cursor:pointer">
               <input type="checkbox" data-pick-coll="${c.id}" data-work="${workId}" ${c.items.includes(workId) ? 'checked' : ''}>
-              <span class="info"><b>${esc(c.name)}</b><small>${c.items.length} obras</small></span>
+              <span class="info"><b>${esc(c.name)}</b><small>${c.items.length} libros</small></span>
             </label>`).join('') || '<p class="panel-desc" style="margin:0">Todavía no tienes colecciones.</p>'}
           <button class="pick-item" data-act="coll-new-with" data-id="${workId}" style="justify-content:center;color:var(--accent-text);font-weight:600">＋ Crear nueva colección</button>
         </div>`);
@@ -1402,7 +1399,7 @@ function personCard(p) {
       <div class="avatar">${img(p.image, 'person', p.name)}</div>
       <div class="person-name">${esc(p.name)}</div>
       <div class="person-original">${esc(PERSON_TYPE_LABEL[p.type] || p.type)}${p.nationality ? ' · ' + esc(p.nationality) : ''}</div>
-      <div class="person-stats"><span>${p.type === 'author' ? '📚' : '🎬'} ${count} obras</span>${p.rating ? `<span style="color:var(--gold)">★ ${ratingText(p.rating)}</span>` : ''}</div>
+      <div class="person-stats"><span>${p.type === 'author' ? '📚' : '🎬'} ${count} libros</span>${p.rating ? `<span style="color:var(--gold)">★ ${ratingText(p.rating)}</span>` : ''}</div>
       <div class="person-actions">
         <button class="btn btn-secondary btn-sm" data-act="person-edit">✏️ Editar</button>
         <button class="btn btn-secondary btn-sm" data-act="person-delete" aria-label="Eliminar">🗑️</button>
@@ -1475,7 +1472,7 @@ function renderPersonDetail() {
             ${p.birthDate ? `<span>🎂 ${fmtDate(p.birthDate)}${age}</span>` : ''}
           </div>
           <div class="person-detail-chips">
-            <span class="chip chip-muted">🎬 ${personWorkCount(p)} obras</span>
+            <span class="chip chip-muted">🎬 ${personWorkCount(p)} libros</span>
             ${p.rating ? `<span class="chip chip-orange">★ ${ratingText(p.rating)}</span>` : ''}
             ${p.bl ? '<span class="chip chip-pink">💖 BL</span>' : ''}
           </div>
@@ -1488,16 +1485,16 @@ function renderPersonDetail() {
             <button class="btn btn-secondary btn-sm" data-act="person-photo-fresh" data-id="${p.id}" title="Elegir entre varias fotos, las más recientes primero">📸 Foto más actual</button>
             <button class="btn btn-secondary btn-sm" data-act="web-person" data-id="${p.id}" title="Buscar en Google, Pinterest…">🌐 Buscar</button>
           </div>
-          <div class="detail-section-title">📚 Obras asociadas (${totalLinked})</div>
+          <div class="detail-section-title">📚 Libros asociadas (${totalLinked})</div>
           ${totalLinked ? `
           <div class="work-filter-row">
-            <input type="search" class="text-input" id="pdSearch" placeholder="Buscar obra…" value="${esc($('pdSearch') ? $('pdSearch').value : '')}">
+            <input type="search" class="text-input" id="pdSearch" placeholder="Buscar libro…" value="${esc($('pdSearch') ? $('pdSearch').value : '')}">
             <select class="filter-select" id="pdType">
               ${[['all', 'Todos'], ['book', 'Libros']].map(([v, l]) => `<option value="${v}" ${typeF === v ? 'selected' : ''}>${l}</option>`).join('')}
             </select>
           </div>
-          ${works.length ? `<div class="mini-grid">${works.map(miniCard).join('')}</div>` : '<p class="panel-desc">Ninguna obra coincide.</p>'}`
-          : `<p class="panel-desc">Aún no hay obras vinculadas. Escribe “${esc(p.name)}” como autor, actor o director en una obra y aparecerá aquí.</p>`}
+          ${works.length ? `<div class="mini-grid">${works.map(miniCard).join('')}</div>` : '<p class="panel-desc">Ninguna libro coincide.</p>'}`
+          : `<p class="panel-desc">Aún no hay libros vinculadas. Escribe “${esc(p.name)}” como autor, actor o director en un libro y aparecerá aquí.</p>`}
           <div class="detail-section-title" style="margin-top:22px">🎨 Moodboard${(p.gallery || []).length ? ' · ' + p.gallery.length : ''}</div>
           ${moodboardHtml('persons', p)}
         </div>`;
@@ -1547,7 +1544,7 @@ function savePerson() {
     const old = id && getPersonById(id);
     const renamed = old && old.name !== name ? old.name : null;
     const ok = mutate(() => {
-        // Si cambias el nombre, también cambia en las obras donde aparece
+        // Si cambias el nombre, también cambia en los libros donde aparece
         if (renamed) renamePersonInWorks(appData.works.filter(w => workHasPerson(w, old)), old, renamed, name);
         if (id) { Object.assign(old, data, { updatedAt: Date.now() }); if (!roles.length) delete old.roles; ['aliases', 'nativeName', 'birthName'].forEach(k => { if (!data[k]) delete old[k]; }); }
         else appData.persons.push({ id: generateId(), ...data, createdAt: Date.now() });
@@ -1558,8 +1555,8 @@ function deletePerson(id) {
     const p = getPersonById(id);
     if (!p) return;
     const n = worksForPerson(p).length;
-    if (n && !confirm(`${p.name} aparece en ${n} ${n === 1 ? 'obra' : 'obras'} de tu colección (las obras no se borran).\n\nSe enviará a la papelera. ¿Continuar?`)) return;
-    const clean = n && confirm(`¿Quitar también a ${p.name} de esas ${n} ${n === 1 ? 'obra' : 'obras'}?\n\nAceptar: se borra su nombre del reparto.\nCancelar: su nombre se queda escrito en las obras.`);
+    if (n && !confirm(`${p.name} aparece en ${n} ${n === 1 ? 'libro' : 'libros'} de tu colección (los libros no se borran).\n\nSe enviará a la papelera. ¿Continuar?`)) return;
+    const clean = n && confirm(`¿Quitar también a ${p.name} de esas ${n} ${n === 1 ? 'libro' : 'libros'}?\n\nAceptar: se borra su nombre del reparto.\nCancelar: su nombre se queda escrito en los libros.`);
     if (currentPersonId === id) closeModal('personDetailOverlay');
     mutate(() => {
         if (clean) removePersonFromWorks(appData.works, p);
@@ -1594,11 +1591,11 @@ function renderStats() {
     const diff = doneYear - donePrev;
 
     $('statsKpis').innerHTML = [
-        kpi('🗃️ Obras', works.length, `${addedThisMonth} agregadas este mes`),
+        kpi('🗃️ Libros', works.length, `${addedThisMonth} agregadas este mes`),
         kpi(`✅ Terminadas en ${year}`, doneYear, donePrev || doneYear ? (diff === 0 ? `Igual que en ${year - 1}` : `${diff > 0 ? '▲' : '▼'} ${Math.abs(diff)} ${diff > 0 ? 'más' : 'menos'} que en ${year - 1}`) : '', diff > 0 ? 'up' : diff < 0 ? 'down' : ''),
         kpi('🔥 Racha actual', `${st.current} ${st.current === 1 ? 'día' : 'días'}`, `Mejor racha: ${st.best} ${st.best === 1 ? 'día' : 'días'}`),
         kpi('⏱️ Horas estimadas', `${Math.round(totalHours).toLocaleString(APP_LOCALE)} h`, `≈ ${Math.round(totalHours / 24)} días seguidos`),
-        kpi('⭐ Valoración media', avg ? avg.toFixed(1) : '–', `${rated.length} ${rated.length === 1 ? 'obra valorada' : 'obras valoradas'}`)
+        kpi('⭐ Valoración media', avg ? avg.toFixed(1) : '–', `${rated.length} ${rated.length === 1 ? 'libro valorada' : 'libros valoradas'}`)
     ].join('');
 
     $('statsStreakSub').textContent = st.current
@@ -1616,12 +1613,12 @@ function renderStats() {
 
     const months = finishedByMonth(works, 12, now);
     $('statsMonthly').innerHTML = months.every(m => TYPE_ORDER.every(t => !m.byType[t]))
-        ? '<p class="viz-empty">Aún no has terminado nada en los últimos 12 meses. Cuando marques una obra como terminada, aparecerá aquí.</p>'
+        ? '<p class="viz-empty">Aún no has terminado nada en los últimos 12 meses. Cuando marques un libro como terminada, aparecerá aquí.</p>'
         : columnChart({
         categories: months.map(m => m.label),
         series: TYPE_ORDER.map(t => ({ name: TYPE_PLURAL[t], color: TYPE_META[t].color })),
         values: months.map(m => TYPE_ORDER.map(t => m.byType[t])),
-        caption: 'Obras terminadas por mes y tipo'
+        caption: 'Libros terminadas por mes y tipo'
     });
 
     const sum = statusSummary(works);
@@ -1630,7 +1627,7 @@ function renderStats() {
         { label: 'Terminadas', value: sum.done },
         { label: 'Pendientes', value: sum.planned },
         { label: 'Abandonadas', value: sum.dropped }
-    ], { caption: 'Obras por estado' });
+    ], { caption: 'Libros por estado' });
 
     $('statsTime').innerHTML = proportionBar(TYPE_ORDER.map(t => ({
         name: TYPE_PLURAL[t], value: hours[t], color: TYPE_META[t].color, display: `${Math.round(hours[t]).toLocaleString(APP_LOCALE)} h`
@@ -1640,25 +1637,25 @@ function renderStats() {
     const hist = ratingHistogram(pworks);
     const prated = pworks.filter(w => Number(w.rating) > 0);
     const pavg = prated.length ? prated.reduce((a, w) => a + Number(w.rating), 0) / prated.length : 0;
-    $('statsRatingSub').textContent = prated.length ? `Media ${pavg.toFixed(1)} · la más repetida: ${ratingText(hist.reduce((a, b) => (b.count > a.count ? b : a)).rating)} ★` : 'Cuántas obras tienen cada nota';
+    $('statsRatingSub').textContent = prated.length ? `Media ${pavg.toFixed(1)} · la más repetida: ${ratingText(hist.reduce((a, b) => (b.count > a.count ? b : a)).rating)} ★` : 'Cuántas libros tienen cada nota';
     $('statsRatings').innerHTML = prated.length ? columnChart({
         categories: hist.map(b => (b.rating % 1 ? (b.rating === 0.5 ? '½' : `${Math.floor(b.rating)}½`) : String(b.rating))),
-        series: [{ name: 'Obras', color: 'var(--gold)' }],
+        series: [{ name: 'Libros', color: 'var(--gold)' }],
         values: hist.map(b => [b.count]),
         height: 150,
-        caption: 'Obras por valoración'
-    }) : '<p class="viz-empty">Valora tus obras con estrellas para ver esto.</p>';
+        caption: 'Libros por valoración'
+    }) : '<p class="viz-empty">Valora tus libros con estrellas para ver esto.</p>';
 
     $('statsMood').innerHTML = heatGrid(moodGrid(pworks), {
         rows: ['5', '4', '3', '2', '1'], cols: ['1', '2', '3', '4', '5'],
-        rowTitle: '💧 Tristeza', colTitle: '🌶️ Spicy', caption: 'Obras según spicy y tristeza', cellAction: 'mood'
+        rowTitle: '💧 Tristeza', colTitle: '🌶️ Spicy', caption: 'Libros según spicy y tristeza', cellAction: 'mood'
     });
     $('statsGenresChart').innerHTML = barList(tagCounts(pworks).slice(0, 10).map(([label, value]) => ({ label, value })),
         { caption: 'Etiquetas más usadas', empty: 'Añade etiquetas para ver estadísticas de géneros.' });
     $('statsCountries').innerHTML = barList(topValues(pworks, 'country').map(x => ({ label: x.label, value: x.count })),
-        { caption: 'Obras por país', empty: 'Añade el país a tus series y animes.' });
+        { caption: 'Libros por país', empty: 'Añade el país a tus series y animes.' });
     $('statsPlatforms').innerHTML = barList(topValues(pworks, 'platform').map(x => ({ label: x.label, value: x.count })),
-        { caption: 'Obras por plataforma', empty: 'Añade la plataforma a tus series y manhwas.' });
+        { caption: 'Libros por plataforma', empty: 'Añade la plataforma a tus series y manhwas.' });
     renderAchievements();
     renderStatsPlus(now);
     renderDiscoveries();
@@ -1667,7 +1664,7 @@ function renderGoal(done, year, now) {
     const goal = Number(appData.settings.yearGoal) || 0;
     if (!goal || goalEditing) {
         $('statsGoal').innerHTML = `
-            <p class="panel-desc" style="margin:0 0 12px">¿Cuántas obras quieres terminar en ${year}? Llevas <b>${done}</b>.</p>
+            <p class="panel-desc" style="margin:0 0 12px">¿Cuántas libros quieres terminar en ${year}? Llevas <b>${done}</b>.</p>
             <div class="upload-row">
                 <input type="number" class="text-input" id="goalInput" min="1" max="1000" value="${goal || Math.max(12, done + 6)}" aria-label="Meta anual">
                 <button class="btn btn-primary btn-sm" data-act="goal-save">🎯 ${goal ? 'Guardar' : 'Fijar reto'}</button>
@@ -1682,7 +1679,7 @@ function renderGoal(done, year, now) {
     const status = done >= goal ? '🏆 ¡Reto cumplido!' : done >= expected ? '✅ Vas al día' : `⏳ Vas ${expected - done} por detrás`;
     $('statsGoal').innerHTML = `
         <div class="goal-card">
-            <div class="goal-ring">${ringMeter(done, goal, { label: `${done} de ${goal} obras` })}
+            <div class="goal-ring">${ringMeter(done, goal, { label: `${done} de ${goal} libros` })}
                 <div class="goal-ring-text"><b>${done}</b><span>de ${goal}</span></div></div>
             <div class="goal-info">
                 <h4>${status}</h4>
@@ -1698,7 +1695,7 @@ function openMoodCell(key) {
     openSheet(`🌶️ ${spicy} · 💧 ${sadness}`, () => list.length ? `<div class="pick-list">${list.map(w => `
         <button class="pick-item" data-open="${w.id}"><div class="thumb">${img(w.image, w.type, w.title)}</div>
         <span class="info"><b>${esc(w.title)}</b><small>${TYPE_META[w.type].icon} ${esc(getTypeLabel(w.type))} · ${esc(getStatusLabel(w.status))}</small></span></button>`).join('')}</div>`
-        : emptyState('🫙', 'Ninguna obra aquí', 'Ajusta el spicy y la tristeza al editar tus obras.'));
+        : emptyState('🫙', 'Ninguna libro aquí', 'Ajusta el spicy y la tristeza al editar tus libros.'));
 }
 function calculateAchievements() {
     const w = appData.works;
@@ -1714,17 +1711,17 @@ function calculateAchievements() {
         first(w.filter(x => x.type === 'series'), 'first_series', '🎬', 'Primera serie'),
         first(w.filter(x => x.type === 'anime'), 'first_anime', '🎌', 'Primer anime'),
         first(w.filter(x => x.type === 'manhwa'), 'first_manhwa', '📕', 'Primer manhwa'),
-        first(w.filter(x => x.bl), 'first_bl', '💖', 'Primera obra BL'),
+        first(w.filter(x => x.bl), 'first_bl', '💖', 'Primera libro BL'),
         first(appData.notes, 'first_note', '📝', 'Primera nota'),
         first(appData.collections, 'first_collection', '🗂️', 'Primera colección'),
         first(appData.persons, 'first_person', '👤', 'Primera persona'),
-        count(10, 'w10', '🔟', '10 obras registradas', w, 'obras'),
-        count(5, 'd5', '✅', '5 obras terminadas', done, 'terminadas'),
+        count(10, 'w10', '🔟', '10 libros registradas', w, 'libros'),
+        count(5, 'd5', '✅', '5 libros terminadas', done, 'terminadas'),
         count(5, 'f5', '❤️', '5 favoritos', w.filter(x => x.favorite), 'favoritos'),
-        count(10, 'bl10', '💕', 'Fan del BL', w.filter(x => x.bl), 'obras BL'),
-        count(25, 'w25', '🎯', '25 obras registradas', w, 'obras'),
-        count(50, 'w50', '🏅', '50 obras registradas', w, 'obras'),
-        count(100, 'w100', '👑', '100 obras registradas', w, 'obras')
+        count(10, 'bl10', '💕', 'Fan del BL', w.filter(x => x.bl), 'libros BL'),
+        count(25, 'w25', '🎯', '25 libros registradas', w, 'libros'),
+        count(50, 'w50', '🏅', '50 libros registradas', w, 'libros'),
+        count(100, 'w100', '👑', '100 libros registradas', w, 'libros')
     ];
 }
 function renderAchievements() {
@@ -1762,7 +1759,7 @@ function renderNotes() {
             </div>
           </div>
         </article>`;
-    }).join('') : `<div class="empty-state"><div class="big">📝</div><h4>${q || type !== 'all' ? 'Sin resultados' : 'Aún no tienes notas'}</h4><p>Abre cualquier obra y escribe en “Mis notas”: comentarios, reseñas, teorías, citas o recordatorios.</p></div>`;
+    }).join('') : `<div class="empty-state"><div class="big">📝</div><h4>${q || type !== 'all' ? 'Sin resultados' : 'Aún no tienes notas'}</h4><p>Abre cualquier libro y escribe en “Mis notas”: comentarios, reseñas, teorías, citas o recordatorios.</p></div>`;
 }
 
 // ============================================================
@@ -1816,10 +1813,10 @@ function renderSettings() {
 }
 // ---------- Papelera ----------
 const TRASH_KIND = {
-    works: ['Obras', w => w.title, w => img(w.image, w.type, w.title)],
+    works: ['Libros', w => w.title, w => img(w.image, w.type, w.title)],
     persons: ['Personas', p => p.name, p => img(p.image, 'person', p.name)],
     collections: ['Colecciones', c => c.name, () => '🗂️'],
-    notes: ['Notas', n => `Nota de “${n.workTitle || 'obra'}”`, () => '📝']
+    notes: ['Notas', n => `Nota de “${n.workTitle || 'libro'}”`, () => '📝']
 };
 function renderTrash() {
     const entries = trashEntries(appData);
@@ -2036,7 +2033,7 @@ function handleAction(act, id, el) {
             const v = Math.round(Number($('goalInput').value));
             if (!(v >= 1 && v <= 1000)) { showToast('⚠️ Escribe un número entre 1 y 1000', 'error'); break; }
             goalEditing = false;
-            updateSetting('yearGoal', v, `🎯 Reto de ${v} obras fijado`);
+            updateSetting('yearGoal', v, `🎯 Reto de ${v} libros fijado`);
             renderStats();
             break;
         }
@@ -2406,17 +2403,17 @@ if (isWebOrigin && 'serviceWorker' in navigator) {
     const sharedHash = location.hash.startsWith('#compartido=') ? location.hash : '';
     navigateTo(sharedHash ? 'home' : (location.hash.slice(1) || 'home'), { push: false });
     if (sharedHash) showSharedCollection(sharedHash);
-    // Acceso directo “Agregar obra” del icono de la app
+    // Acceso directo “Agregar libro” del icono de la app
     const startParams = new URLSearchParams(location.search);
     if (startParams.get('accion') === 'agregar') {
         history.replaceState(null, '', location.pathname + location.hash);
         // Desde el marcador "➕ Mi Biblioteca" llegan el título, la portada y el enlace
         const clip = presetFromParams(startParams);
         openWorkModal(clip.type, null, clip.preset);
-    } else if (startParams.get('obra') && getWorkById(startParams.get('obra'))) {
+    } else if (startParams.get('libro') && getWorkById(startParams.get('libro'))) {
         // Abierta desde un aviso
         history.replaceState(null, '', location.pathname + location.hash);
-        openDetail(startParams.get('obra'));
+        openDetail(startParams.get('libro'));
     } else offerSessionRecovery();
     $('scanIsbnBtn').hidden = !canScan();
     document.documentElement.dataset.ready = 'true';

@@ -50,9 +50,9 @@ describe('limpieza, preguntas y ánimo', () => {
         assert.deepEqual(ids.oldplan, ['d', 'e']);
     });
     it('responde preguntas con tus datos', () => {
-        assert.equal(x.answerQuestion('bestYear', data()).text, '2026, con 2 obras terminadas.');
+        assert.equal(x.answerQuestion('bestYear', data()).text, '2026, con 2 libros terminadas.');
         assert.equal(x.answerQuestion('fastest', data()).text, '“Dune”, en 11 días.');
-        assert.equal(x.answerQuestion('blShare', data()).text, '2 de 5 obras (40 %) son BL.');
+        assert.equal(x.answerQuestion('blShare', data()).text, '2 de 5 libros (40 %) son BL.');
         assert.equal(x.answerQuestion('oldestPending', data()).workId, 'e');
     });
     it('propuestas según el ánimo: primero lo que tienes a medias', () => {
@@ -76,7 +76,7 @@ describe('juego, retos, sugerencias y calendario', () => {
         assert.equal(x.challengeProgress({ kind: 'notes', goal: 1, since: '2026-01-01' }, d, NOW).done, true);
         assert.equal(x.challengeProgress({ kind: 'newcreator', goal: 2, since: '2026-01-01' }, d, NOW).value, 1);
     });
-    it('sugerencias inteligentes de una obra', () => {
+    it('sugerencias inteligentes de un libro', () => {
         const d = data();
         assert.deepEqual(x.workSuggestions(d.works[1], d).map(s => s.id), ['finish', 'coll:col']); // es BL como lo que hay en esa colección
         assert.deepEqual(x.workSuggestions(d.works[3], d).map(s => s.id), ['start']);

@@ -1,7 +1,7 @@
 /*
  * Mi Biblioteca · manage.js
  * Colecciones inteligentes (se llenan solas con una búsqueda), orden y compartir colecciones,
- * vistas guardadas por sección, ayuda de la búsqueda avanzada y obras parecidas.
+ * vistas guardadas por sección, ayuda de la búsqueda avanzada y libros parecidas.
  * Se carga antes que app.js.
  */
 'use strict';
@@ -10,7 +10,7 @@
 // 1. COLECCIONES: INTELIGENTES, ORDEN Y COMPARTIR
 // ============================================================
 const isSmart = c => !!(c && c.smart && c.query);
-/** Obras de una colección, en su orden (las inteligentes se calculan con su búsqueda). */
+/** Libros de una colección, en su orden (las inteligentes se calculan con su búsqueda). */
 function collectionWorks(c) {
     if (!c) return [];
     let list = isSmart(c) ? searchWorks(appData.works, c.query) : c.items.map(getWorkById).filter(Boolean);
@@ -27,7 +27,7 @@ function updateSmartPreview() {
     if (!on) return;
     const q = $('collectionQuery').value.trim();
     const n = q ? searchWorks(appData.works, q).length : 0;
-    $('collectionQueryHint').textContent = q ? `${describeQuery(q)} · ${n} ${n === 1 ? 'obra' : 'obras'} ahora mismo` : 'Escribe una búsqueda, por ejemplo: BL nota:>=4';
+    $('collectionQueryHint').textContent = q ? `${describeQuery(q)} · ${n} ${n === 1 ? 'libro' : 'libros'} ahora mismo` : 'Escribe una búsqueda, por ejemplo: BL nota:>=4';
 }
 FEATURE_ACTIONS['smart-example'] = (q) => { $('collectionSmart').checked = true; $('collectionQuery').value = q; updateSmartPreview(); };
 
@@ -44,9 +44,9 @@ function collectionViewHtml(c) {
     </div>`;
     const first = works.find(w => w.image);
     const hero = `<div class="coll-hero ${c.banner ? 'has-banner' : ''}">${bannerBgHtml(c.banner, first && first.image)}
-        <div class="coll-hero-text"><h3>${isSmart(c) ? '✨ ' : ''}${esc(c.name)}</h3><p>${works.length} ${works.length === 1 ? 'obra' : 'obras'}${c.description ? ' · ' + esc(c.description) : ''}</p></div>
+        <div class="coll-hero-text"><h3>${isSmart(c) ? '✨ ' : ''}${esc(c.name)}</h3><p>${works.length} ${works.length === 1 ? 'libro' : 'libros'}${c.description ? ' · ' + esc(c.description) : ''}</p></div>
         <button class="icon-btn sm detail-banner-btn" data-act="banner-quick" data-kind="collections" data-id="${c.id}" title="${c.banner ? 'Cambiar banner' : 'Poner un banner'}" aria-label="${c.banner ? 'Cambiar banner' : 'Poner un banner'}">🖼️</button></div>`;
-    if (!works.length) return hero + head + emptyState(isSmart(c) ? '✨' : '📭', isSmart(c) ? 'Ninguna obra cumple la búsqueda' : 'Colección vacía', isSmart(c) ? 'Cuando alguna obra la cumpla, aparecerá aquí sola.' : 'Abre cualquier obra y pulsa “📂 Colecciones” para añadirla aquí.');
+    if (!works.length) return hero + head + emptyState(isSmart(c) ? '✨' : '📭', isSmart(c) ? 'Ninguna libro cumple la búsqueda' : 'Colección vacía', isSmart(c) ? 'Cuando alguna libro la cumpla, aparecerá aquí sola.' : 'Abre cualquier libro y pulsa “📂 Colecciones” para añadirla aquí.');
     const manual = sort === 'manual' && !isSmart(c);
     return hero + head + `<div class="pick-list">${works.map((w, i) => `
         <div class="pick-item" ${manual ? `draggable="true" data-coll-item="${w.id}"` : ''}>
@@ -71,7 +71,7 @@ function onCollectionSort(select) {
     // Al pasar de un orden automático a "Mi orden", se guarda el orden que se estaba viendo
     mutate(() => { if (select.value === 'manual' && !isSmart(c)) c.items = collectionWorks(c).map(w => w.id); c.sort = select.value; }, null, { label: `Orden de “${c.name}”` });
 }
-// Arrastrar obras dentro de una colección
+// Arrastrar libros dentro de una colección
 let dragColl = null;
 document.addEventListener('dragstart', e => { const it = e.target.closest && e.target.closest('[data-coll-item]'); if (it) { dragColl = it.dataset.collItem; it.classList.add('dragging'); } });
 document.addEventListener('dragend', e => { const it = e.target.closest && e.target.closest('[data-coll-item]'); if (it) it.classList.remove('dragging'); });
@@ -151,7 +151,7 @@ async function collectionImage(c) {
     ctx.fillText(c.name.slice(0, 26), 70, 130);
     ctx.font = '500 32px Inter, sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,.8)';
-    ctx.fillText(`${collectionWorks(c).length} obras · ${appData.settings.userName || 'Sara'} · Mi Biblioteca`, 70, 185);
+    ctx.fillText(`${collectionWorks(c).length} libros · ${appData.settings.userName || 'Sara'} · Mi Biblioteca`, 70, 185);
     const load = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
     const cols = 4, w = 220, h = 320, gap = 24, x0 = 70, y0 = 250;
     for (let i = 0; i < works.length; i++) {
@@ -242,7 +242,7 @@ FEATURE_ACTIONS['view-remove'] = id => {
 // 3. AYUDA DE LA BÚSQUEDA AVANZADA
 // ============================================================
 const QUERY_EXAMPLES = [
-    ['BL nota:5', 'Obras BL con 5 estrellas'],
+    ['BL nota:5', 'Libros BL con 5 estrellas'],
     ['estado:pendiente año:>2020', 'Pendientes de después de 2020'],
     ['tag:fantasía tag:romance', 'Con las dos etiquetas'],
     ['autor:"Mo Xiang"', 'Comillas para nombres con espacios'],
@@ -263,14 +263,14 @@ function openQueryHelp() {
 function updateQueryTry() {
     const q = $('queryTry').value.trim();
     const n = q ? searchWorks(appData.works, q).length : 0;
-    $('queryTryHint').textContent = q ? `${describeQuery(q)} → ${n} ${n === 1 ? 'obra' : 'obras'}. Pulsa Intro para verlas.` : '';
+    $('queryTryHint').textContent = q ? `${describeQuery(q)} → ${n} ${n === 1 ? 'libro' : 'libros'}. Pulsa Intro para verlas.` : '';
 }
 FEATURE_ACTIONS['query-help'] = () => openQueryHelp();
 FEATURE_ACTIONS['query-example'] = qq => showQueryResults(qq);
 /** Resultados de una búsqueda avanzada en una hoja. */
 function showQueryResults(qq) {
     const list = searchWorks(appData.works, qq);
-    openSheet(`🔎 ${qq}`, () => `<p class="panel-desc" style="margin:0 0 12px">${esc(describeQuery(qq))} · ${list.length} ${list.length === 1 ? 'obra' : 'obras'}</p>
+    openSheet(`🔎 ${qq}`, () => `<p class="panel-desc" style="margin:0 0 12px">${esc(describeQuery(qq))} · ${list.length} ${list.length === 1 ? 'libro' : 'libros'}</p>
         ${list.length ? `<div class="pick-list">${list.map(w => `<button class="pick-item" data-open="${w.id}"><div class="thumb">${img(w.image, w.type, w.title)}</div>
         <span class="info"><b>${esc(w.title)}</b><small>${TYPE_META[w.type].icon} ${esc(getTypeLabel(w.type))} · ${esc(getStatusLabel(w.status))}${w.rating ? ' · ★ ' + ratingText(w.rating) : ''}</small></span></button>`).join('')}</div>` : emptyState('🔍', 'Sin resultados', 'Prueba con otra búsqueda.')}
         <button class="btn btn-secondary btn-sm" data-act="query-to-smart" data-id="${esc(qq)}" style="margin-top:12px">✨ Crear colección inteligente con esta búsqueda</button>`);
@@ -287,7 +287,7 @@ FEATURE_ACTIONS['similar'] = id => {
     openSheet(`🔍 Parecidas a “${w.title}”`, () => list.length ? `<div class="pick-list">${list.map(x => `
         <button class="pick-item" data-open="${x.work.id}"><div class="thumb">${img(x.work.image, x.work.type, x.work.title)}</div>
         <span class="info"><b>${esc(x.work.title)}</b><small>${Math.round(x.score * 100)} % parecida · ${esc(x.why.join(' · ') || getTypeLabel(x.work.type))}</small></span></button>`).join('')}</div>`
-        : emptyState('🔍', 'Nada parecido todavía', 'Añade etiquetas, autor o reparto para encontrar obras parecidas.'));
+        : emptyState('🔍', 'Nada parecido todavía', 'Añade etiquetas, autor o reparto para encontrar libros parecidas.'));
 };
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { parseSharedCollection, b64encode, b64decode };

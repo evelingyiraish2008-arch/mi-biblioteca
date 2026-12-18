@@ -73,7 +73,7 @@ test('Mi lista desde el banner', async ({ page }) => {
     await expect(page.locator('#heroContent [data-act="mylist"]')).toHaveText('＋ Mi lista');
 });
 
-test('paleta de comandos: buscar obras, ir a secciones y ejecutar acciones', async ({ page }) => {
+test('paleta de comandos: buscar libros, ir a secciones y ejecutar acciones', async ({ page }) => {
     const errors = await openApp(page);
     await page.keyboard.press('Control+k');
     await expect(page.locator('#paletteModal')).toHaveClass(/active/);
@@ -98,7 +98,7 @@ test('paleta de comandos: buscar obras, ir a secciones y ejecutar acciones', asy
     expect(errors).toEqual([]);
 });
 
-test('¿Qué veo hoy?: propone pendientes, filtra por tipo y empieza una', async ({ page }) => {
+test('¿Qué leo hoy?: propone pendientes, filtra por tipo y empieza una', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => {
         getWorkById('w4').status = 'leyendo'; // así el único pendiente es el nuevo
@@ -115,7 +115,7 @@ test('¿Qué veo hoy?: propone pendientes, filtra por tipo y empieza una', async
     expect(w.startDate).toBe(todayISO());
 });
 
-test('mapa de emociones: una casilla abre esas obras', async ({ page }) => {
+test('mapa de emociones: una casilla abre esas libros', async ({ page }) => {
     await openApp(page);
     await goTo(page, 'stats');
     await page.evaluate(() => { Object.assign(getWorkById('w1'), { spicy: 4, sadness: 3 }); saveData(); refreshView(); });

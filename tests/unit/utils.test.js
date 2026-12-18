@@ -67,7 +67,7 @@ describe('normalizeData', () => {
         assert.deepEqual(d.works, []);
         assert.equal(d.settings.themeColor, u.DEFAULT_SETTINGS.themeColor);
     });
-    it('descarta obras sin id o con tipo desconocido', () => {
+    it('descarta libros sin id o con tipo desconocido', () => {
         const d = u.normalizeData({ works: [{ id: 'a', type: 'book', title: 'ok' }, { type: 'book' }, { id: 'b', type: 'podcast' }] });
         assert.deepEqual(d.works.map(w => w.id), ['a']);
     });
@@ -76,13 +76,13 @@ describe('normalizeData', () => {
         assert.equal(d.settings.darkMode, false);
         assert.equal(d.settings.fontSize, 14);
     });
-    it('convierte notas antiguas guardadas en la obra', () => {
+    it('convierte notas antiguas guardadas en el libro', () => {
         const d = u.normalizeData({ works: [{ id: 'w', type: 'book', title: 'X', note: 'genial' }] });
         assert.equal(d.notes.length, 1);
         assert.equal(d.notes[0].workId, 'w');
         assert.equal(d.notes[0].content, 'genial');
     });
-    it('repara colecciones sin lista de obras', () => {
+    it('repara colecciones sin lista de libros', () => {
         const d = u.normalizeData({ works: [], collections: [{ id: 'c', name: 'C' }] });
         assert.deepEqual(d.collections[0].items, []);
     });

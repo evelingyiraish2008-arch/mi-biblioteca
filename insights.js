@@ -1,7 +1,7 @@
 /*
  * Mi Biblioteca · insights.js
  * Cálculos para estadísticas, rachas, reto anual, avisos y "¿Qué veo hoy?".
- * Funciones puras (sin DOM): reciben las obras y la fecha actual. Dependen de utils.js.
+ * Funciones puras (sin DOM): reciben los libros y la fecha actual. Dependen de utils.js.
  */
 'use strict';
 
@@ -20,7 +20,7 @@ function addDays(date, n) {
     return d;
 }
 
-/** Apunta una sesión de actividad (avanzar, terminar, empezar) en la obra. Guarda solo ~13 meses. */
+/** Apunta una sesión de actividad (avanzar, terminar, empezar) en el libro. Guarda solo ~13 meses. */
 function bumpActivity(work, now = Date.now()) {
     const act = { ...(work.activity || {}) };
     const key = dayKey(now);
@@ -31,7 +31,7 @@ function bumpActivity(work, now = Date.now()) {
     return work;
 }
 
-/** Actividad por día de todas las obras: sesiones + el día en que se agregó + el día en que se terminó. */
+/** Actividad por día de todas los libros: sesiones + el día en que se agregó + el día en que se terminó. */
 function activityByDay(works) {
     const map = new Map();
     const add = (key, n = 1) => { if (key) map.set(key, (map.get(key) || 0) + n); };
@@ -59,7 +59,7 @@ function streaks(byDay, now = Date.now()) {
     return { current, best: Math.max(best, current), today: byDay.get(dayKey(now)) || 0 };
 }
 
-/** Últimos `months` meses: obras terminadas por tipo, según la fecha de fin. */
+/** Últimos `months` meses: libros terminadas por tipo, según la fecha de fin. */
 function finishedByMonth(works, months = 12, now = Date.now()) {
     const base = new Date(now);
     const out = [];
@@ -82,7 +82,7 @@ function finishedByMonth(works, months = 12, now = Date.now()) {
     return out;
 }
 
-/** Cuántas obras hay con cada valoración (de 0,5 en 0,5). */
+/** Cuántas libros hay con cada valoración (de 0,5 en 0,5). */
 function ratingHistogram(works) {
     const bins = [];
     for (let r = 0.5; r <= 5; r += 0.5) bins.push({ rating: r, count: 0 });
@@ -167,7 +167,7 @@ function computeNotifications(works, settings = {}, now = Date.now()) {
     if (goal > 0) {
         const year = new Date(now).getFullYear();
         const done = finishedInYear(works, year);
-        if (done >= goal) out.push({ id: `goal-done:${year}`, icon: '🏆', title: `¡Reto ${year} cumplido!`, text: `Has terminado ${done} de ${goal} obras` });
+        if (done >= goal) out.push({ id: `goal-done:${year}`, icon: '🏆', title: `¡Reto ${year} cumplido!`, text: `Has terminado ${done} de ${goal} libros` });
         else {
             const startOfYear = new Date(year, 0, 1).getTime();
             const expected = Math.floor(goal * (now - startOfYear) / (new Date(year + 1, 0, 1).getTime() - startOfYear));
@@ -177,7 +177,7 @@ function computeNotifications(works, settings = {}, now = Date.now()) {
     return out;
 }
 
-/** Elige una obra al azar para hoy: primero entre las pendientes; si no hay, entre las que están en curso. */
+/** Elige un libro al azar para hoy: primero entre las pendientes; si no hay, entre las que están en curso. */
 function pickForToday(works, { type = 'all', exclude = [], random = Math.random } = {}) {
     const ok = w => (type === 'all' || w.type === type) && !exclude.includes(w.id);
     let pool = works.filter(w => ok(w) && (w.status === 'quiero ver' || w.status === 'quiero leer'));

@@ -1,7 +1,7 @@
 /*
  * Mi Biblioteca · media.js
  * Banners: el campo para elegirlos (subir, pegar enlace, buscar), el editor de recorte,
- * las cabeceras con banner (obras, personas, parejas, colecciones y perfil) y su gestión en Personalizar.
+ * las cabeceras con banner (libros, personas, parejas, colecciones y perfil) y su gestión en Personalizar.
  * Los cálculos (recortes, tamaños, enlaces) están en mediakit.js.
  * Se carga antes que app.js.
  */
@@ -389,7 +389,7 @@ function applyProfileBanner() {
 
 // Cambiar el banner desde la ficha, sin abrir el formulario de edición
 let quickBannerTarget = null;
-const BANNER_KINDS = () => ({ works: ['obra', getWorkById, r => r.title], persons: ['persona', getPersonById, r => r.name], collections: ['colección', getCollectionById, r => r.name] });
+const BANNER_KINDS = () => ({ works: ['libro', getWorkById, r => r.title], persons: ['persona', getPersonById, r => r.name], collections: ['colección', getCollectionById, r => r.name] });
 function openBannerSheet(kind, id) {
     const [, getter, nameOf] = BANNER_KINDS()[kind] || [];
     const rec = getter && getter(id);
@@ -437,7 +437,7 @@ function renderBannerPanel() {
             <div><b>${formatBytes(bytes)}</b><small>de espacio</small></div>
             <div><b>${external}</b><small>enlazados</small></div>
         </div>
-        <p class="hint" style="margin:6px 0 10px">${[['works', 'obras'], ['persons', 'personas'], ['couples', 'parejas'], ['collections', 'colecciones']].map(([k, l]) => `${by(k)} ${l}`).join(' · ')}${s.profileBanner ? ' · perfil' : ''}</p>
+        <p class="hint" style="margin:6px 0 10px">${[['works', 'libros'], ['persons', 'personas'], ['couples', 'parejas'], ['collections', 'colecciones']].map(([k, l]) => `${by(k)} ${l}`).join(' · ')}${s.profileBanner ? ' · perfil' : ''}</p>
         ${toggle('bannerDownload', '⬇️ Descargar las imágenes de enlaces externos (así no se rompen si la web las borra)', mediaSetting('download'))}
         ${toggle('imageProxy', '🔓 Si una web no deja recortar su imagen, pedirla por images.weserv.nl (servicio gratuito; ve el enlace de la imagen)', mediaSetting('proxy'))}
         ${toggle('bannerResize', '📐 Recortar y reducir automáticamente al subir', mediaSetting('resize'))}

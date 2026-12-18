@@ -36,7 +36,7 @@ test('nombres: parecidos, separar listas pegadas e iniciales', () => {
     assert.deepEqual(k.similarPersons('xiao zhan', persons()).map(p => p.id), ['p1', 'p4']);
 });
 
-test('obras de una persona: por id, por nombre y por seudónimo', () => {
+test('libros de una persona: por id, por nombre y por seudónimo', () => {
     const works = [
         { id: 'w1', actors: 'Xiao Zhan, Wang Yibo', personIds: ['p1', 'p2'] },
         { id: 'w2', author: 'MXTX' },
@@ -50,7 +50,7 @@ test('obras de una persona: por id, por nombre y por seudónimo', () => {
     assert.deepEqual(k.linkPersonIds({ actors: 'Xiao Zhan, Nadie', author: 'MXTX' }, persons()), ['p3', 'p1']);
 });
 
-test('reparto con personajes, renombrar y quitar de las obras', () => {
+test('reparto con personajes, renombrar y quitar de los libros', () => {
     const w = { id: 'w1', actors: 'Xiao Zhan, Wang Yibo, Liu Haikuan', directors: 'Wang Yibo', personIds: ['p1', 'p2'], characters: [{ id: 'c1', name: 'Wei Wuxian', personId: 'p1' }] };
     const cast = k.castOf(w, persons());
     assert.deepEqual(cast.map(c => [c.name, c.role, c.person && c.person.id, c.characters]), [
@@ -67,10 +67,10 @@ test('reparto con personajes, renombrar y quitar de las obras', () => {
     assert.equal(w.characters[0].personId, undefined); // el personaje se queda, sin intérprete
 });
 
-test('huérfanas: solo las creadas desde una obra que ya no aparecen en nada', () => {
+test('huérfanas: solo las creadas desde un libro que ya no aparecen en nada', () => {
     const data = {
-        persons: [{ id: 'a', name: 'Sin obra', autoCreated: true }, { id: 'b', name: 'A mano' }, { id: 'c', name: 'En pareja', autoCreated: true }, { id: 'd', name: 'Con obra', autoCreated: true }, { id: 'e', name: 'Personaje', autoCreated: true }],
-        works: [{ id: 'w', actors: 'Con obra', characters: [{ name: 'X', personId: 'e' }] }],
+        persons: [{ id: 'a', name: 'Sin libro', autoCreated: true }, { id: 'b', name: 'A mano' }, { id: 'c', name: 'En pareja', autoCreated: true }, { id: 'd', name: 'Con libro', autoCreated: true }, { id: 'e', name: 'Personaje', autoCreated: true }],
+        works: [{ id: 'w', actors: 'Con libro', characters: [{ name: 'X', personId: 'e' }] }],
         couples: [{ id: 'k', personA: 'c', personB: 'b' }]
     };
     assert.deepEqual(k.orphanPersons(data).map(p => p.id), ['a']);
@@ -118,7 +118,7 @@ test('fotos encontradas: solo si el nombre coincide', () => {
     assert.equal(k.titleMatchesName('Cualquier cosa', ''), false);
 });
 
-test('nombres de las obras sin ficha en Personas', () => {
+test('nombres de los libros sin ficha en Personas', () => {
     const works = [
         { actors: 'Xiao Zhan, Liu Haikuan, Meng Ziyi', directors: 'Chen Jialin', studio: 'Tencent' },
         { actors: 'Liu Haikuan', author: 'MXTX' },

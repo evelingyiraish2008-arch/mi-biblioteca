@@ -73,7 +73,7 @@ test('el service worker puede calcular y mostrar avisos en segundo plano', async
     expect(await sw.evaluate(() => self.__shown.length)).toBe(1);
 });
 
-test('el acceso directo “Agregar obra” abre el formulario', async ({ page }) => {
+test('el acceso directo “Agregar libro” abre el formulario', async ({ page }) => {
     await page.goto(server.url + '?accion=agregar');
     await expect(page.locator('#workModal')).toHaveClass(/active/);
     expect(new URL(page.url()).search).toBe('');

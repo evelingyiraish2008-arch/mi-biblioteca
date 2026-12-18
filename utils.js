@@ -111,7 +111,7 @@ function normalizeData(d) {
     });
     out.settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) };
     [...out.collections, ...out.trash.collections].forEach(c => { if (!Array.isArray(c.items)) c.items = []; });
-    // Sincroniza notas antiguas guardadas solo en la obra
+    // Sincroniza notas antiguas guardadas solo en el libro
     out.works.forEach(w => {
         if (w.note && !out.notes.some(n => n.workId === w.id)) {
             out.notes.push({ id: generateId(), workId: w.id, workTitle: w.title, content: w.note, createdAt: w.updatedAt || w.createdAt || Date.now() });
@@ -210,9 +210,9 @@ function countryKey(c) {
     return COUNTRY_ALIASES[k] || k;
 }
 const countryFlag = c => COUNTRY_FLAGS[countryKey(c)] || '';
-/** País(es) de una obra: puede escribir varios ("Corea del Sur, Tailandia"). */
+/** País(es) de un libro: puede escribir varios ("Corea del Sur, Tailandia"). */
 const countriesOf = w => splitList(w.country);
-/** Opciones del filtro de país: [{ key, label, count }] de más a menos obras. El texto es el más usado de cada país. */
+/** Opciones del filtro de país: [{ key, label, count }] de más a menos libros. El texto es el más usado de cada país. */
 function countryOptions(works) {
     const map = new Map();
     works.forEach(w => countriesOf(w).forEach(c => {

@@ -16,7 +16,7 @@ async function makePng(page, w, h) {
 }
 const sizeOf = (page, id) => page.evaluate(id => new Promise(r => { const i = new Image(); i.onload = () => r([i.width, i.height]); i.src = resolveImageSrc(document.getElementById(id).value); }), id);
 
-test('banner de una obra: se sube, se recorta solo a 3:1 y se ve en la ficha y en Inicio', async ({ page }) => {
+test('banner de un libro: se sube, se recorta solo a 3:1 y se ve en la ficha y en Inicio', async ({ page }) => {
     const errors = await openApp(page);
     await page.evaluate(() => openWorkModal(null, getWorkById('w4')));
     // Una imagen vertical: se recorta por el centro a 3:1 y se reduce
@@ -31,13 +31,13 @@ test('banner de una obra: se sube, se recorta solo a 3:1 y se ve en la ficha y e
 
     await page.evaluate(() => openDetail('w4'));
     await expect(page.locator('#detailPanel .detail-header .banner-bg')).toHaveClass(/is-banner/);
-    // Una obra sin banner usa su portada difuminada, y sin portada el degradado
+    // Un libro sin banner usa su portada difuminada, y sin portada el degradado
     await page.evaluate(() => { getWorkById('w2').image = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="6"/>'); saveData(); openDetail('w2'); });
     await expect(page.locator('#detailPanel .detail-header .banner-bg')).toHaveClass(/is-blur/);
     await page.evaluate(() => { getWorkById('w2').image = ''; renderDetail(true); });
     await expect(page.locator('#detailPanel .detail-header .banner-bg')).toHaveClass(/is-pattern/);
     await page.evaluate(() => closeDetail());
-    // En Inicio, la obra en curso con banner lo usa de fondo
+    // En Inicio, el libro en curso con banner lo usa de fondo
     await page.evaluate(() => { getWorkById('w1').banner = getWorkById('w4').banner; renderHome(); });
     await expect(page.locator('#heroBg')).toHaveClass(/is-banner/);
     expect(errors).toEqual([]);
@@ -123,7 +123,7 @@ test('banners de autor y colección desde su ficha, y quitar el banner', async (
     await page.evaluate(() => undo());
     expect(await page.evaluate(() => getPersonById('p2').banner)).toBeUndefined();
 
-    // Colección: sin banner, la portada de la primera obra difuminada y el nombre grande
+    // Colección: sin banner, la portada de la primer libro difuminada y el nombre grande
     await page.evaluate(() => openCollectionView('col1'));
     await expect(page.locator('#sheetBody .coll-hero h3')).toContainText(await page.evaluate(() => getCollectionById('col1').name));
     await page.evaluate(() => { getWorkById('w3').image = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="6"/>'); getWorkById('w1').image = getWorkById('w3').image; saveData(); openCollectionView('col1'); });

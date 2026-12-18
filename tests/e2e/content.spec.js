@@ -23,7 +23,7 @@ test('citas: guardarlas, marcar favorita, cita del día en Inicio y búsqueda', 
     expect(errors).toEqual([]);
 });
 
-test('moodboard de una obra: subir varias, ampliar y usar de portada; se conserva al limpiar imágenes', async ({ page }) => {
+test('moodboard de un libro: subir varias, ampliar y usar de portada; se conserva al limpiar imágenes', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => { openDetail('w1'); contentTab = 'gallery'; renderDetail(true); });
     await page.locator('#detailPanel details[data-key="content"] summary').click();

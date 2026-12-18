@@ -25,7 +25,7 @@ describe('etiquetas', () => {
         c.renameTag(w, 'drama', 'Fantasía');
         assert.equal(w[2].tags, 'Fantasía'); // ya la tenía: no se repite
     });
-    it('quitar una etiqueta de todas las obras', () => {
+    it('quitar una etiqueta de todas los libros', () => {
         const w = works();
         assert.equal(c.removeTag(w, 'bl').length, 2);
         assert.equal(w[0].tags, 'Drama');
@@ -33,7 +33,7 @@ describe('etiquetas', () => {
     it('¿quisiste decir…?', () => {
         assert.deepEqual(c.suggestTagFixes('fantsía, BL, nuevo', ['Fantasía', 'BL']).map(x => [x.typed, x.suggestion]), [['fantsía', 'Fantasía']]);
     });
-    it('sugiere etiquetas de obras del mismo autor', () => {
+    it('sugiere etiquetas de libros del mismo autor', () => {
         const all = [{ id: 'a', type: 'book', author: 'Liu Cixin', tags: 'ciencia ficción, china' }, { id: 'b', type: 'book', author: 'Otro', tags: 'romance' }];
         assert.deepEqual(c.suggestTagsFor({ id: 'n', type: 'book', author: 'liu cixin', tags: 'china' }, all), ['ciencia ficción']);
     });
@@ -44,7 +44,7 @@ describe('notas y re-visionados', () => {
         assert.equal(c.reviewAverage({ historia: 5, personajes: 4, final: 0 }), 4.5);
         assert.equal(c.reviewAverage(undefined), 0);
     });
-    it('notas de una obra: fijadas primero y luego las más nuevas; filtro por tipo', () => {
+    it('notas de un libro: fijadas primero y luego las más nuevas; filtro por tipo', () => {
         const notes = [{ id: 'a', workId: 'w', createdAt: 1 }, { id: 'b', workId: 'w', createdAt: 3, type: 'teoria' }, { id: 'c', workId: 'w', createdAt: 2, pinned: true }, { id: 'd', workId: 'x', createdAt: 9 }];
         assert.deepEqual(c.notesOfWork(notes, 'w').map(n => n.id), ['c', 'b', 'a']);
         assert.deepEqual(c.notesOfWork(notes, 'w', 'teoria').map(n => n.id), ['b']);
@@ -74,7 +74,7 @@ describe('filtro por país', () => {
         assert.equal(countryFlag('Korea'), '🇰🇷');
         assert.equal(countryFlag('Atlántida'), '');
     });
-    it('filtra por país (también si la obra tiene varios)', () => {
+    it('filtra por país (también si el libro tiene varios)', () => {
         assert.deepEqual(filterWorks(works, { country: 'corea del sur' }).map(w => w.id), ['1', '2', '3']);
         assert.deepEqual(filterWorks(works, { country: 'tailandia' }).map(w => w.id), ['3']);
         assert.equal(filterWorks(works, { country: 'all' }).length, 5);

@@ -80,7 +80,7 @@ const PAGED_SOURCES = ['commons', 'commonsnew', 'openverse', 'google'];
  * Abre el buscador.
  *  use: 'banner' | 'poster' | 'photo' | 'moodboard'
  *  onPick(src, meta): para elegir una sola imagen (se cierra al elegir).
- *  target: { kind, id } para elegir varias y usarlas en esa obra/persona/pareja (portada, banner o moodboard).
+ *  target: { kind, id } para elegir varias y usarlas en ese libro/persona/pareja (portada, banner o moodboard).
  */
 function openImageSearch({ use = 'banner', query = '', ctx = '', onPick = null, target = null, type = '', people = [] } = {}) {
     if (imgSearch) imgSearch.abort.abort();
@@ -264,7 +264,7 @@ FEATURE_ACTIONS['img-web-use'] = async () => {
     updateImgSearchBar();
     showToast('➕ Imagen añadida a la selección');
 };
-/** Usa las imágenes elegidas en la obra/persona/pareja: portada, banner o moodboard. */
+/** Usa las imágenes elegidas en el libro/persona/pareja: portada, banner o moodboard. */
 FEATURE_ACTIONS['img-search-use'] = async field => {
     const s = imgSearch;
     if (!s || !s.target || !s.selected.length) return;

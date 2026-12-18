@@ -1,7 +1,7 @@
 /*
  * Mi Biblioteca · characters.js
  * Ficha de cada personaje: foto, quién lo interpreta, por qué te encanta, escenas favoritas
- * y con quién forma pareja (con los personajes de la misma obra). Los cálculos de parejas están en peoplekit.js.
+ * y con quién forma pareja (con los personajes de la misma libro). Los cálculos de parejas están en peoplekit.js.
  * Se carga antes que app.js.
  */
 'use strict';

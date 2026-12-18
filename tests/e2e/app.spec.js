@@ -52,7 +52,7 @@ test('el HTML en los títulos se muestra como texto', async ({ page }) => {
     expect(errors).toEqual([]);
 });
 
-test('editar y eliminar una obra', async ({ page }) => {
+test('editar y eliminar un libro', async ({ page }) => {
     await openApp(page);
     await goTo(page, 'books');
     const card = page.locator('#booksGrid .card', { hasText: 'El Nombre del Viento' });
@@ -72,7 +72,7 @@ test('editar y eliminar una obra', async ({ page }) => {
     expect((await stored(page)).works.find(w => w.id === 'w2').trashedAt).toBeGreaterThan(0);
 });
 
-test('avanzar el progreso hasta el final marca la obra como terminada', async ({ page }) => {
+test('avanzar el progreso hasta el final marca el libro como terminada', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => {
         const w = appData.works.find(x => x.id === 'w4');
@@ -122,7 +122,7 @@ test('la búsqueda global abre el resultado con Enter', async ({ page }) => {
     await expect(page.locator('#detailPanel .detail-title')).toHaveText('El Nombre del Viento');
 });
 
-test('personas: crear y ver sus obras vinculadas', async ({ page }) => {
+test('personas: crear y ver sus libros vinculadas', async ({ page }) => {
     await openApp(page);
     await goTo(page, 'persons');
     await page.click('#addPersonBtn');

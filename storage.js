@@ -55,7 +55,7 @@ function blobToDataUrl(blob) {
 /** Recorre todos los campos de imagen de los datos. */
 function forEachImageField(data, fn) {
     IMAGE_FIELDS.forEach(([store, field, kind]) => allRecords(data, store).forEach(item => fn(item, field, kind)));
-    // Moodboard de obras, personas y parejas: una lista de imágenes (se pasa la lista y la posición)
+    // Moodboard de libros, personas y parejas: una lista de imágenes (se pasa la lista y la posición)
     ['works', 'persons', 'couples'].forEach(k => allRecords(data, k).forEach(r => { if (Array.isArray(r.gallery)) r.gallery.forEach((_, i) => fn(r.gallery, i, 'gallery')); }));
     // Imágenes de los ajustes: avatar, fondo y banner del perfil
     if (data.settings) [['avatar', 'avatar'], ['bgImage', 'banner'], ['profileBanner', 'banner']].forEach(([field, kind]) => fn(data.settings, field, kind));
@@ -298,7 +298,7 @@ class IdbBackend {
         this._addImage(id, blob);
     }
 
-    /** Borra las imágenes que ya no usa ninguna obra, persona o pareja. */
+    /** Borra las imágenes que ya no usa ninguna libro, persona o pareja. */
     async collectGarbage(data) {
         const used = new Set();
         forEachImageField(data, (item, field) => { if (isImageRef(item[field])) used.add(item[field].slice(IMAGE_PREFIX.length)); });

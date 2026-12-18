@@ -1,9 +1,9 @@
 /*
  * Mi Biblioteca · people.js
- * Personas vinculadas a las obras:
+ * Personas vinculadas a los libros:
  *  - Autor, actores y directores se escriben como "chips": al teclear sugiere las personas que ya tienes,
  *    nombres parecidos o crearla al momento (con foto buscada en internet si quieres).
- *  - Al guardar, la obra queda unida a esas personas por su id (aunque luego cambies el nombre).
+ *  - Al guardar, el libro queda unida a esas personas por su id (aunque luego cambies el nombre).
  *  - Reparto con personajes, pestaña "Personajes", personas huérfanas y ajustes de auto-vinculación.
  * La lógica pura está en peoplekit.js. Se carga antes que app.js.
  */
@@ -38,7 +38,7 @@ function mountChipInputs(root = document) {
     root.querySelectorAll('[data-chip-mount]').forEach(el => { el.outerHTML = chipInputHtml(el.dataset.chipMount, el.dataset.placeholder || 'Escribe un nombre…'); });
 }
 const chipBox = field => document.querySelector(`[data-chip-field="${field}"]`);
-/** Persona para un nombre: primero las ya vinculadas a la obra que editas, luego cualquiera con ese nombre o seudónimo. */
+/** Persona para un nombre: primero las ya vinculadas a el libro que editas, luego cualquiera con ese nombre o seudónimo. */
 function resolvePersonName(name, preferIds = []) {
     return appData.persons.find(p => preferIds.includes(p.id) && personHasName(p, name)) || appData.persons.find(p => personHasName(p, name)) || null;
 }
@@ -64,7 +64,7 @@ function renderChips(field) {
         const p = c.id && getPersonById(c.id);
         const hint = metaPhotoHints.get(nameKey(c.name));
         const willCreate = !p && !c.keep && linkSetting('createOnSave');
-        return `<span class="pchip ${p ? '' : 'is-text'} ${willCreate ? 'is-new' : ''}" title="${p ? 'Ver ficha de ' + esc(p.name) : willCreate ? 'Nueva: su ficha se creará al guardar la obra' : 'Solo el nombre (sin ficha)'}">
+        return `<span class="pchip ${p ? '' : 'is-text'} ${willCreate ? 'is-new' : ''}" title="${p ? 'Ver ficha de ' + esc(p.name) : willCreate ? 'Nueva: su ficha se creará al guardar el libro' : 'Solo el nombre (sin ficha)'}">
             ${p ? `<button type="button" class="pchip-open" data-act="chip-open" data-id="${p.id}">${personAvatar(p, 22)}<span>${esc(c.name)}</span></button>`
                 : `<span class="pchip-open">${hint ? `<img class="pavatar" src="${esc(hint)}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">` : `<span class="pchip-initials">${esc(initials(c.name))}</span>`}<span>${esc(c.name)}</span>${willCreate ? '<small class="pchip-badge">nueva</small>' : ''}</span><button type="button" class="pchip-link" data-act="chip-create" data-id="${field}" data-item="${i}" title="Crear su ficha ahora">＋</button>`}
             <button type="button" class="pchip-x" data-act="chip-remove" data-id="${field}" data-item="${i}" aria-label="Quitar ${esc(c.name)}">×</button></span>`;
@@ -121,7 +121,7 @@ function showChipSuggest(field) {
         if (it.kind === 'create') return `<button type="button" class="chip-opt create" role="option" data-act="chip-pick" data-id="${field}" data-item="${i}">＋ Crear “${esc(it.name)}” como ${esc((PERSON_ROLES[it.role] || '').split(' /')[0].toLowerCase())}</button>`;
         const p = it.p, n = worksOfPerson(p, appData.works).length;
         return `<button type="button" class="chip-opt" role="option" data-act="chip-pick" data-id="${field}" data-item="${i}" ${it.added ? 'disabled' : ''}>
-            ${personAvatar(p, 30)}<span class="info"><b>${esc(p.name)}</b><small>${esc(personRoles(p).map(r => (PERSON_ROLES[r] || r).split(' /')[0]).join(', '))} · ${n} ${n === 1 ? 'obra' : 'obras'}${personOtherNames(p).length ? ' · ' + esc(personOtherNames(p).slice(0, 2).join(', ')) : ''}</small></span>
+            ${personAvatar(p, 30)}<span class="info"><b>${esc(p.name)}</b><small>${esc(personRoles(p).map(r => (PERSON_ROLES[r] || r).split(' /')[0]).join(', '))} · ${n} ${n === 1 ? 'libro' : 'libros'}${personOtherNames(p).length ? ' · ' + esc(personOtherNames(p).slice(0, 2).join(', ')) : ''}</small></span>
             ${it.added ? '<span class="chip chip-muted">Ya añadido</span>' : ''}</button>`;
     };
     const known = items.map((it, i) => [it, i]).filter(([it]) => it.kind === 'person');
@@ -184,7 +184,7 @@ function addChipNames(field, names, { create = true } = {}) {
     writeChips(field);
     const who = `${fresh.length} ${fresh.length === 1 ? 'persona nueva' : 'personas nuevas'} (${esc(fresh.join(', '))})`;
     setChipNote(field, linkSetting('createOnSave')
-        ? `✨ ${who}: sus fichas se crearán al guardar la obra${linkSetting('photoOnSave') ? ', con foto si la encuentro' : ''}.
+        ? `✨ ${who}: sus fichas se crearán al guardar el libro${linkSetting('photoOnSave') ? ', con foto si la encuentro' : ''}.
             <button type="button" class="btn btn-secondary btn-sm" data-act="chip-create-all" data-id="${field}">Crear ya</button>
             <button type="button" class="btn btn-ghost btn-sm" data-act="chip-keep-text" data-id="${field}">Solo el nombre</button>`
         : `${who}. ¿Crear sus fichas?
@@ -296,7 +296,7 @@ async function savePersonPhoto(id, src, file = null) {
     } catch (e) { showToast('⚠️ No se pudo guardar la foto', 'error'); }
 }
 /**
- * Busca una foto de la persona sin preguntar: primero la que trajo la fuente de datos de la obra
+ * Busca una foto de la persona sin preguntar: primero la que trajo la fuente de datos del libro
  * (TVmaze, AniList, TMDB, Open Library…) y si no, en las fuentes de imágenes, quedándose solo con
  * resultados cuyo nombre coincide (mejor sin foto que con la de otra persona).
  */
@@ -339,7 +339,7 @@ async function autoPhoto(p) {
     return false;
 }
 // ---------- Fotos en segundo plano (una detrás de otra) ----------
-const metaPhotoHints = new Map(); // nombre → foto que trajo la fuente de datos de una obra
+const metaPhotoHints = new Map(); // nombre → foto que trajo la fuente de datos de un libro
 let photoQueue = [], photoRun = null;
 /** Recuerda el reparto que trajo "Rellenar datos": sus fotos y sus personajes. */
 let formMetaPeople = [];
@@ -393,7 +393,7 @@ function formPersonIds(data) {
     return [...ids];
 }
 /**
- * Al guardar la obra (dentro del mismo cambio, para deshacerlo todo junto):
+ * Al guardar el libro (dentro del mismo cambio, para deshacerlo todo junto):
  * crea las fichas de los nombres nuevos del formulario y de los intérpretes que trajo la fuente,
  * y devuelve las personas creadas para buscarles foto después.
  */
@@ -417,40 +417,40 @@ function createFormPeople({ dry = false } = {}) {
     formMetaPeople.filter(m => m.character).forEach(m => make(m.name, m.role || 'actor'));
     return created;
 }
-/** Personajes que trajo la fuente y la obra aún no tiene (unidos a su intérprete). */
+/** Personajes que trajo la fuente y el libro aún no tiene (unidos a su intérprete). */
 function addMetaCharacters(w) {
     const fresh = newCharacters(w.characters, formMetaPeople, appData.persons, generateId);
     if (fresh.length) w.characters = [...(w.characters || []), ...fresh];
     return fresh.length;
 }
-/** Al cerrar el formulario sin guardar: las personas creadas en él que no quedaron en ninguna obra. */
+/** Al cerrar el formulario sin guardar: las personas creadas en él que no quedaron en ninguna libro. */
 function checkFormOrphans() {
     const ids = [...personsCreatedInForm];
     personsCreatedInForm = new Set();
     const orphans = orphanPersons(appData).filter(p => ids.includes(p.id));
     if (!orphans.length) return;
     const n = orphans.length;
-    if (confirm(`${n} ${n === 1 ? 'persona creada' : 'personas creadas'} sin obra vinculada (${orphans.map(p => p.name).join(', ')}). ¿Eliminarlas?`)) {
+    if (confirm(`${n} ${n === 1 ? 'persona creada' : 'personas creadas'} sin libro vinculada (${orphans.map(p => p.name).join(', ')}). ¿Eliminarlas?`)) {
         removePersonsForever(orphans.map(p => p.id), `🧹 ${n === 1 ? 'Persona eliminada' : n + ' personas eliminadas'}`);
     } else mutate(() => orphans.forEach(p => { delete p.linkPending; }), '', { undo: false });
 }
-/** Al abrir el formulario: personas creadas en una sesión anterior que nunca se guardaron con su obra. */
+/** Al abrir el formulario: personas creadas en una sesión anterior que nunca se guardaron con su libro. */
 function offerPendingOrphans() {
     const pending = orphanPersons(appData).filter(p => p.linkPending && !personsCreatedInForm.has(p.id));
     if (!pending.length) return;
     const n = pending.length;
-    showToast(`👥 ${n} ${n === 1 ? 'persona creada' : 'personas creadas'} sin obra vinculada. ¿Eliminarlas?`, 'info', 8000, {
+    showToast(`👥 ${n} ${n === 1 ? 'persona creada' : 'personas creadas'} sin libro vinculada. ¿Eliminarlas?`, 'info', 8000, {
         label: 'Eliminar', run: () => removePersonsForever(pending.map(p => p.id), `🧹 ${n === 1 ? 'Persona eliminada' : n + ' personas eliminadas'}`)
     });
     mutate(() => pending.forEach(p => { delete p.linkPending; }), '', { undo: false });
 }
 function removePersonsForever(ids, msg) {
-    mutate(() => { appData.persons = appData.persons.filter(p => !ids.includes(p.id)); }, msg, { label: 'Quitar personas sin obra' });
+    mutate(() => { appData.persons = appData.persons.filter(p => !ids.includes(p.id)); }, msg, { label: 'Quitar personas sin libro' });
 }
 FEATURE_ACTIONS['orphans-clean'] = () => {
     const list = orphanPersons(appData);
     if (!list.length) { showToast('✨ No hay personas huérfanas'); return; }
-    if (!confirm(`Estas ${list.length} personas se crearon desde una obra y ya no aparecen en ninguna:\n\n${list.map(p => '• ' + p.name).join('\n')}\n\n¿Eliminarlas? (Se puede deshacer)`)) return;
+    if (!confirm(`Estas ${list.length} personas se crearon desde un libro y ya no aparecen en ninguna:\n\n${list.map(p => '• ' + p.name).join('\n')}\n\n¿Eliminarlas? (Se puede deshacer)`)) return;
     removePersonsForever(list.map(p => p.id), `🧹 ${list.length === 1 ? 'Persona huérfana eliminada' : list.length + ' personas huérfanas eliminadas'}`);
     renderLinkPanel();
 };
@@ -471,23 +471,23 @@ function castLinesHtml(w) {
     if (!chars.length) return '';
     return `<div class="cast-lines">${chars.map(c => { const p = getPersonById(c.personId); return `<button class="cast-line" data-person="${p.id}">${personAvatar(p, 26)}<b>${esc(p.name)}</b><span>→</span><span>${esc(c.name)}</span></button>`; }).join('')}</div>`;
 }
-/** Pestaña "Personajes" de Personas: todos los personajes con su obra y quien los interpreta. */
+/** Pestaña "Personajes" de Personas: todos los personajes con su libro y quien los interpreta. */
 function charactersListHtml(q = '') {
     const list = allCharacters(appData.works, appData.persons).filter(c => !q || norm(c.name).includes(q) || (c.person && norm(c.person.name).includes(q)) || norm(c.work.title).includes(q));
-    if (!list.length) return `<div class="empty-state"><div class="big">🎭</div><h4>Aún no hay personajes</h4><p>Abre una obra → “✨ Más contenido” → “🎭 Personajes” y añade los que te gustan (puedes decir quién los interpreta).</p></div>`;
+    if (!list.length) return `<div class="empty-state"><div class="big">🎭</div><h4>Aún no hay personajes</h4><p>Abre un libro → “✨ Más contenido” → “🎭 Personajes” y añade los que te gustan (puedes decir quién los interpreta).</p></div>`;
     return `<div class="characters-grid">${list.map(c => `<article class="character-card">
         <div class="character-avatar">${c.image ? `<img class="pavatar" src="${esc(resolveImageSrc(c.image))}" alt="" width="56" height="56" loading="lazy" data-ph="person">` : c.person ? personAvatar(c.person, 56) : '<span class="pchip-initials" style="width:56px;height:56px">🎭</span>'}</div>
         <div class="info"><button type="button" class="link-btn char-link" data-act="char-open" data-id="${c.work.id}" data-item="${c.id}"><b>${c.fav ? '♥ ' : ''}${esc(c.name)}</b></button>
             <small>${esc(CHARACTER_ROLES[c.role] || '')}${c.person ? ` · <button class="link-btn" data-person="${c.person.id}">${esc(c.person.name)}</button>` : ' · sin intérprete'}</small>
             <small><button class="link-btn" data-open="${c.work.id}">${TYPE_META[c.work.type].icon} ${esc(c.work.title)}</button></small></div></article>`).join('')}</div>`;
 }
-/** Personas para el selector "Interpretado por": primero el reparto de la obra. */
+/** Personas para el selector "Interpretado por": primero el reparto del libro. */
 function characterPersonOptions(w) {
     const castIds = new Set(castOf(w, appData.persons).filter(c => c.person).map(c => c.person.id));
     const sorted = appData.persons.slice().sort((a, b) => a.name.localeCompare(b.name, 'es'));
     const cast = sorted.filter(p => castIds.has(p.id)), rest = sorted.filter(p => !castIds.has(p.id));
     const opt = p => `<option value="${p.id}">${esc(p.name)}</option>`;
-    return (cast.length ? `<optgroup label="Reparto de esta obra">${cast.map(opt).join('')}</optgroup><optgroup label="Otras personas">${rest.map(opt).join('')}</optgroup>` : rest.map(opt).join(''));
+    return (cast.length ? `<optgroup label="Reparto de esta libro">${cast.map(opt).join('')}</optgroup><optgroup label="Otras personas">${rest.map(opt).join('')}</optgroup>` : rest.map(opt).join(''));
 }
 
 // ============================================================
@@ -504,7 +504,7 @@ function renderLinkPanel() {
     const sources = activeSources(s, 'photo');
     box.innerHTML = `
         ${toggle('linkSuggest', '🔎 Sugerir personas mientras escribes', linkSetting('suggest'))}
-        ${toggle('linkCreateOnSave', '👥 Al guardar una obra, crear en Personas las fichas de los nombres nuevos', linkSetting('createOnSave'))}
+        ${toggle('linkCreateOnSave', '👥 Al guardar un libro, crear en Personas las fichas de los nombres nuevos', linkSetting('createOnSave'))}
         ${toggle('photoOnSave', '📸 Buscar sus fotos solas en segundo plano', linkSetting('photoOnSave'))}
         ${toggle('linkAutoCreate', '⚡ Crear la ficha en cuanto escribo el nombre (sin esperar a guardar)', linkSetting('autoCreate'))}
         ${toggle('photoAuto', '🔍 Abrir el buscador de fotos al crear una persona a mano', linkSetting('photoAuto'))}
@@ -512,11 +512,11 @@ function renderLinkPanel() {
         <label class="field" style="margin-top:8px"><span>Fuente preferida para las fotos</span>
             <select class="text-input" id="settingPhotoSource"><option value="auto">Automática (por orden)</option>${sources.map(k => `<option value="${k}" ${s.photoSource === k ? 'selected' : ''}>${IMAGE_SOURCES[k].icon} ${esc(IMAGE_SOURCES[k].label)}</option>`).join('')}</select></label>
         <div class="seg-inline wrap" style="margin-top:12px">
-            <button class="btn btn-primary btn-sm" data-act="link-all">🔗 Crear fichas de los nombres de mis obras${missing ? ` (${missing})` : ''}</button>
+            <button class="btn btn-primary btn-sm" data-act="link-all">🔗 Crear fichas de los nombres de mis libros${missing ? ` (${missing})` : ''}</button>
             <button class="btn btn-secondary btn-sm" data-act="photos-missing" ${noPhoto ? '' : 'disabled'}>📸 Buscar fotos que faltan${noPhoto ? ` (${noPhoto})` : ''}${photoRun ? ' ⏳' : ''}</button>
         </div>
         <button class="btn btn-secondary btn-sm" data-act="orphans-clean" style="margin-top:8px">🧹 Limpiar personas huérfanas${orphans ? ` (${orphans})` : ''}</button>
-        <p class="hint">Huérfanas: las que se crearon desde una obra y ya no aparecen en ninguna. Las que añades a mano nunca se tocan.</p>`;
+        <p class="hint">Huérfanas: las que se crearon desde un libro y ya no aparecen en ninguna. Las que añades a mano nunca se tocan.</p>`;
 }
 FEATURE_ACTIONS['link-toggle'] = key => {
     const defaultsOn = ['linkSuggest', 'photoAsk', 'linkCreateOnSave', 'photoOnSave'];
@@ -547,26 +547,26 @@ FEATURE_ACTIONS['chip-create-all'] = field => createPersonsQuick(field, (chipSta
 FEATURE_ACTIONS['chip-note-close'] = field => setChipNote(field, '');
 FEATURE_ACTIONS['chip-keep-text'] = field => { (chipState[field] || []).forEach(c => { if (!c.id) c.keep = true; }); renderChips(field); setChipNote(field, ''); };
 
-// ---------- Vincular todas las obras que ya tienes ----------
-/** Crea las fichas que faltan de los nombres de tus obras, une cada obra a sus personas y busca fotos. */
+// ---------- Vincular todas los libros que ya tienes ----------
+/** Crea las fichas que faltan de los nombres de tus libros, une cada libro a sus personas y busca fotos. */
 function linkAllWorks({ ask = true } = {}) {
     const missing = missingPersons(appData.works, appData.persons);
     if (!missing.length) {
         const fixed = relinkWorks(true);
-        showToast(fixed ? `🔗 ${fixed} ${fixed === 1 ? 'obra vinculada' : 'obras vinculadas'} con sus personas` : '✨ Todas las personas de tus obras ya tienen ficha');
+        showToast(fixed ? `🔗 ${fixed} ${fixed === 1 ? 'libro vinculada' : 'libros vinculadas'} con sus personas` : '✨ Todas las personas de tus libros ya tienen ficha');
         return [];
     }
-    const preview = missing.slice(0, 12).map(m => `• ${m.name} (${(PERSON_ROLES[m.role] || '').split(' /')[0].toLowerCase()}, ${m.works} ${m.works === 1 ? 'obra' : 'obras'})`).join('\n');
+    const preview = missing.slice(0, 12).map(m => `• ${m.name} (${(PERSON_ROLES[m.role] || '').split(' /')[0].toLowerCase()}, ${m.works} ${m.works === 1 ? 'libro' : 'libros'})`).join('\n');
     if (ask && !confirm(`Se crearán ${missing.length} ${missing.length === 1 ? 'ficha' : 'fichas'} en Personas:\n\n${preview}${missing.length > 12 ? `\n…y ${missing.length - 12} más` : ''}\n\n${linkSetting('photoOnSave') ? 'Después buscaré sus fotos en segundo plano. ' : ''}¿Continuar? (Se puede deshacer)`)) return [];
     const created = [];
     mutate(() => {
         missing.forEach(m => { const p = { id: generateId(), name: m.name, type: m.role, autoCreated: true, createdAt: Date.now() }; appData.persons.push(p); created.push(p); });
         relinkWorks(false);
-    }, `👥 ${created.length} ${created.length === 1 ? 'persona añadida' : 'personas añadidas'} desde tus obras`, { label: 'Crear fichas desde las obras' });
+    }, `👥 ${created.length} ${created.length === 1 ? 'persona añadida' : 'personas añadidas'} desde tus libros`, { label: 'Crear fichas desde los libros' });
     if (linkSetting('photoOnSave')) queuePhotos(created);
     return created;
 }
-/** Une cada obra a las personas que nombra (personIds). Devuelve cuántas obras cambiaron. */
+/** Une cada libro a las personas que nombra (personIds). Devuelve cuántas libros cambiaron. */
 function relinkWorks(asChange) {
     let n = 0;
     const apply = () => appData.works.forEach(w => {
@@ -585,12 +585,12 @@ FEATURE_ACTIONS['photos-missing'] = () => {
     renderLinkPanel();
 };
 FEATURE_ACTIONS['link-banner-hide'] = () => { appData.settings.linkBannerHidden = true; saveData(); renderPersons(); };
-/** Aviso en Personas cuando hay nombres en tus obras sin ficha. */
+/** Aviso en Personas cuando hay nombres en tus libros sin ficha. */
 function linkBannerHtml() {
     if (appData.settings.linkBannerHidden) return '';
     const missing = missingPersons(appData.works, appData.persons);
     if (!missing.length) return '';
-    return `<div class="link-banner">🔗 Hay <b>${missing.length}</b> ${missing.length === 1 ? 'nombre' : 'nombres'} en tus obras sin ficha (${esc(missing.slice(0, 3).map(m => m.name).join(', '))}${missing.length > 3 ? '…' : ''}).
+    return `<div class="link-banner">🔗 Hay <b>${missing.length}</b> ${missing.length === 1 ? 'nombre' : 'nombres'} en tus libros sin ficha (${esc(missing.slice(0, 3).map(m => m.name).join(', '))}${missing.length > 3 ? '…' : ''}).
         <span class="seg-inline"><button class="btn btn-primary btn-sm" data-act="link-all">Crear sus fichas</button><button class="btn btn-ghost btn-sm" data-act="link-banner-hide" aria-label="No volver a mostrar">✕</button></span></div>`;
 }
 
@@ -622,7 +622,7 @@ document.addEventListener('paste', e => {
     e.preventDefault();
     addChipNames(t.id.slice(5), names);
 });
-// Teclas en el campo de chips (antes que el Enter del formulario, que guardaría la obra)
+// Teclas en el campo de chips (antes que el Enter del formulario, que guardaría el libro)
 document.addEventListener('keydown', e => {
     const t = e.target;
     if (t.id === 'qpName' || t.id === 'qpNat') {

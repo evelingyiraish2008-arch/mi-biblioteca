@@ -10,14 +10,14 @@ test('etiquetas: renombrar, unir, color y emoji desde el gestor', async ({ page 
     });
     await page.evaluate(() => openTagManager());
     const row = label => page.locator('#sheetBody .tag-row', { has: page.locator('.tag-chip', { hasText: new RegExp(`(^|\\s)${label}$`) }) });
-    await expect(row('fantasía')).toContainText('4 obras');
+    await expect(row('fantasía')).toContainText('4 libros');
 
     page.once('dialog', d => d.accept('Fantasía épica'));
     await row('fantasía').locator('[data-act="tag-rename"]').click();
     await expect(page.locator('#sheetBody')).toContainText('Fantasía épica');
     expect(await page.evaluate(() => getWorkById('w2').tags)).toBe('Fantasía épica, aventura');
 
-    // Unir "aventura" (1 obra) con "acción"
+    // Unir "aventura" (1 libro) con "acción"
     page.once('dialog', d => d.accept('acción'));
     await row('aventura').locator('[data-act="tag-merge"]').click();
     expect(await page.evaluate(() => getWorkById('w2').tags)).toBe('Fantasía épica, acción');
@@ -27,7 +27,7 @@ test('etiquetas: renombrar, unir, color y emoji desde el gestor', async ({ page 
     await row('Fantasía épica').locator('input[type=color]').evaluate(el => { el.value = '#10b981'; el.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(await page.evaluate(() => appData.settings.tagMeta['fantasía épica'])).toEqual({ emoji: '✨', color: '#10b981' });
 
-    // En la ficha la etiqueta sale con su emoji y abre sus obras
+    // En la ficha la etiqueta sale con su emoji y abre sus libros
     await page.evaluate(() => { closeModal('sheetModal'); openDetail('w2'); });
     await page.locator('#detailPanel .tag-chip', { hasText: '✨ Fantasía épica' }).click();
     await expect(page.locator('#sheetBody .pick-item')).toHaveCount(4);
@@ -35,7 +35,7 @@ test('etiquetas: renombrar, unir, color y emoji desde el gestor', async ({ page 
     expect(errors).toEqual([]);
 });
 
-test('etiquetas: el formulario sugiere correcciones y etiquetas de obras parecidas', async ({ page }) => {
+test('etiquetas: el formulario sugiere correcciones y etiquetas de libros parecidas', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => {
         const t = { w1: 'fantasía, acción', w2: 'fantasía, aventura', w3: 'fantasía, ciencia ficción, china', w4: 'fantasía' };
@@ -52,14 +52,14 @@ test('etiquetas: el formulario sugiere correcciones y etiquetas de obras parecid
     await expect(page.locator('#f_tags')).toHaveValue('ciencia ficción, china');
 });
 
-test('notas: varias por obra, con tipos, reseña con criterios, fijar y editar', async ({ page }) => {
+test('notas: varias por libro, con tipos, reseña con criterios, fijar y editar', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => openDetail('w1')); // ya tiene una nota de ejemplo
     const notes = page.locator('#detailPanel details[data-key="notes"]');
     await notes.evaluate(d => { d.open = true; });
     await notes.locator('label', { hasText: 'Reseña' }).click();
     await expect(page.locator('#reviewCriteria')).toBeVisible();
-    await page.fill('#detailNote', 'Una obra maestra de la fantasía.');
+    await page.fill('#detailNote', 'Un libro maestra de la fantasía.');
     await page.locator('[data-criteria="historia"]').selectOption('5');
     await page.locator('[data-criteria="final"]').selectOption('4');
     await notes.locator('[data-act="note-save"]').click();

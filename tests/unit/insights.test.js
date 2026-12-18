@@ -94,12 +94,12 @@ describe('avisos', () => {
         assert.ok(n.some(x => x.icon === '🎯'));
         assert.match(n.find(x => x.icon === '📺').text, /episodio 4/);
     });
-    it('sin reto ni obras en curso no hay avisos', () => {
+    it('sin reto ni libros en curso no hay avisos', () => {
         assert.deepEqual(ins.computeNotifications([{ id: 'x', status: 'terminado' }], {}, NOW), []);
     });
 });
 
-describe('¿Qué veo hoy?', () => {
+describe('¿Qué leo hoy?', () => {
     const works = [
         { id: '1', type: 'anime', status: 'quiero ver' },
         { id: '2', type: 'book', status: 'quiero leer' },

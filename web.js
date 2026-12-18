@@ -1,9 +1,9 @@
 /*
  * Mi Biblioteca · web.js
- * "Buscar en internet": un solo sitio para buscar obras, etiquetas, personas o imágenes en toda la web.
+ * "Buscar en internet": un solo sitio para buscar libros, etiquetas, personas o imágenes en toda la web.
  * Google y Pinterest no dejan que otras apps busquen dentro de ellos, así que se abren en otra pestaña
  * con lo escrito ya puesto (y sugerencias para tocar: reparto, sinopsis, etiquetas, dónde verla…).
- * Está en la búsqueda global (Ctrl K), en las fichas de obras, personas y parejas, y en el panel de imágenes.
+ * Está en la búsqueda global (Ctrl K), en las fichas de libros, personas y parejas, y en el panel de imágenes.
  * Los enlaces y las sugerencias se calculan en mediakit.js. Se carga antes que app.js.
  */
 'use strict';
@@ -24,7 +24,7 @@ function webFooterHtml(raw) {
 /** Abre la ventana de búsqueda en internet. */
 function openWebSearch({ query = '', kind = 'works', type = '', bl = false, seriesType = '' } = {}) {
     webState = { query: String(query || '').trim(), kind, type, bl, seriesType };
-    const titles = { works: '🌐 Buscar la obra en internet', persons: '🌐 Buscar a la persona en internet', couples: '🌐 Buscar la pareja en internet', collections: '🌐 Buscar ideas en internet' };
+    const titles = { works: '🌐 Buscar el libro en internet', persons: '🌐 Buscar a la persona en internet', couples: '🌐 Buscar la pareja en internet', collections: '🌐 Buscar ideas en internet' };
     openSheet(titles[kind] || '🌐 Buscar en internet', renderWebSearch);
     setTimeout(() => { const i = $('webQ'); if (i) { i.focus(); i.select(); } }, 80);
 }

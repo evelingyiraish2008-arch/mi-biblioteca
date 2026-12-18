@@ -1,7 +1,7 @@
 /*
  * Mi Biblioteca · tools.js
  * Herramientas para ahorrar tiempo: buscar datos y portadas, importar de otras apps,
- * acciones con varias obras a la vez, modo rápido y autocompletado.
+ * acciones con varios libros a la vez, modo rápido y autocompletado.
  * Se carga antes que app.js (usa sus funciones solo dentro de funciones).
  */
 'use strict';
@@ -51,7 +51,7 @@ function renderMetaSheet() {
             <span class="chip chip-muted">${esc(r.sourceLabel)}</span>
         </button>`).join('')}</div>${more}`;
 }
-/** Pone un valor en el campo del formulario de obra y avisa como si se hubiera escrito. */
+/** Pone un valor en el campo del formulario de libro y avisa como si se hubiera escrito. */
 function setFormField(field, value) {
     const el = workForm.querySelector(`[data-field="${field}"]`);
     if (!el) return false;
@@ -177,13 +177,13 @@ function renderImport() {
     if (imp.step === 'done') {
         const s = imp.summary;
         return `<div class="import-done"><div class="big">🎉</div><h4>¡Importación terminada!</h4>
-            <p>${s.created} ${s.created === 1 ? 'obra nueva' : 'obras nuevas'} · ${s.updated} ${s.updated === 1 ? 'completada' : 'completadas'} · ${s.skipped} ${s.skipped === 1 ? 'ignorada' : 'ignoradas'}</p>
+            <p>${s.created} ${s.created === 1 ? 'libro nueva' : 'libros nuevas'} · ${s.updated} ${s.updated === 1 ? 'completada' : 'completadas'} · ${s.skipped} ${s.skipped === 1 ? 'ignorada' : 'ignoradas'}</p>
             <p class="hint">¿Te equivocaste? Pulsa Ctrl+Z o “Deshacer” en el aviso para dejarlo todo como estaba.</p></div>`;
     }
     return '';
 }
 function importLoaded(works, label) {
-    if (!works.length) { showToast(`⚠️ No encontré obras en ${label}`, 'error'); return; }
+    if (!works.length) { showToast(`⚠️ No encontré libros en ${label}`, 'error'); return; }
     imp.works = works;
     imp.exists = markExisting(works, appData.works);
     imp.selected = new Set(works.map((_, i) => i));
@@ -235,7 +235,7 @@ function runImport() {
     mutate(() => {
         plan.create.forEach((w, k) => appData.works.push({ ...w, id: generateId(), createdAt: now + k, updatedAt: now + k }));
         plan.update.forEach(({ existing, patch }) => Object.assign(existing, patch));
-    }, `📥 ${plan.create.length} ${plan.create.length === 1 ? 'obra importada' : 'obras importadas'}${plan.update.length ? `, ${plan.update.length} completadas` : ''}`, { label: 'Importar obras' });
+    }, `📥 ${plan.create.length} ${plan.create.length === 1 ? 'libro importada' : 'libros importadas'}${plan.update.length ? `, ${plan.update.length} completadas` : ''}`, { label: 'Importar libros' });
     imp.summary = { created: plan.create.length, updated: plan.update.length, skipped: plan.skip.length };
     imp.step = 'done';
     sheetRefresh();
@@ -361,7 +361,7 @@ FEATURE_ACTIONS['bulk-all'] = () => { visibleWorkIds().forEach(id => selection.a
 FEATURE_ACTIONS['bulk-none'] = () => { selection.clear(); RENDERERS[currentPage](); renderBulkBar(); };
 FEATURE_ACTIONS['bulk-bl'] = () => {
     const allBl = selectedWorks().every(w => w.bl);
-    bulkMutate(w => { w.bl = !allBl; }, n => `${allBl ? '🤍 Quitado BL a' : '💖 Marcadas como BL'} ${n} ${n === 1 ? 'obra' : 'obras'}`, 'Cambiar BL en varias');
+    bulkMutate(w => { w.bl = !allBl; }, n => `${allBl ? '🤍 Quitado BL a' : '💖 Marcadas como BL'} ${n} ${n === 1 ? 'libro' : 'libros'}`, 'Cambiar BL en varias');
 };
 FEATURE_ACTIONS['bulk-fav'] = () => {
     const allFav = selectedWorks().every(w => w.favorite);
@@ -370,15 +370,15 @@ FEATURE_ACTIONS['bulk-fav'] = () => {
 FEATURE_ACTIONS['bulk-delete'] = () => {
     const list = selectedWorks().filter(w => !w.locked);
     if (!list.length) return;
-    if (!confirm(`¿Enviar ${list.length} ${list.length === 1 ? 'obra' : 'obras'} a la papelera? Podrás recuperarlas durante ${TRASH_DAYS} días.`)) return;
+    if (!confirm(`¿Enviar ${list.length} ${list.length === 1 ? 'libro' : 'libros'} a la papelera? Podrás recuperarlas durante ${TRASH_DAYS} días.`)) return;
     const now = Date.now();
-    mutate(() => list.forEach(w => trashRecord(appData, 'works', w.id, now, { from: TYPE_PLURAL[w.type] })), `🗑️ ${list.length} ${list.length === 1 ? 'obra enviada' : 'obras enviadas'} a la papelera`, { label: `Eliminar ${list.length} obras` });
+    mutate(() => list.forEach(w => trashRecord(appData, 'works', w.id, now, { from: TYPE_PLURAL[w.type] })), `🗑️ ${list.length} ${list.length === 1 ? 'libro enviada' : 'libros enviadas'} a la papelera`, { label: `Eliminar ${list.length} libros` });
     selection.clear();
     renderBulkBar();
 };
 FEATURE_ACTIONS['bulk-export'] = () => {
     const list = selectedWorks();
-    openSheet('📤 Exportar seleccionadas', () => `<p class="panel-desc" style="margin:0 0 12px">${list.length} ${list.length === 1 ? 'obra' : 'obras'}.</p>
+    openSheet('📤 Exportar seleccionadas', () => `<p class="panel-desc" style="margin:0 0 12px">${list.length} ${list.length === 1 ? 'libro' : 'libros'}.</p>
         <div class="seg-inline"><button class="btn btn-primary btn-sm" data-act="bulk-export-csv">📄 CSV (Excel, Google Sheets)</button>
         <button class="btn btn-secondary btn-sm" data-act="bulk-export-json">🗂️ JSON</button></div>`);
 };
@@ -386,22 +386,22 @@ FEATURE_ACTIONS['bulk-export-csv'] = () => { downloadFile(`mi-biblioteca-selecci
 FEATURE_ACTIONS['bulk-export-json'] = () => { downloadFile(`mi-biblioteca-seleccion-${todayISO()}.json`, JSON.stringify({ works: selectedWorks() }, null, 2), 'application/json'); closeModal('sheetModal'); };
 FEATURE_ACTIONS['bulk-coll'] = () => {
     openSheet('📂 Añadir a una colección', () => `<div class="pick-list">${manualCollections().map(c => `
-        <button class="pick-item" data-act="bulk-coll-add" data-id="${c.id}"><span class="info"><b>${esc(c.name)}</b><small>${c.items.length} obras</small></span></button>`).join('')
+        <button class="pick-item" data-act="bulk-coll-add" data-id="${c.id}"><span class="info"><b>${esc(c.name)}</b><small>${c.items.length} libros</small></span></button>`).join('')
         || '<p class="panel-desc" style="margin:0">Todavía no tienes colecciones.</p>'}
-        <button class="pick-item" data-act="bulk-coll-new" style="justify-content:center;color:var(--accent-text);font-weight:600">＋ Nueva colección con estas obras</button></div>`);
+        <button class="pick-item" data-act="bulk-coll-new" style="justify-content:center;color:var(--accent-text);font-weight:600">＋ Nueva colección con estas libros</button></div>`);
 };
 FEATURE_ACTIONS['bulk-coll-add'] = id => {
     const c = getCollectionById(id);
     if (!c) return;
     const ids = [...selection].filter(x => !c.items.includes(x));
     closeModal('sheetModal');
-    mutate(() => { c.items = [...c.items, ...ids]; }, `📂 ${ids.length} ${ids.length === 1 ? 'obra añadida' : 'obras añadidas'} a “${c.name}”`, { label: `Añadir a “${c.name}”` });
+    mutate(() => { c.items = [...c.items, ...ids]; }, `📂 ${ids.length} ${ids.length === 1 ? 'libro añadida' : 'libros añadidas'} a “${c.name}”`, { label: `Añadir a “${c.name}”` });
 };
 FEATURE_ACTIONS['bulk-coll-new'] = () => {
     const name = (prompt('Nombre de la nueva colección:') || '').trim();
     if (!name) return;
     closeModal('sheetModal');
-    mutate(() => { appData.collections.push({ id: generateId(), name, description: '', items: [...selection], createdAt: Date.now() }); }, `🗂️ Colección “${name}” creada con ${selection.size} obras`, { label: `Crear colección “${name}”` });
+    mutate(() => { appData.collections.push({ id: generateId(), name, description: '', items: [...selection], createdAt: Date.now() }); }, `🗂️ Colección “${name}” creada con ${selection.size} libros`, { label: `Crear colección “${name}”` });
 };
 function onBulkStatus(select) {
     const kind = select.value;
@@ -412,7 +412,7 @@ function onBulkStatus(select) {
         if (kind === 'done') { if (!w.endDate) w.endDate = todayISO(); if (getTotal(w)) w.progress = getTotal(w); }
         if ((kind === 'active' || kind === 'done') && !w.startDate) w.startDate = todayISO();
         if (kind !== 'plan' && kind !== 'rewatch') bumpActivity(w);
-    }, n => `✅ Estado cambiado en ${n} ${n === 1 ? 'obra' : 'obras'}`, 'Cambiar estado de varias');
+    }, n => `✅ Estado cambiado en ${n} ${n === 1 ? 'libro' : 'libros'}`, 'Cambiar estado de varias');
 }
 
 // ============================================================
@@ -482,7 +482,7 @@ function fillAutocomplete() {
     fill('dlActors', top('actors', appData.persons.filter(p => p.type === 'actor').map(p => p.name)));
     fill('dlDirectors', top('directors', appData.persons.filter(p => p.type === 'director').map(p => p.name)));
 }
-/** Aviso junto al día de emisión: cuántas obras tienes ya ese día. */
+/** Aviso junto al día de emisión: cuántas libros tienes ya ese día. */
 function updateAirDayHint() {
     const el = $('airDayHint');
     const sel = workForm.querySelector('[data-field="airDay"]');
@@ -509,7 +509,7 @@ FEATURE_ACTIONS['synopsis-translate'] = async (id, el) => {
     catch (e) { showToast('🌐 No pude traducirla ahora (sin conexión o cupo diario agotado)', 'error'); }
     finally { if (el) el.disabled = false; }
 };
-/** Traduce la sinopsis de una obra ya guardada (con deshacer; guarda la original por si la quieres de vuelta). */
+/** Traduce la sinopsis de un libro ya guardada (con deshacer; guarda la original por si la quieres de vuelta). */
 FEATURE_ACTIONS['work-translate'] = async id => {
     const w = getWorkById(id);
     if (!w || !w.synopsis) return;
@@ -524,12 +524,12 @@ FEATURE_ACTIONS['work-translate'] = async id => {
 // 7. PONER AL DÍA LAS OBRAS YA AGREGADAS (etiquetas, país, sinopsis en español…)
 // ============================================================
 const ENRICH_AUTO_EVERY_MS = 6 * 3600000;   // la tanda automática no se repite antes de 6 horas
-const ENRICH_AUTO_BATCHES = 3;               // en segundo plano: hasta 24 obras por apertura
+const ENRICH_AUTO_BATCHES = 3;               // en segundo plano: hasta 24 libros por apertura
 let enrichRunning = false;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function setEnrichStatus(text) { const el = $('enrichStatus'); if (el) el.textContent = text || ''; }
 /**
- * Busca los datos de las obras a las que les falta información y se los añade (nunca pisa lo escrito).
+ * Busca los datos de los libros a las que les falta información y se los añade (nunca pisa lo escrito).
  * auto: segundo plano, pocas tandas y sin avisos si no hay nada. manual: todas las que falten, con avance.
  */
 async function enrichWorks({ auto = false } = {}) {
@@ -554,7 +554,7 @@ async function enrichWorks({ auto = false } = {}) {
                         const details = await fetchMetadataDetails(best);
                         patch = enrichPatch(w, { ...best, ...details });
                     }
-                } catch (e) { /* sin esa fuente: se sigue con la siguiente obra */ }
+                } catch (e) { /* sin esa fuente: se sigue con la siguiente libro */ }
                 // Sinopsis en otro idioma → español (guarda la original); si se acabó el cupo diario, se reintenta otro día
                 const synopsis = patch.synopsis || w.synopsis;
                 let retry = false;
@@ -578,19 +578,19 @@ async function enrichWorks({ auto = false } = {}) {
                 Object.assign(w, patch);
                 if (!retry) w.enrichedAt = now;
                 if (Object.keys(patch).length) w.updatedAt = now;
-            }), changed.length ? `✨ Puse al día ${changed.length} ${changed.length === 1 ? 'obra' : 'obras'} con datos nuevos` : null,
-            { label: `Poner al día ${changed.length} obras`, undo: changed.length > 0 });
+            }), changed.length ? `✨ Puse al día ${changed.length} ${changed.length === 1 ? 'libro' : 'libros'} con datos nuevos` : null,
+            { label: `Poner al día ${changed.length} libros`, undo: changed.length > 0 });
         }
         appData.settings.enrichRunAt = now;
         saveData();
         if (!auto) {
-            setEnrichStatus(changed.length ? `Listo: ${changed.length} de ${results.length} obras con datos nuevos.` : results.length ? 'Todo estaba al día 👌' : 'No hay obras por revisar 👌');
+            setEnrichStatus(changed.length ? `Listo: ${changed.length} de ${results.length} libros con datos nuevos.` : results.length ? 'Todo estaba al día 👌' : 'No hay libros por revisar 👌');
             if (quota) showToast('🌐 Se acabó el cupo diario de traducción: las sinopsis que faltan se traducirán mañana.', 'info', 6000);
-            if (!results.length) showToast('👌 Todas tus obras ya están al día');
+            if (!results.length) showToast('👌 Todas tus libros ya están al día');
         }
     } finally { enrichRunning = false; }
 }
-/** Al abrir la app: si está activado, hay conexión y pasaron 6 horas, pone al día unas cuantas obras en segundo plano. */
+/** Al abrir la app: si está activado, hay conexión y pasaron 6 horas, pone al día unas cuantas libros en segundo plano. */
 function maybeAutoEnrich() {
     const s = appData.settings;
     if (s.autoEnrich === false || s.readOnly || !navigator.onLine || navigator.webdriver) return; // (los navegadores automatizados de las pruebas no consultan internet solos)

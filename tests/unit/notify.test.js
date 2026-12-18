@@ -20,7 +20,7 @@ describe('avisos programados', () => {
         const due = n.dueNotifications({ works, settings: on() }, NOW);
         assert.deepEqual(due.map(x => x.id).sort(), ['air:a:2026-10-04', 'daily:2026-10-04', 'streak:2026-10-04', 'weekly:2026-10-04']);
         assert.match(due.find(x => x.id.startsWith('streak')).title, /racha de 2 días/);
-        assert.match(due.find(x => x.id.startsWith('weekly')).body, /^2 sesiones, 0 obras terminadas/);
+        assert.match(due.find(x => x.id.startsWith('weekly')).body, /^2 sesiones, 0 libros terminadas/);
         const sent = Object.fromEntries(due.map(x => [x.id, NOW]));
         assert.deepEqual(n.dueNotifications({ works, settings: on() }, NOW + 60000, sent), []);
     });
@@ -34,7 +34,7 @@ describe('avisos programados', () => {
         assert.deepEqual(due.map(x => x.id), ['idle:2026-09-28']);
         assert.match(due[0].body, /Hace 6 días/);
     });
-    it('recordatorios de cada obra: diario, semanal, mensual y una vez', () => {
+    it('recordatorios de cada libro: diario, semanal, mensual y una vez', () => {
         assert.ok(n.reminderDueAt({ reminder: { mode: 'daily', time: '20:00' } }, NOW) <= NOW);
         assert.equal(n.reminderDueAt({ reminder: { mode: 'weekly', day: 1, time: '20:00' } }, NOW), 0);
         assert.ok(n.reminderDueAt({ reminder: { mode: 'monthly', day: 4, time: '08:00' } }, NOW) > 0);
@@ -59,10 +59,10 @@ describe('descubrimientos y sugerencias', () => {
     it('encuentra patrones con datos suficientes', () => {
         const d = n.discoveries(works);
         const text = d.map(x => x.text).join('\n');
-        assert.match(text, /Terminas más obras los domingos/);
+        assert.match(text, /Terminas más libros los domingos/);
         assert.match(text, /etiqueta “acción” \(★ 5 de media/);
         assert.match(text, /El BL te convence menos/);
-        assert.match(text, /abandonar obras con la etiqueta “drama”/);
+        assert.match(text, /abandonar libros con la etiqueta “drama”/);
         assert.match(text, /Tardas una media de/);
     });
     it('sugiere pendientes parecidas a tus favoritas', () => {

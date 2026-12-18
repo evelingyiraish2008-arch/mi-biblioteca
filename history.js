@@ -1,6 +1,6 @@
 /*
  * Mi Biblioteca · history.js
- * Papelera, deshacer/rehacer, versiones de cada obra, duplicar y títulos parecidos.
+ * Papelera, deshacer/rehacer, versiones de cada libro, duplicar y títulos parecidos.
  * Funciones puras (sin DOM): reciben los datos y la fecha actual. Dependen de utils.js.
  *
  * Papelera: lo borrado se queda en su misma colección con `trashedAt` (así se sincroniza sin cambiar la
@@ -12,7 +12,7 @@ const TRASH_DAYS = 30;
 const RECORD_KINDS = ['works', 'persons', 'couples', 'collections', 'notes'];
 const MAX_VERSIONS = 10;
 const VERSION_MERGE_MS = 5 * 60000;
-/** Campos que no cuentan como "cambio" en el historial de una obra. */
+/** Campos que no cuentan como "cambio" en el historial de un libro. */
 const VERSION_IGNORED = new Set(['updatedAt', 'createdAt', 'activity', 'versions', 'sample', 'note', 'trashedAt', 'trashInfo', 'personIds', 'mediaSources', 'galleryInfo']);
 
 const recordKey = (kind, id) => `${kind}/${id}`;
@@ -78,7 +78,7 @@ function applyChanges(data, changes, side) {
 }
 
 // ---------- Papelera ----------
-/** Manda un registro a la papelera. Para las obras, también sus notas, y recuerda en qué colecciones estaba. */
+/** Manda un registro a la papelera. Para los libros, también sus notas, y recuerda en qué colecciones estaba. */
 function trashRecord(data, kind, id, now = Date.now(), info = {}) {
     const item = (data[kind] || []).find(x => x.id === id);
     if (!item) return null;
@@ -113,7 +113,7 @@ function restoreRecord(data, kind, id) {
     }
     return restored;
 }
-/** Borra para siempre un registro de la papelera (las notas de una obra se van con ella). */
+/** Borra para siempre un registro de la papelera (las notas de un libro se van con ella). */
 function purgeRecord(data, kind, id) {
     const trash = ensureTrash(data);
     trash[kind] = trash[kind].filter(x => x.id !== id);
@@ -134,7 +134,7 @@ function purgeExpiredTrash(data, now = Date.now(), days = TRASH_DAYS) {
 function trashDaysLeft(item, now = Date.now(), days = TRASH_DAYS) {
     return Math.max(0, Math.ceil((Number(item.trashedAt) + days * 86400000 - now) / 86400000));
 }
-/** Elementos de la papelera para mostrar (las notas que se fueron con su obra van dentro de la obra). */
+/** Elementos de la papelera para mostrar (las notas que se fueron con su libro van dentro del libro). */
 function trashEntries(data) {
     const trash = ensureTrash(data);
     const out = [];
@@ -146,9 +146,9 @@ function trashEntries(data) {
 }
 function trashCount(data) { return trashEntries(data).length; }
 
-// ---------- Versiones de cada obra ----------
+// ---------- Versiones de cada libro ----------
 const sameValue = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-/** Campos distintos entre dos versiones de una obra: { campo: [antes, después] }. */
+/** Campos distintos entre dos versiones de un libro: { campo: [antes, después] }. */
 function fieldChanges(prev, next) {
     const out = {};
     new Set([...Object.keys(prev), ...Object.keys(next)]).forEach(f => {
@@ -162,7 +162,7 @@ function fieldChanges(prev, next) {
     return out;
 }
 /**
- * Apunta en cada obra cambiada qué campos cambiaron (máximo MAX_VERSIONS entradas).
+ * Apunta en cada libro cambiada qué campos cambiaron (máximo MAX_VERSIONS entradas).
  * Los cambios seguidos en pocos minutos se juntan en una sola entrada.
  */
 function recordVersions(beforeIndex, data, now = Date.now()) {
@@ -189,7 +189,7 @@ function recordVersions(beforeIndex, data, now = Date.now()) {
         else delete w.versions;
     });
 }
-/** Devuelve la obra como estaba justo antes de la versión `index` (deshaciendo esa y todas las posteriores). */
+/** Devuelve el libro como estaba justo antes de la versión `index` (deshaciendo esa y todas las posteriores). */
 function workBeforeVersion(work, index) {
     const versions = work.versions || [];
     const out = { ...work };
@@ -203,7 +203,7 @@ function workBeforeVersion(work, index) {
 
 // ---------- Duplicar ----------
 const PLANNED_STATUS = { book: 'quiero leer', manhwa: 'quiero leer', series: 'quiero ver', anime: 'quiero ver' };
-/** Copia de una obra sin progreso, fechas, valoración ni historial, como pendiente. Puede cambiar de tipo. */
+/** Copia de un libro sin progreso, fechas, valoración ni historial, como pendiente. Puede cambiar de tipo. */
 function duplicateWork(work, { type = work.type, id = generateId(), now = Date.now() } = {}) {
     const copy = JSON.parse(JSON.stringify(work));
     ['versions', 'activity', 'rereads', 'startDate', 'endDate', 'sample', 'locked', 'trashedAt', 'trashInfo', 'note', 'reminder'].forEach(f => delete copy[f]);
@@ -243,7 +243,7 @@ function titleSimilarity(a, b) {
     if (short.length >= 5 && (` ${long} `).includes(` ${short} `)) return 0.9;
     return 1 - levenshtein(x, y) / Math.max(x.length, y.length);
 }
-/** Obras con un título parecido, de más a menos parecida. */
+/** Libros con un título parecido, de más a menos parecida. */
 function findSimilarWorks(title, works, { excludeId = null, min = 0.8, limit = 3 } = {}) {
     if (simpleTitle(title).length < 3) return [];
     return works.filter(w => w.id !== excludeId)

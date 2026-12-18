@@ -1,7 +1,7 @@
 /*
  * Mi Biblioteca · queuekit.js
  * "Qué ver": tu cola de pendientes (ordenable), "Sorpréndeme" según tu ánimo, Maratón ("tengo 3 horas"),
- * recomendaciones entre tus propias obras y el calendario del mes con los próximos episodios.
+ * recomendaciones entre tus propias libros y el calendario del mes con los próximos episodios.
  * Funciones puras (sin DOM): dependen de utils.js (isPlanned, isActive, isRewatchWish, isDone, getTotal, splitList, norm)
  * y de query.js (similarWorks). Se prueban con tests unitarios.
  */
@@ -20,7 +20,7 @@ function queueItems(works) {
             return pa - pb || (b.createdAt || 0) - (a.createdAt || 0);
         });
 }
-/** Nuevo orden (lista de ids) tras mover una obra: 'up', 'down', 'top' o 'bottom'. */
+/** Nuevo orden (lista de ids) tras mover un libro: 'up', 'down', 'top' o 'bottom'. */
 function moveInQueue(items, id, where) {
     const ids = items.map(w => w.id);
     const i = ids.indexOf(id);
@@ -73,7 +73,7 @@ const WATCH_MOODS = {
     corto: { label: 'Corto (menos de 3 h)', icon: '⏱️' }
 };
 const tagHas = (w, words) => { const t = splitList(w.tags).map(norm); return words.some(x => t.some(y => y.includes(x))); };
-/** ¿Encaja la obra con ese ánimo? Usa tus marcas de spicy y tristeza y las etiquetas. */
+/** ¿Encaja el libro con ese ánimo? Usa tus marcas de spicy y tristeza y las etiquetas. */
 function fitsMood(w, mood) {
     const sad = Number(w.sadness) || 0, spicy = Number(w.spicy) || 0;
     if (mood === 'ligero') return sad <= 2 && !tagHas(w, ['tragedia', 'angustia', 'para llorar']) || tagHas(w, ['ligero', 'comedia', 'dulzura', 'tierno', 'comedia romantica']) && sad <= 3;
@@ -82,7 +82,7 @@ function fitsMood(w, mood) {
     if (mood === 'corto') { const r = remaining(w); return !!r && r.minutes > 0 && r.minutes <= 180; }
     return true;
 }
-/** Una obra de tu cola al azar que encaje (tipo, BL y ánimo). `rng` se puede cambiar para probar. `skip` evita repetir la anterior. */
+/** Un libro de tu cola al azar que encaje (tipo, BL y ánimo). `rng` se puede cambiar para probar. `skip` evita repetir la anterior. */
 function pickSurprise(works, { mood = 'cualquiera', type = 'all', bl = false, available = false, skip = '', rng = Math.random } = {}) {
     let pool = queueItems(works).filter(w => (type === 'all' || w.type === type) && (!bl || w.bl) && (!available || (w.availMine || []).length) && fitsMood(w, mood));
     if (pool.length > 1 && skip) pool = pool.filter(w => w.id !== skip);

@@ -10,7 +10,7 @@ const { needsTranslation } = require('../../translatekit.js');
 const day = 86400000, now = 1_800_000_000_000;
 const full = { tags: 'a, b, c, d, e', synopsis: 'Una historia muy larga que ya está en español para todos.', country: 'Japón', year: 2020, genre: 'Drama' };
 
-test('qué le falta a una obra', () => {
+test('qué le falta a un libro', () => {
     assert.deepEqual(ek.enrichGaps({ type: 'series', title: 'X' }), ['tags', 'synopsis', 'country', 'year', 'details', 'dates', 'genre']);
     assert.deepEqual(ek.enrichGaps({ ...full, type: 'anime', runtime: 24, firstAired: '2020-01-01' }, needsTranslation), []);
     assert.deepEqual(ek.enrichGaps({ ...full, type: 'anime', runtime: 24, firstAired: '2020-01-01', synopsis: 'Two young men fall in love while they study at the university for the world.' }, needsTranslation), ['translate']);
@@ -29,12 +29,12 @@ test('candidatas: con huecos, sin revisar hace poco, las más recientes primero 
     assert.equal(ek.enrichCandidates(works, { now, limit: 1 }).length, 1);
     assert.equal(ek.enrichPending(works, { now }), 3);
 });
-test('elige solo un resultado que sea claramente la misma obra', () => {
+test('elige solo un resultado que sea claramente la misma libro', () => {
     const w = { title: 'Only Friends', year: 2023 };
     const res = [{ title: 'Only Friend', year: 1999 }, { title: 'Only Friends', year: 2023, id: 1 }, { title: 'Friends', year: 2023 }];
     assert.equal(ek.pickBestMatch(w, res).id, 1);
     assert.equal(ek.pickBestMatch({ title: 'Sky' }, [{ title: 'Otra cosa distinta' }]), null);
-    assert.equal(ek.pickBestMatch({ title: 'Dune', year: 1965 }, [{ title: 'Dune', year: 2021 }]), null); // otro año: otra obra
+    assert.equal(ek.pickBestMatch({ title: 'Dune', year: 1965 }, [{ title: 'Dune', year: 2021 }]), null); // otro año: otra libro
     assert.equal(ek.pickBestMatch({ title: 'Given' }, [{ title: 'Gifted', altTitle: 'Given' }]).title, 'Gifted'); // por título alternativo
     assert.equal(ek.pickBestMatch(w, []), null);
 });

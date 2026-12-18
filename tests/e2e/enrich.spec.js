@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { openApp, goTo, stored } = require('./helpers');
 
-test('poner al día las obras ya agregadas: completa lo que falta, traduce y no pisa lo tuyo; se puede deshacer', async ({ page }) => {
+test('poner al día los libros ya agregadas: completa lo que falta, traduce y no pisa lo tuyo; se puede deshacer', async ({ page }) => {
     const errors = await openApp(page);
     await page.route('https://www.googleapis.com/**', route => route.fulfill({ json: {} }));
     await page.route('https://openlibrary.org/search.json**', route => {
@@ -23,8 +23,8 @@ test('poner al día las obras ya agregadas: completa lo que falta, traduce y no 
     await goTo(page, 'settings');
     await expect(page.locator('#autoEnrichToggle')).toHaveAttribute('aria-checked', 'true');
     await page.click('[data-act="enrich-now"]');
-    await expect(page.locator('#enrichStatus')).toContainText('Listo: 1 de 2 obras con datos nuevos', { timeout: 20000 });
-    await expect(page.locator('#toastStack')).toContainText('Puse al día 1 obra');
+    await expect(page.locator('#enrichStatus')).toContainText('Listo: 1 de 2 libros con datos nuevos', { timeout: 20000 });
+    await expect(page.locator('#toastStack')).toContainText('Puse al día 1 libro');
     const w = id => stored(page).then(d => d.works.find(x => x.id === id));
     const t1 = await w('t1');
     expect(t1.tags).toBe('BL, mi etiqueta, drama, romance'); // las suyas primero, las nuevas detrás
@@ -39,7 +39,7 @@ test('poner al día las obras ya agregadas: completa lo que falta, traduce y no 
     // La completa no se toca
     expect((await w('t3')).enrichedAt).toBeUndefined();
     expect(translations).toBe(1);
-    // Deshacer devuelve la obra como estaba
+    // Deshacer devuelve el libro como estaba
     await page.locator('#toastStack').getByText('Deshacer').click();
     const back = await w('t1');
     expect([back.tags, back.synopsis || '']).toEqual(['BL, mi etiqueta', '']);

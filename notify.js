@@ -1,7 +1,7 @@
 /*
  * Mi Biblioteca · notify.js
  * Avisos programados (recordatorio diario, emisiones, resumen semanal, inactividad, racha en peligro,
- * recordatorios de cada obra), descubrimientos sobre tus gustos y sugerencias.
+ * recordatorios de cada libro), descubrimientos sobre tus gustos y sugerencias.
  * Funciones puras: las usa la app y también el service worker (importScripts), así que no tocan el DOM.
  * Dependen de utils.js e insights.js.
  */
@@ -31,7 +31,7 @@ function atTime(now, hhmm) {
 }
 const isActiveWork = w => w.status === 'leyendo' || w.status === 'viendo';
 
-/** ¿Toca hoy el recordatorio de esta obra? Devuelve el momento en que toca o 0. */
+/** ¿Toca hoy el recordatorio de esta libro? Devuelve el momento en que toca o 0. */
 function reminderDueAt(w, now) {
     const r = w.reminder;
     if (!r || !r.mode) return 0;
@@ -79,7 +79,7 @@ function dueNotifications(data, now = Date.now(), sent = {}) {
         for (let i = 0; i < 7; i++) sessions += byDay.get(dayKey(addDays(now, -i))) || 0;
         const weekAgo = dayKey(addDays(now, -6));
         const doneWeek = works.filter(w => isDone(w) && w.endDate >= weekAgo && w.endDate <= today).length;
-        push(`weekly:${today}`, '🗓️ Tu semana en Mi Biblioteca', `${sessions} ${sessions === 1 ? 'sesión' : 'sesiones'}, ${doneWeek} ${doneWeek === 1 ? 'obra terminada' : 'obras terminadas'}. ¡Sigue así!`);
+        push(`weekly:${today}`, '🗓️ Tu semana en Mi Biblioteca', `${sessions} ${sessions === 1 ? 'sesión' : 'sesiones'}, ${doneWeek} ${doneWeek === 1 ? 'libro terminada' : 'libros terminadas'}. ¡Sigue así!`);
     }
     if (ns.inactivity.on && works.length) {
         const keys = [...byDay.keys()].filter(k => byDay.get(k) > 0).sort();
@@ -123,7 +123,7 @@ function discoveries(works) {
     const totalDone = doneDays.reduce((a, b) => a + b, 0);
     const bestDay = doneDays.indexOf(Math.max(...doneDays));
     const DAYS = ['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados'];
-    if (totalDone >= 4 && doneDays[bestDay] / totalDone >= 0.3) out.push({ id: `day:${bestDay}`, icon: '📅', text: `Terminas más obras los ${DAYS[bestDay]} (${Math.round(doneDays[bestDay] / totalDone * 100)} %).` });
+    if (totalDone >= 4 && doneDays[bestDay] / totalDone >= 0.3) out.push({ id: `day:${bestDay}`, icon: '📅', text: `Terminas más libros los ${DAYS[bestDay]} (${Math.round(doneDays[bestDay] / totalDone * 100)} %).` });
     // Etiquetas y estudios que valoras por encima de tu media
     const groups = (field, label, min = 2) => {
         const map = new Map();
@@ -145,7 +145,7 @@ function discoveries(works) {
         const counts = new Map();
         dropped.forEach(w => splitList(w.tags).forEach(t => counts.set(t.toLowerCase(), (counts.get(t.toLowerCase()) || 0) + 1)));
         const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
-        if (top && top[1] >= 2) out.push({ id: `drop:${top[0]}`, icon: '⏸️', text: `Sueles abandonar obras con la etiqueta “${top[0]}” (${top[1]} de ${dropped.length} abandonadas).` });
+        if (top && top[1] >= 2) out.push({ id: `drop:${top[0]}`, icon: '⏸️', text: `Sueles abandonar libros con la etiqueta “${top[0]}” (${top[1]} de ${dropped.length} abandonadas).` });
     }
     // Spicy y tristeza
     const sad = works.filter(w => Number(w.sadness) >= 4 && Number(w.rating) > 0);
@@ -157,7 +157,7 @@ function discoveries(works) {
     // Rapidez
     const durations = works.filter(w => isDone(w) && w.startDate && w.endDate && w.endDate >= w.startDate)
         .map(w => Math.round((new Date(w.endDate) - new Date(w.startDate)) / 86400000) + 1);
-    if (durations.length >= 3) out.push({ id: 'speed', icon: '⏱️', text: `Tardas una media de ${Math.round(avgOf(durations))} días en terminar una obra.` });
+    if (durations.length >= 3) out.push({ id: 'speed', icon: '⏱️', text: `Tardas una media de ${Math.round(avgOf(durations))} días en terminar un libro.` });
     return out;
 }
 /** Pendientes que encajan con lo que te gusta: [{ work, reason, score }]. */
@@ -167,7 +167,7 @@ function suggestForYou(works, limit = 3) {
     const weight = new Map();
     const add = (k, v, why) => { const cur = weight.get(k) || { v: 0, why }; cur.v += v; weight.set(k, cur); };
     liked.forEach(w => {
-        splitList(w.tags).forEach(t => add('tag:' + norm(t), 1, `te encantan las obras de “${t}”`));
+        splitList(w.tags).forEach(t => add('tag:' + norm(t), 1, `te encantan los libros de “${t}”`));
         ['author', 'studio'].forEach(f => splitList(w[f]).forEach(x => add(f + ':' + norm(x), 2, `te gustó ${w.title}`)));
         splitList(w.actors).forEach(x => add('actor:' + norm(x), 1.5, `sale ${x}`));
     });

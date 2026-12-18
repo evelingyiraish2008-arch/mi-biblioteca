@@ -27,7 +27,7 @@ function rankItem(label, w, extra = '') {
 }
 function rankPeople(label, list) {
     if (!list.length) return '';
-    return `<div class="rank-cell is-text"><span class="info"><small>${esc(label)}</small>${list.map((x, i) => `<span class="rank-line"><b>${i + 1}.</b> ${esc(x.label)} <small>${x.count} ${x.count === 1 ? 'obra' : 'obras'}${x.avg ? ' · ★ ' + ratingText(Math.round(x.avg * 10) / 10) : ''}</small></span>`).join('')}</span></div>`;
+    return `<div class="rank-cell is-text"><span class="info"><small>${esc(label)}</small>${list.map((x, i) => `<span class="rank-line"><b>${i + 1}.</b> ${esc(x.label)} <small>${x.count} ${x.count === 1 ? 'libro' : 'libros'}${x.avg ? ' · ★ ' + ratingText(Math.round(x.avg * 10) / 10) : ''}</small></span>`).join('')}</span></div>`;
 }
 
 /** Se llama al final de renderStats: pinta las secciones nuevas. */
@@ -41,14 +41,14 @@ function renderStatsPlus(now = Date.now()) {
     $('statsCompareTiles').innerHTML = compareTile('Este mes', cmp.month) + compareTile('Este trimestre', cmp.quarter) + compareTile('Este año (hasta hoy)', cmp.year);
     const thisY = finishedByMonthOfYear(works, year), prevY = finishedByMonthOfYear(works, year - 1);
     $('statsYearCompare').innerHTML = thisY.concat(prevY).some(Boolean)
-        ? columnChart({ categories: MONTHS_ES, series: CMP_SERIES(), values: MONTHS_ES.map((_, i) => [thisY[i], prevY[i]]), grouped: true, height: 160, caption: 'Obras terminadas por mes: este año y el anterior' })
-        : '<p class="viz-empty">Cuando termines obras en distintos meses podrás comparar un año con otro.</p>';
+        ? columnChart({ categories: MONTHS_ES, series: CMP_SERIES(), values: MONTHS_ES.map((_, i) => [thisY[i], prevY[i]]), grouped: true, height: 160, caption: 'Libros terminadas por mes: este año y el anterior' })
+        : '<p class="viz-empty">Cuando termines libros en distintos meses podrás comparar un año con otro.</p>';
     const season = seasonality(works);
     const peak = season.indexOf(Math.max(...season));
     $('statsSeasonSub').textContent = Math.max(...season) ? `Tu mes más fuerte suele ser ${MONTHS_ES[peak]}` : 'Todos los años juntos';
     $('statsSeason').innerHTML = season.some(Boolean)
         ? columnChart({ categories: MONTHS_ES, series: [{ name: 'Terminadas', color: 'var(--accent)' }], values: season.map(v => [v]), height: 140, caption: 'Terminadas en cada mes, sumando todos los años' })
-        : '<p class="viz-empty">Sin obras terminadas todavía.</p>';
+        : '<p class="viz-empty">Sin libros terminadas todavía.</p>';
 
     // Ritmo y proyección
     const pace = overallPace(works, now);
@@ -67,27 +67,27 @@ function renderStatsPlus(now = Date.now()) {
                 <span class="info"><b>${esc(w.title)}</b>
                 <small>${fmtNum(w.type === 'book' ? p.perDay : p.perWeek)} ${w.type === 'book' ? 'págs/día' : w.type === 'manhwa' ? 'caps/semana' : 'eps/semana'}${p.eta ? ` · terminarás hacia el ${esc(fmtDate(p.eta))}` : ''}</small>
                 ${p.slowing ? `<small class="pace-warn">🐢 Te has frenado: ${p.idleDays} días sin avanzar</small>` : ''}</span>
-            </button>`).join('')}</div>` : '<p class="viz-empty">Empieza una obra (con fecha de inicio) para ver tu ritmo y cuándo la terminarás.</p>'}`;
+            </button>`).join('')}</div>` : '<p class="viz-empty">Empieza un libro (con fecha de inicio) para ver tu ritmo y cuándo la terminarás.</p>'}`;
 
     // Rankings (del periodo elegido)
     const rk = rankings(pworks);
     const typeCells = TYPE_ORDER.map(t => rankItem(`Mejor ${getTypeLabel(t).toLowerCase()}`, rk.byType[t])).join('');
     const cells = typeCells + rankItem('Mejor BL', rk.bestBl) + rk.byTag.slice(0, 3).map(x => rankItem(`Mejor de “${x.tag}”`, x.best)).join('')
         + rankPeople('Actores que más ves', rk.actors) + rankPeople('Autores', rk.authors) + rankPeople('Estudios', rk.studios) + rankPeople('Plataformas', rk.platforms);
-    $('statsRankings').innerHTML = cells || '<p class="viz-empty">Valora tus obras para ver tus rankings.</p>';
+    $('statsRankings').innerHTML = cells || '<p class="viz-empty">Valora tus libros para ver tus rankings.</p>';
 
     // Distribuciones
     $('statsSpread').innerHTML = dotStrip(ratingSpread(pworks).map(r => ({ label: TYPE_PLURAL[r.type], color: TYPE_META[r.type].color, values: r.ratings, median: r.median })),
         { caption: 'Valoraciones por tipo' });
     const decades = byDecade(pworks);
     $('statsDecades').innerHTML = decades.length
-        ? columnChart({ categories: decades.map(d => d.label), series: [{ name: 'Obras', color: 'var(--accent)' }], values: decades.map(d => [d.count]), height: 140, caption: 'Obras por década de publicación' })
-        : '<p class="viz-empty">Añade el año a tus obras para ver de qué épocas son.</p>';
+        ? columnChart({ categories: decades.map(d => d.label), series: [{ name: 'Libros', color: 'var(--accent)' }], values: decades.map(d => [d.count]), height: 140, caption: 'Libros por década de publicación' })
+        : '<p class="viz-empty">Añade el año a tus libros para ver de qué épocas son.</p>';
     const crit = criteriaAverages(appData.notes);
     $('statsCriteria').innerHTML = barList(crit.map(c => ({ label: c.label, value: Math.round(c.avg * 10) / 10, display: `★ ${fmtNum(c.avg)}` })),
         { color: 'var(--gold)', caption: 'Media de cada criterio en tus reseñas', empty: 'Escribe reseñas con criterios (historia, personajes, final…) para ver qué valoras más.' });
     $('statsRevisited').innerHTML = barList(mostRevisited(works).map(x => ({ label: x.work.title, value: x.times, display: `${x.times} veces` })),
-        { caption: 'Obras que más has repetido', empty: 'Aquí verás lo que vuelves a ver o leer.' });
+        { caption: 'Libros que más has repetido', empty: 'Aquí verás lo que vuelves a ver o leer.' });
 
     // Notas
     const ns = notesStats(appData.notes, now);
@@ -114,7 +114,7 @@ function wrappedSlides(s) {
     const tl = t => TYPE_PLURAL[t] ? TYPE_PLURAL[t].toLowerCase() : '';
     const slides = [
         { icon: '✨', big: String(s.year), text: `Tu año en Mi Biblioteca, ${esc(appData.settings.userName || 'Sara')}` },
-        { icon: '✅', big: String(s.total), text: s.total === 1 ? 'obra terminada' : 'obras terminadas', sub: TYPE_ORDER.filter(t => s.byType[t]).map(t => `${TYPE_META[t].icon} ${s.byType[t]} ${tl(t)}`).join(' · ') },
+        { icon: '✅', big: String(s.total), text: s.total === 1 ? 'libro terminada' : 'libros terminadas', sub: TYPE_ORDER.filter(t => s.byType[t]).map(t => `${TYPE_META[t].icon} ${s.byType[t]} ${tl(t)}`).join(' · ') },
         { icon: '⏱️', big: `${s.hours} h`, text: 'de historias', sub: `Eso son unos ${Math.round(s.hours / 24)} días seguidos` }
     ];
     if (s.topType) slides.push({ icon: TYPE_META[s.topType].icon, big: TYPE_PLURAL[s.topType], text: 'fue lo tuyo este año' });
@@ -124,7 +124,7 @@ function wrappedSlides(s) {
     if (s.bestMonth) slides.push({ icon: '📅', big: s.bestMonth, text: `tu mejor mes: ${s.bestMonthCount} terminadas` });
     if (s.bestStreak) slides.push({ icon: '🔥', big: `${s.bestStreak} días`, text: 'tu mejor racha' });
     if (s.notes) slides.push({ icon: '📝', big: String(s.notes), text: `notas escritas (${s.words.toLocaleString(APP_LOCALE)} palabras)` });
-    if (s.bl) slides.push({ icon: '💖', big: String(s.bl), text: s.bl === 1 ? 'obra BL terminada' : 'obras BL terminadas' });
+    if (s.bl) slides.push({ icon: '💖', big: String(s.bl), text: s.bl === 1 ? 'libro BL terminada' : 'libros BL terminadas' });
     if (s.rereads) slides.push({ icon: '🔁', big: String(s.rereads), text: 'veces que repetiste algo que amas' });
     slides.push({ icon: '💜', big: '¡Gracias!', text: s.total ? 'Por otro año lleno de historias.' : 'Este año apenas empieza: ¡a por él!', final: true });
     return slides;
@@ -202,7 +202,7 @@ function wrappedImage(s) {
     ctx.font = font(54, 600); ctx.fillText('Mi año en Mi Biblioteca', 540, 170);
     ctx.font = font(150, 800); ctx.fillText(String(s.year), 540, 280 + 60);
     const lines = [
-        ['✅', `${s.total} ${s.total === 1 ? 'obra terminada' : 'obras terminadas'}`],
+        ['✅', `${s.total} ${s.total === 1 ? 'libro terminada' : 'libros terminadas'}`],
         ['⏱️', `${s.hours} horas de historias`],
         s.best && ['🏆', s.best.title],
         s.topTag && ['🏷️', s.topTag],

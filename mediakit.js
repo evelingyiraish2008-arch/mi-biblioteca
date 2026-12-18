@@ -83,10 +83,10 @@ function bannerMode(banner, fallback) {
     if (fallback) return 'blur';
     return 'pattern';
 }
-/** Todos los banners guardados: [{ kind, rec, ref }] (obras, personas, parejas, colecciones y perfil). */
+/** Todos los banners guardados: [{ kind, rec, ref }] (libros, personas, parejas, colecciones y perfil). */
 function bannerEntries(data) {
     const out = [];
-    [['works', 'Obras'], ['persons', 'Personas'], ['couples', 'Parejas'], ['collections', 'Colecciones']].forEach(([kind]) => (data[kind] || []).forEach(rec => { if (rec.banner) out.push({ kind, rec, ref: rec.banner }); }));
+    [['works', 'Libros'], ['persons', 'Personas'], ['couples', 'Parejas'], ['collections', 'Colecciones']].forEach(([kind]) => (data[kind] || []).forEach(rec => { if (rec.banner) out.push({ kind, rec, ref: rec.banner }); }));
     if (data.settings && data.settings.profileBanner) out.push({ kind: 'profile', rec: data.settings, ref: data.settings.profileBanner });
     return out;
 }
@@ -231,7 +231,7 @@ function imgParseOpenLibrary(json) {
 function imgParseGoogle(json) {
     return ((json && json.items) || []).map(i => imgResult(i.link, i.image && i.image.thumbnailLink, i.image && i.image.width, i.image && i.image.height, i.title, i.image && i.image.contextLink, 'google'));
 }
-/** Búsquedas sugeridas según lo que buscas (una obra, una persona…). */
+/** Búsquedas sugeridas según lo que buscas (un libro, una persona…). */
 function suggestQueries({ name = '', kind = 'works', type = '', people = [], year = new Date().getFullYear() } = {}) {
     const n = String(name || '').trim();
     if (!n) return [];
@@ -272,9 +272,9 @@ function webSuggestions({ name = '', kind = 'works', type = '', bl = false, seri
     if (kind === 'couples') return [s('La pareja'), s('Sus dramas juntos', 'dramas juntos'), s('Momentos', 'moments'), s('Fanart', 'fanart'), s('Behind the scenes', 'behind the scenes')];
     if (kind === 'collections') return [s('Ideas parecidas', 'recomendaciones'), s('Estética', 'aesthetic')];
     if (seriesType === 'Variedad') return [s('El programa'), s('Episodios', 'episodios'), s('Invitados por episodio', 'invitados episodios'), s('Miembros y presentadores', 'miembros presentadores cast'), s('Subtitulado en español', 'sub español'), s('Dónde verlo', 'dónde ver'), s('Mejores momentos', 'mejores momentos'), s('Lista de episodios (wiki)', 'wiki episode list')];
-    if (type === 'book') return [s('La obra'), s('Autor/a', 'autor'), s('Sinopsis', 'sinopsis'), s('Reseñas', 'reseña'), s('Saga o continuación', 'saga')];
-    if (type === 'manhwa') return [s('La obra', 'manhwa'), s('Dónde leerla', 'dónde leer'), s('Capítulos', 'capítulos'), s('Autor/a', 'autor'), s('Personajes', 'personajes'), s('Etiquetas y géneros', 'tags géneros')];
-    return [s('La obra', bl ? 'BL' : ''), s('Reparto', 'reparto'), s('Director/a', 'director'), s('Personajes y actores', 'personajes actores'), s('Sinopsis', 'sinopsis'), s('Etiquetas y géneros', 'tags géneros'), s('Dónde verla', 'dónde ver'), s('Wiki o ficha', 'wiki')];
+    if (type === 'book') return [s('El libro'), s('Autor/a', 'autor'), s('Sinopsis', 'sinopsis'), s('Reseñas', 'reseña'), s('Saga o continuación', 'saga')];
+    if (type === 'manhwa') return [s('El libro', 'manhwa'), s('Dónde leerla', 'dónde leer'), s('Capítulos', 'capítulos'), s('Autor/a', 'autor'), s('Personajes', 'personajes'), s('Etiquetas y géneros', 'tags géneros')];
+    return [s('El libro', bl ? 'BL' : ''), s('Reparto', 'reparto'), s('Director/a', 'director'), s('Personajes y actores', 'personajes actores'), s('Sinopsis', 'sinopsis'), s('Etiquetas y géneros', 'tags géneros'), s('Dónde verla', 'dónde ver'), s('Wiki o ficha', 'wiki')];
 }
 /** Búsquedas en webs sin API abierta (se abren en otra pestaña). */
 function webSearchUrls(q) {

@@ -178,7 +178,7 @@ FEATURE_ACTIONS['view-mode'] = key => {
     saveData();
     RENDERERS[page]();
 };
-/** Pinta la lista de obras de una página en el modo de vista elegido. */
+/** Pinta la lista de libros de una página en el modo de vista elegido. */
 function renderWorks(grid, list, page, cardOpts = {}) {
     const mode = viewModeOf(page);
     const sw = document.querySelector(`[data-view-switch="${page}"]`);
@@ -251,8 +251,8 @@ FEATURE_ACTIONS['person-photo-fresh'] = id => { const p = getPersonById(id); if 
 // 5. ATAJOS DE TECLADO
 // ============================================================
 const SHORTCUTS = [
-    ['N', 'Agregar obra'], ['Shift + N', 'Modo rápido (varias seguidas)'], ['/  o  Ctrl + F', 'Buscar'], ['Ctrl + K', 'Buscar o ir a…'],
-    ['E', 'Editar la obra abierta'], ['D', 'Duplicar la obra abierta'], ['F', 'Modo foco con la obra abierta'],
+    ['N', 'Agregar libro'], ['Shift + N', 'Modo rápido (varias seguidas)'], ['/  o  Ctrl + F', 'Buscar'], ['Ctrl + K', 'Buscar o ir a…'],
+    ['E', 'Editar el libro abierta'], ['D', 'Duplicar el libro abierta'], ['F', 'Modo foco con el libro abierta'],
     ['Ctrl + Z', 'Deshacer'], ['Ctrl + Shift + Z', 'Rehacer'], ['Ctrl + S', 'Guardar el formulario'], ['Esc', 'Cerrar'],
     ['G y luego H', 'Ir a Inicio'], ['G L / G S / G A / G M / G B', 'Libros, Series, Anime, Manhwas, BL'],
     ['G P / G J / G C / G E / G N / G X / G T / G R / G Q', 'Personas, Parejas, Colecciones, Estadísticas, Notas, Extras, Personalizar, Emisión, Qué ver'], ['?', 'Ver esta ayuda']

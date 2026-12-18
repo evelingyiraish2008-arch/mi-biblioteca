@@ -18,7 +18,7 @@ test('búsqueda avanzada en la página, en la paleta y con ayuda', async ({ page
     // Ayuda: probar una búsqueda y crear una colección inteligente con ella
     await page.evaluate(() => { closeModal('sheetModal'); openQueryHelp(); });
     await page.fill('#queryTry', 'estado:terminado');
-    await expect(page.locator('#queryTryHint')).toContainText('2 obras');
+    await expect(page.locator('#queryTryHint')).toContainText('2 libros');
     await page.press('#queryTry', 'Enter');
     await page.click('[data-act="query-to-smart"]');
     await expect(page.locator('#collectionSmart')).toBeChecked();
@@ -29,21 +29,21 @@ test('búsqueda avanzada en la página, en la paleta y con ayuda', async ({ page
     expect(errors).toEqual([]);
 });
 
-test('colección inteligente: se actualiza sola al cambiar las obras', async ({ page }) => {
+test('colección inteligente: se actualiza sola al cambiar los libros', async ({ page }) => {
     await openApp(page);
     await goTo(page, 'collections');
     await page.evaluate(() => { getWorkById('w1').sadness = 4; saveData(); openCollectionModal(); });
     await page.fill('#collectionName', 'Para llorar');
     await page.check('#collectionSmart');
     await page.locator('[data-act="smart-example"]', { hasText: 'Para llorar' }).click();
-    await expect(page.locator('#collectionQueryHint')).toContainText('1 obra ahora mismo');
+    await expect(page.locator('#collectionQueryHint')).toContainText('1 libro ahora mismo');
     await page.click('#collectionSaveBtn');
     const card = page.locator('.collection-card', { hasText: 'Para llorar' });
     await expect(card).toContainText('✨');
     await expect(card.locator('.chip')).toHaveText('1');
     await page.evaluate(() => mutate(() => { getWorkById('w2').sadness = 5; }));
     await expect(card.locator('.chip')).toHaveText('2');
-    // No aparece al añadir manualmente una obra a colecciones
+    // No aparece al añadir manualmente un libro a colecciones
     await page.evaluate(() => openCollectionPicker('w2'));
     await expect(page.locator('#sheetBody')).not.toContainText('Para llorar');
 });
@@ -94,7 +94,7 @@ test('vistas guardadas y filtro por fechas', async ({ page }) => {
     await expect(page.locator('#booksGrid .card')).toHaveCount(0);
 });
 
-test('obras parecidas con sus motivos', async ({ page }) => {
+test('libros parecidas con sus motivos', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => { getWorkById('w1').tags = 'fantasía, aventura'; getWorkById('w2').tags = 'fantasía, aventura'; saveData(); openDetail('w1'); });
     await page.locator('#detailPanel details[data-key="similar"] [data-act="similar"]').click();

@@ -43,7 +43,7 @@ test('ficha de personaje: se abre desde Personas, guarda por qué te gusta, esce
     expect(errors).toEqual([]);
 });
 
-test('personaje: cambiar nombre y buscar su imagen; una obra bloqueada no se edita', async ({ page }) => {
+test('personaje: cambiar nombre y buscar su imagen; un libro bloqueada no se edita', async ({ page }) => {
     const errors = await openApp(page);
     await seed(page);
     await page.route(/graphql\.anilist\.co|wikipedia\.org|commons\.wikimedia\.org|api\.jikan\.moe|api\.openverse\.org/, route => route.fulfill({ json: {} }));

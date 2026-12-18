@@ -119,7 +119,7 @@ describe('SyncEngine', () => {
         await syncLaptop.sync();
         await syncPhone.sync();
         assert.deepEqual(titles(phone), ['B']);
-        // El móvil vuelve a sincronizar y la obra borrada sigue sin aparecer
+        // El móvil vuelve a sincronizar y el libro borrada sigue sin aparecer
         await syncPhone.sync();
         await syncLaptop.sync();
         assert.deepEqual(titles(phone), ['B']);

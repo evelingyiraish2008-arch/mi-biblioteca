@@ -27,7 +27,7 @@ function periodRange(period, now = Date.now()) {
     if (period === '12m') return [dayKey(addDays(now, -365)), dayKey(now)];
     return ['0000-01-01', '9999-12-31'];
 }
-/** Obras con algo dentro del periodo: se agregaron, empezaron o terminaron en él. */
+/** Libros con algo dentro del periodo: se agregaron, empezaron o terminaron en él. */
 function worksInPeriod(works, period, now = Date.now()) {
     if (!period || period === 'all') return works;
     const [from, to] = periodRange(period, now);
@@ -68,7 +68,7 @@ function seasonality(works) {
 
 // ---------- Ritmo y proyección ----------
 /**
- * Ritmo de una obra en curso: unidades al día desde que empezaste, fecha estimada de fin
+ * Ritmo de un libro en curso: unidades al día desde que empezaste, fecha estimada de fin
  * y si se ha frenado (hace mucho más de lo normal que no avanzas).
  */
 function workPace(w, now = Date.now()) {
@@ -91,7 +91,7 @@ function workPace(w, now = Date.now()) {
 /** Ritmos generales: páginas al día (libros) y episodios a la semana (series y anime), de los últimos 12 meses. */
 function overallPace(works, now = Date.now()) {
     const from = dayKey(addDays(now, -365));
-    // Unidades consumidas en los últimos 12 meses (repartiendo cada obra por los días que duró) ÷ días del periodo
+    // Unidades consumidas en los últimos 12 meses (repartiendo cada libro por los días que duró) ÷ días del periodo
     const rate = list => {
         let units = 0, first = '';
         list.forEach(w => {
@@ -156,7 +156,7 @@ function ratingSpread(works) {
         return { type: t, ratings: r, median: median(r), min: r[0] || 0, max: r[r.length - 1] || 0 };
     }).filter(x => x.ratings.length);
 }
-/** Obras por década de publicación: [{ label: '2010s', count }]. */
+/** Libros por década de publicación: [{ label: '2010s', count }]. */
 function byDecade(works) {
     const map = new Map();
     works.forEach(w => { const y = Number(w.year); if (y > 1000) { const d = Math.floor(y / 10) * 10; map.set(d, (map.get(d) || 0) + 1); } });

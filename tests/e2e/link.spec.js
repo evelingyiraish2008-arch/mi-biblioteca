@@ -69,11 +69,11 @@ test('“Rellenar datos” trae el autor con su foto, y al guardar se crea y se 
     expect(w.personIds).toContain(id);
 });
 
-test('obras que ya tenías: Autores avisa de los nombres sin ficha y los crea de una vez', async ({ page }) => {
+test('libros que ya tenías: Autores avisa de los nombres sin ficha y los crea de una vez', async ({ page }) => {
     await openApp(page);
     await goTo(page, 'persons');
     const banner = page.locator('#personLinkBanner .link-banner');
-    await expect(banner).toContainText('nombre en tus obras sin ficha');
+    await expect(banner).toContainText('nombre en tus libros sin ficha');
     const before = await page.evaluate(() => appData.persons.length);
     page.once('dialog', d => { expect(d.message()).toContain('Gabriel García Márquez'); d.accept(); });
     await banner.locator('[data-act="link-all"]').click();

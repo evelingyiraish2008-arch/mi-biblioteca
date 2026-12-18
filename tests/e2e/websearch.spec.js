@@ -18,10 +18,10 @@ test('búsqueda global: encuentra personas por cualquier nombre y etiquetas, y o
     const hit = page.locator('#globalSearchResults .search-result', { hasText: 'Patrick Rothfuss' });
     await expect(hit).toHaveCount(1);
     await expect(hit).toContainText('Patrick James Rothfuss');
-    // Una etiqueta: sale como resultado y al tocarla se ven sus obras
+    // Una etiqueta: sale como resultado y al tocarla se ven sus libros
     await page.fill('#globalSearch', 'wuxia');
     const tag = page.locator('#globalSearchResults .search-result', { hasText: '#wuxia' });
-    await expect(tag).toContainText('Etiqueta · 1 obra');
+    await expect(tag).toContainText('Etiqueta · 1 libro');
     await tag.click();
     await expect(page.locator('#sheetBody')).toContainText("Heaven Official");
     await page.evaluate(() => closeModal('sheetModal'));
@@ -63,7 +63,7 @@ test('fichas: buscar el libro o el autor con sugerencias que sirven', async ({ p
     await expect(page.locator('#webQ')).toHaveValue('Cien años de soledad');
     const sugg = page.locator('#sheetBody .tag-list .chip');
     await expect(sugg.first()).toBeVisible();
-    await expect(sugg).toContainText(['La obra']);
+    await expect(sugg).toContainText(['El libro']);
     expect(await popupUrl(page, () => sugg.filter({ hasText: 'Sinopsis' }).click())).toContain('google.com/search?q=Cien%20a');
     // Autor
     await page.evaluate(() => { closeModal('sheetModal'); closeDetail(); openPersonDetail('p2'); });
@@ -92,7 +92,7 @@ test('panel de imágenes: solo Recomendadas y Google y Pinterest; el resto está
     await expect(page.locator('#imgSearchTabs .is-on')).toHaveText('✨ Recomendadas');
 });
 
-test('al buscar datos de una obra, también se ofrece buscarla en internet', async ({ page }) => {
+test('al buscar datos de un libro, también se ofrece buscarla en internet', async ({ page }) => {
     await openApp(page);
     await page.route(/graphql\.anilist\.co|api\.tvmaze\.com|api\.jikan\.moe|openlibrary\.org|googleapis\.com/, route => route.fulfill({ json: [] }));
     await page.evaluate(() => openWorkModal('book'));

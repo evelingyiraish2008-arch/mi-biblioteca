@@ -70,7 +70,7 @@ const TAG_CATALOG = [
 
 const tagNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 /**
- * Etiquetas del catálogo para una obra. Con `typed` (lo último que está escribiendo) autocompleta;
+ * Etiquetas del catálogo para un libro. Con `typed` (lo último que está escribiendo) autocompleta;
  * sin él, ofrece las más típicas según sea BL o no y según su país. No repite las que ya tiene (`own`).
  */
 function catalogSuggest(work, { typed = '', own = [], limit = 12 } = {}) {
@@ -89,7 +89,7 @@ function catalogSuggest(work, { typed = '', own = [], limit = 12 } = {}) {
         : ['familia elegida', 'crecimiento personal', 'amistad', 'agridulce', 'tragedia', 'redención', 'final feliz', 'oscuro', 'comedia romántica', 'reconfortante'];
     return [...new Set([...(work.bl ? byCountry : []), ...typical])].filter(t => !have.has(tagNorm(t))).slice(0, limit);
 }
-/** Grupos del catálogo sin las etiquetas que la obra ya tiene (para el panel "Más etiquetas"). */
+/** Grupos del catálogo sin las etiquetas que el libro ya tiene (para el panel "Más etiquetas"). */
 function catalogGroups(own = []) {
     const have = new Set(own.map(tagNorm));
     return TAG_CATALOG.map(g => ({ group: g.group, tags: g.tags.filter(t => !have.has(tagNorm(t))) })).filter(g => g.tags.length);

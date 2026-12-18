@@ -27,7 +27,7 @@ const monthTitle = key => { const [y, m] = key.split('-').map(Number); const s =
 
 function extrasTimeline() {
     const events = timelineEvents(appData);
-    if (!events.length) return emptyState('🕰️', 'Tu historia empieza aquí', 'Agrega, empieza y termina obras para ver tu cronología.');
+    if (!events.length) return emptyState('🕰️', 'Tu historia empieza aquí', 'Agrega, empieza y termina libros para ver tu cronología.');
     const groups = groupByMonth(events.slice(0, timelineLimit));
     return `<div class="timeline">${groups.map(g => `<div class="tl-month"><h4>${esc(monthTitle(g.key))}</h4>${g.items.map(e => `
         <div class="tl-item tl-${e.kind}"><span class="tl-dot">${e.icon}</span><span class="tl-date">${esc(fmtDate(e.date))}</span>
@@ -67,19 +67,19 @@ function extrasMood() {
         <div class="mood-grid">${Object.entries(MOODS).map(([k, m]) => `<button class="mood-option ${moodPick === k ? 'is-on' : ''}" data-act="mood-pick" data-id="${k}"><span>${m.icon}</span>${esc(m.label)}</button>`).join('')}</div>
         ${moodPick ? (list.length ? `<p class="hint" style="margin:14px 0 8px">Para ${esc(MOODS[moodPick].why)}:</p><div class="pick-list">${list.map(x => `<button class="pick-item" data-open="${x.work.id}"><div class="thumb">${img(x.work.image, x.work.type, x.work.title)}</div>
             <span class="info"><b>${esc(x.work.title)}</b><small>${TYPE_META[x.work.type].icon} ${esc(getTypeLabel(x.work.type))} · ${esc(x.why)}</small></span></button>`).join('')}</div>`
-            : '<p class="viz-empty">No encontré nada para ese ánimo. Añade spicy, tristeza y etiquetas a tus obras para afinar.</p>') : ''}`;
+            : '<p class="viz-empty">No encontré nada para ese ánimo. Añade spicy, tristeza y etiquetas a tus libros para afinar.</p>') : ''}`;
 }
 FEATURE_ACTIONS['mood-pick'] = k => { moodPick = k; renderExtras(); };
 
 function extrasGuess() {
     if (!guess) guess = guessRound(appData.works);
-    if (!guess) return emptyState('🎮', 'Necesitas al menos 4 obras con portada', 'Añade portadas para jugar.');
+    if (!guess) return emptyState('🎮', 'Necesitas al menos 4 libros con portada', 'Añade portadas para jugar.');
     const g = guess;
     return `<div class="guess">
         <div class="guess-score">Aciertos: <b>${guessScore.ok}</b> de ${guessScore.total}</div>
         <div class="guess-cover ${g.answered ? 'revealed' : ''}">${img(g.answer.image, g.answer.type, '')}</div>
         <div class="guess-options">${g.options.map(o => `<button class="btn ${g.answered ? (o.id === g.answer.id ? 'btn-success' : o.id === g.picked ? 'btn-danger' : 'btn-secondary') : 'btn-secondary'}" data-act="guess-pick" data-id="${o.id}" ${g.answered ? 'disabled' : ''}>${esc(o.title)}</button>`).join('')}</div>
-        ${g.answered ? `<p class="guess-result">${g.picked === g.answer.id ? '🎉 ¡Correcto!' : `😅 Era “${esc(g.answer.title)}”`}</p><button class="btn btn-primary btn-sm" data-act="guess-next">Otra →</button>` : '<p class="hint">¿De qué obra es esta portada? (está borrosa hasta que respondas)</p>'}
+        ${g.answered ? `<p class="guess-result">${g.picked === g.answer.id ? '🎉 ¡Correcto!' : `😅 Era “${esc(g.answer.title)}”`}</p><button class="btn btn-primary btn-sm" data-act="guess-next">Otra →</button>` : '<p class="hint">¿De qué libro es esta portada? (está borrosa hasta que respondas)</p>'}
     </div>`;
 }
 FEATURE_ACTIONS['guess-pick'] = id => { if (!guess || guess.answered) return; guess.answered = true; guess.picked = id; guessScore.total++; if (id === guess.answer.id) { guessScore.ok++; playSound('success'); } renderExtras(); };
@@ -113,13 +113,13 @@ function extrasCleanup() {
 }
 FEATURE_ACTIONS['cleanup-drop'] = () => {
     const g = cleanupSuggestions(appData).find(x => x.id === 'stalled');
-    if (!g || !confirm(`¿Marcar ${g.items.length} obras como abandonadas? Podrás deshacerlo.`)) return;
-    mutate(() => g.items.forEach(w => { w.status = 'abandonado'; }), `⏸️ ${g.items.length} obras abandonadas`, { label: 'Limpiar obras paradas' });
+    if (!g || !confirm(`¿Marcar ${g.items.length} libros como abandonadas? Podrás deshacerlo.`)) return;
+    mutate(() => g.items.forEach(w => { w.status = 'abandonado'; }), `⏸️ ${g.items.length} libros abandonadas`, { label: 'Limpiar libros paradas' });
 };
 
 function extrasQA() {
     return `<div class="qa-list">${QA_QUESTIONS.map(([id, q]) => { const a = answerQuestion(id, appData); return `<details class="expandable"><summary>${esc(q)}</summary>
-        <div class="expandable-content"><p>${esc(a.text)}</p>${a.workId ? `<button class="btn btn-secondary btn-sm" data-open="${a.workId}">Ver la obra</button>` : ''}</div></details>`; }).join('')}</div>`;
+        <div class="expandable-content"><p>${esc(a.text)}</p>${a.workId ? `<button class="btn btn-secondary btn-sm" data-open="${a.workId}">Ver el libro</button>` : ''}</div></details>`; }).join('')}</div>`;
 }
 
 // ============================================================
@@ -128,15 +128,15 @@ function extrasQA() {
 const TIPS = [
     'Pulsa <kbd>Ctrl</kbd>+<kbd>K</kbd> para buscar o ir a cualquier sección.',
     'Escribe <code>BL nota:5</code> en un buscador para ver tus BL de cinco estrellas.',
-    'Con <kbd>N</kbd> agregas una obra y con <kbd>Shift</kbd>+<kbd>N</kbd> varias seguidas (modo rápido).',
-    'En la ficha de una obra, “🎯 Foco” abre un modo grande para ir sumando episodios.',
+    'Con <kbd>N</kbd> agregas un libro y con <kbd>Shift</kbd>+<kbd>N</kbd> varias seguidas (modo rápido).',
+    'En la ficha de un libro, “🎯 Foco” abre un modo grande para ir sumando episodios.',
     'Las colecciones inteligentes se llenan solas: prueba con <code>tristeza:>=4</code>.',
     '¿Borraste algo sin querer? Pulsa <kbd>Ctrl</kbd>+<kbd>Z</kbd> o búscalo en la papelera (Personalizar).',
-    'Usa “🔎 Rellenar datos por el título” al agregar una obra para no escribirlo todo.',
+    'Usa “🔎 Rellenar datos por el título” al agregar un libro para no escribirlo todo.',
     'Guarda tus combinaciones de filtros como “vistas” con el botón ＋ Guardar vista.',
     'En Estadísticas, “🎁 Tu año en Mi Biblioteca” crea un resumen para compartir.',
     'Activa los avisos en Personalizar para que te recuerde los episodios de hoy.',
-    'Arrastra el botón “➕ Mi Biblioteca” a tus marcadores para guardar obras desde cualquier web.',
+    'Arrastra el botón “➕ Mi Biblioteca” a tus marcadores para guardar libros desde cualquier web.',
     'Prueba las vistas Tabla, Estantería y Mosaico en Libros, Series o Anime.'
 ];
 function renderTip() {
@@ -152,7 +152,7 @@ FEATURE_ACTIONS['tip-hide'] = () => { appData.settings.tipHiddenOn = todayISO();
 
 const TOUR_STEPS = [
     ['.sidebar .nav-section', '📚 Aquí están tus secciones: libros, series, anime, manhwas, BL y más.'],
-    ['#page-home [data-add]', '＋ Agrega una obra. Puedes rellenar los datos solos buscando por el título.'],
+    ['#page-home [data-add]', '＋ Agrega un libro. Puedes rellenar los datos solos buscando por el título.'],
     ['#heroBanner', '▶️ Lo que estás viendo o leyendo aparece aquí para seguir con un toque.'],
     ['#todayGrid', '🔥 Tu racha, tu reto del año y lo que se emite hoy.'],
     ['.sidebar-search', '🔍 Busca lo que sea o ve a cualquier sitio (también con Ctrl+K).'],
@@ -207,7 +207,7 @@ const COLLECTION_TEMPLATES = [
     { name: '🍿 Maratón de finde', query: '', desc: 'Una lista a mano para el fin de semana' }
 ];
 FEATURE_ACTIONS['coll-templates'] = () => openSheet('📋 Plantillas de colecciones', () => `<p class="panel-desc" style="margin:0 0 12px">Las que tienen búsqueda se llenan solas.</p>
-    <div class="pick-list">${COLLECTION_TEMPLATES.map((t, i) => `<button class="pick-item" data-act="coll-template" data-id="${i}"><span class="info"><b>${esc(t.name)}</b><small>${esc(t.desc)}${t.query ? ` · ${searchWorks(appData.works, t.query).length} obras ahora` : ''}</small></span></button>`).join('')}</div>`);
+    <div class="pick-list">${COLLECTION_TEMPLATES.map((t, i) => `<button class="pick-item" data-act="coll-template" data-id="${i}"><span class="info"><b>${esc(t.name)}</b><small>${esc(t.desc)}${t.query ? ` · ${searchWorks(appData.works, t.query).length} libros ahora` : ''}</small></span></button>`).join('')}</div>`);
 FEATURE_ACTIONS['coll-template'] = i => {
     const t = COLLECTION_TEMPLATES[Number(i)];
     if (!t) return;
@@ -222,7 +222,7 @@ FEATURE_ACTIONS['coll-template'] = i => {
 let present = null;
 function startPresentation(works, title = 'Mi Biblioteca') {
     const list = works.filter(Boolean);
-    if (!list.length) { showToast('No hay obras para presentar'); return; }
+    if (!list.length) { showToast('No hay libros para presentar'); return; }
     present = { list, i: 0, title, timer: null };
     const el = $('presentMode');
     el.hidden = false;
@@ -307,7 +307,7 @@ FEATURE_ACTIONS['sugg-dismiss'] = (id, el) => { const w = getWorkById(id); if (w
 /** Aviso de la campana: terminadas sin valorar. */
 function rateReminderItems() {
     const list = unratedFinished(appData.works);
-    return list.length ? [{ id: `rate:${list.length}:${list.map(w => w.id).join(',').length}`, icon: '⭐', workId: list[0].id, title: `${list.length === 1 ? 'Una obra terminada' : list.length + ' obras terminadas'} sin valorar`, text: `Empieza por “${list[0].title}”` }] : [];
+    return list.length ? [{ id: `rate:${list.length}:${list.map(w => w.id).join(',').length}`, icon: '⭐', workId: list[0].id, title: `${list.length === 1 ? 'Un libro terminada' : list.length + ' libros terminadas'} sin valorar`, text: `Empieza por “${list[0].title}”` }] : [];
 }
 
 // ============================================================
@@ -315,7 +315,7 @@ function rateReminderItems() {
 // ============================================================
 FEATURE_ACTIONS['export-ics'] = () => {
     const ics = buildIcs(appData.works);
-    if (!/BEGIN:VEVENT/.test(ics)) { showToast('📅 Asigna el día de emisión a tus obras en curso para crear el calendario', 'error', 5000); return; }
+    if (!/BEGIN:VEVENT/.test(ics)) { showToast('📅 Asigna el día de emisión a tus libros en curso para crear el calendario', 'error', 5000); return; }
     downloadBlob(new Blob([ics], { type: 'text/calendar' }), 'mi-biblioteca-emisiones.ics');
     showToast('📅 Calendario descargado: ábrelo para añadirlo a Google Calendar, Apple o Outlook');
 };

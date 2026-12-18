@@ -70,7 +70,7 @@ test('importar un CSV de Goodreads: columnas, vista previa, duplicados y deshace
     await page.locator('.import-table tbody tr', { hasText: 'Circe' }).locator('input').uncheck();
     await page.locator('label', { hasText: 'Ignorarlas' }).click();
     await page.click('[data-act="imp-run"]');
-    await expect(page.locator('#sheetBody')).toContainText('1 obra nueva');
+    await expect(page.locator('#sheetBody')).toContainText('1 libro nueva');
     await expect(page.locator('#sheetBody')).toContainText('1 ignorada');
     const dune = (await stored(page)).works.find(w => w.title === 'Dune');
     expect([dune.type, dune.status, dune.rating, dune.pages, dune.endDate]).toEqual(['book', 'terminado', 4, 412, '2026-01-10']);
@@ -80,7 +80,7 @@ test('importar un CSV de Goodreads: columnas, vista previa, duplicados y deshace
     expect(await page.evaluate(() => appData.works.some(w => w.title === 'Dune'))).toBe(false);
 });
 
-test('seleccionar varias obras: cambiar estado, colección y enviar a la papelera', async ({ page }) => {
+test('seleccionar varios libros: cambiar estado, colección y enviar a la papelera', async ({ page }) => {
     await openApp(page);
     await goTo(page, 'books');
     await page.locator('#page-books [data-act="select-mode"]').click();

@@ -1,6 +1,6 @@
 /*
  * Mi Biblioteca · readingkit.js
- * Estantes y diario de lecturas. Funciones puras (sin DOM): reciben obras y colecciones y devuelven datos listos para pintar.
+ * Estantes y diario de lecturas. Funciones puras (sin DOM): reciben libros y colecciones y devuelven datos listos para pintar.
  */
 'use strict';
 const SHELF_DEFS = [

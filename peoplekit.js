@@ -1,12 +1,12 @@
 /*
  * Mi Biblioteca · peoplekit.js
- * Vincular personas con obras: buscar a quién te refieres al escribir un nombre,
+ * Vincular personas con libros: buscar a quién te refieres al escribir un nombre,
  * nombres parecidos, seudónimos, varios roles, reparto con personajes y personas huérfanas.
  * Funciones puras (sin DOM). Dependen de utils.js (norm, splitList) y history.js (levenshtein).
  */
 'use strict';
 
-/** Campos de una obra que nombran personas y el rol que tiene quien aparece en cada uno. */
+/** Campos de un libro que nombran personas y el rol que tiene quien aparece en cada uno. */
 const PERSON_FIELDS = { author: 'author', actors: 'actor', directors: 'director', studio: 'studio' };
 const PERSON_ROLES = { actor: 'Actor / Actriz', author: 'Autor / Autora', director: 'Director / Directora', studio: 'Estudio' };
 
@@ -66,19 +66,19 @@ function splitNames(str) {
     return String(str || '').split(/\s*(?:[,;\n]|\s+y\s+|\s+&\s+|\s+and\s+)\s*/i).map(s => s.trim()).filter(Boolean);
 }
 
-/** ¿Aparece la persona en la obra? Por su id vinculado o por cualquiera de sus nombres en los campos de personas. */
+/** ¿Aparece la persona en el libro? Por su id vinculado o por cualquiera de sus nombres en los campos de personas. */
 function workHasPerson(w, p) {
     if (Array.isArray(w.personIds) && w.personIds.includes(p.id)) return true;
     return Object.keys(PERSON_FIELDS).some(f => splitList(w[f]).some(n => personHasName(p, n)));
 }
 const worksOfPerson = (p, works) => works.filter(w => workHasPerson(w, p));
-/** Ids de las personas que nombra una obra (por nombre o seudónimo). */
+/** Ids de las personas que nombra un libro (por nombre o seudónimo). */
 function linkPersonIds(w, persons) {
     const ids = new Set();
     Object.keys(PERSON_FIELDS).forEach(f => splitList(w[f]).forEach(n => { const p = persons.find(x => personHasName(x, n)); if (p) ids.add(p.id); }));
     return [...ids];
 }
-/** Reparto de una obra: cada persona vinculada con su rol y, si lo hay, el personaje que interpreta. */
+/** Reparto de un libro: cada persona vinculada con su rol y, si lo hay, el personaje que interpreta. */
 function castOf(w, persons) {
     const out = [];
     Object.entries(PERSON_FIELDS).forEach(([f, role]) => splitList(w[f]).forEach(name => {
@@ -88,7 +88,7 @@ function castOf(w, persons) {
     }));
     return out;
 }
-/** Cambia el nombre de una persona en las obras donde aparece (tras renombrarla). Devuelve cuántas obras cambió. */
+/** Cambia el nombre de una persona en los libros donde aparece (tras renombrarla). Devuelve cuántas libros cambió. */
 function renamePersonInWorks(works, p, oldName, newName) {
     const k = nameKey(oldName);
     let n = 0;
@@ -104,7 +104,7 @@ function renamePersonInWorks(works, p, oldName, newName) {
     });
     return n;
 }
-/** Quita a una persona de las obras (sus nombres y su vínculo). Devuelve las obras cambiadas. */
+/** Quita a una persona de los libros (sus nombres y su vínculo). Devuelve los libros cambiadas. */
 function removePersonFromWorks(works, p) {
     const changed = [];
     works.forEach(w => {
@@ -121,15 +121,15 @@ function removePersonFromWorks(works, p) {
     return changed;
 }
 /**
- * Personas huérfanas: creadas desde el formulario de una obra (autoCreated) y que ya no aparecen
- * en ninguna obra, pareja ni personaje. Las que añadiste a mano nunca se consideran huérfanas.
+ * Personas huérfanas: creadas desde el formulario de un libro (autoCreated) y que ya no aparecen
+ * en ninguna libro, pareja ni personaje. Las que añadiste a mano nunca se consideran huérfanas.
  */
 function orphanPersons(data) {
     const inCouples = new Set((data.couples || []).flatMap(c => [c.personA, c.personB]).filter(Boolean));
     const inChars = new Set((data.works || []).flatMap(w => (w.characters || []).map(c => c.personId)).filter(Boolean));
     return (data.persons || []).filter(p => p.autoCreated && !inCouples.has(p.id) && !inChars.has(p.id) && !worksOfPerson(p, data.works || []).length);
 }
-/** Todos los personajes de todas las obras, con su obra y su intérprete. */
+/** Todos los personajes de todas los libros, con su libro y su intérprete. */
 function allCharacters(works, persons) {
     const out = [];
     works.forEach(w => (w.characters || []).forEach(c => out.push({ ...c, work: w, person: persons.find(p => p.id === c.personId) || null })));
@@ -151,7 +151,7 @@ function titleMatchesName(title, name) {
     return need.length > 0 && need.every(w => words.has(w));
 }
 /**
- * Nombres de las obras que todavía no tienen ficha en Personas (autor, actores y directores).
+ * Nombres de los libros que todavía no tienen ficha en Personas (autor, actores y directores).
  * Devuelve [{ name, role, works }] sin repetir, con el rol del primer campo donde aparece.
  */
 function missingPersons(works, persons) {
@@ -169,7 +169,7 @@ function missingPersons(works, persons) {
     return [...out.values()].sort((a, b) => b.works - a.works || a.name.localeCompare(b.name, 'es'));
 }
 /**
- * Personajes que trae una fuente ({ name, character, characterRole }) que la obra aún no tiene.
+ * Personajes que trae una fuente ({ name, character, characterRole }) que el libro aún no tiene.
  * Se unen a su intérprete con personId. No repite personajes por nombre.
  */
 function newCharacters(existing, metaPeople, persons, makeId) {
@@ -185,12 +185,12 @@ function newCharacters(existing, metaPeople, persons, makeId) {
 }
 
 // ---------- Parejas entre personajes ----------
-/** Con quién forma pareja un personaje dentro de su obra (en los dos sentidos: lo apuntado en él o en el otro). */
+/** Con quién forma pareja un personaje dentro de su libro (en los dos sentidos: lo apuntado en él o en el otro). */
 function characterPairs(work, char) {
     const mine = new Set(char.pairs || []);
     return (work.characters || []).filter(o => o.id !== char.id && (mine.has(o.id) || (o.pairs || []).includes(char.id)));
 }
-/** Apunta (o quita) la pareja entre dos personajes de la obra. Al quitarla se borra en los dos lados. */
+/** Apunta (o quita) la pareja entre dos personajes del libro. Al quitarla se borra en los dos lados. */
 function setCharacterPair(work, aId, bId, on) {
     const a = (work.characters || []).find(c => c.id === aId), b = (work.characters || []).find(c => c.id === bId);
     if (!a || !b || a === b) return false;

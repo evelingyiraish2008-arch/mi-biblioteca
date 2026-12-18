@@ -32,7 +32,7 @@ test('con la app en segundo plano sale una notificación; a la vista, un aviso i
     await fakeNotifications(page, 'granted');
     await openApp(page);
     await page.evaluate(() => { appData.settings.notify = { enabled: true, daily: { on: false }, weekly: { on: false }, streak: { on: false }, inactivity: { on: false }, airing: { on: false } }; });
-    // Recordatorio de una obra que ya toca
+    // Recordatorio de un libro que ya toca
     await page.evaluate(() => { getWorkById('w2').reminder = { mode: 'once', at: Date.now() - 1000, note: 'Relee el final' }; saveData(); });
     await page.evaluate(() => Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }));
     await page.evaluate(() => checkNotifications());
@@ -62,10 +62,10 @@ test('recordarme desde la ficha y verlo en la campana', async ({ page }) => {
     await expect(page.locator('#sheetBody')).toContainText('Cien años de soledad');
 });
 
-test('abrir la app desde un aviso abre la obra', async ({ page }) => {
+test('abrir la app desde un aviso abre el libro', async ({ page }) => {
     await openApp(page, '');
     await page.evaluate(() => whenSaved());
-    const url = page.url().split('#')[0] + '?obra=w4';
+    const url = page.url().split('#')[0] + '?libro=w4';
     await page.goto(url);
     await expect(page.locator('#detailPanel .detail-title')).toHaveText('Cien años de soledad');
 });

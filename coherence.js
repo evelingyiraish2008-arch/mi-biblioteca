@@ -10,7 +10,7 @@
 // ============================================================
 const tagKey = t => String(t || '').trim().toLowerCase();
 
-/** Estadísticas de cada etiqueta: cuántas obras la usan y cuándo se usó por última vez. */
+/** Estadísticas de cada etiqueta: cuántas libros la usan y cuándo se usó por última vez. */
 function tagStats(works) {
     const map = new Map();
     works.forEach(w => {
@@ -30,7 +30,7 @@ function dedupeTags(list) {
     const seen = new Set();
     return list.filter(t => { const k = tagKey(t); if (!k || seen.has(k)) return false; seen.add(k); return true; });
 }
-/** Cambia el nombre de una etiqueta en todas las obras (si "to" ya existe, se fusionan). Devuelve las obras cambiadas. */
+/** Cambia el nombre de una etiqueta en todas los libros (si "to" ya existe, se fusionan). Devuelve los libros cambiadas. */
 function renameTag(works, from, to) {
     const k = tagKey(from), label = String(to || '').trim();
     if (!k || !label) return [];
@@ -43,7 +43,7 @@ function renameTag(works, from, to) {
     });
     return changed;
 }
-/** Quita una etiqueta de todas las obras. Devuelve las obras cambiadas. */
+/** Quita una etiqueta de todas los libros. Devuelve los libros cambiadas. */
 function removeTag(works, tag) {
     const k = tagKey(tag);
     const changed = [];
@@ -68,7 +68,7 @@ function suggestTagFixes(input, known, { min = 0.75 } = {}) {
         return best;
     }).filter(Boolean);
 }
-/** Etiquetas que llevan obras parecidas (mismo autor/estudio, tipo, título parecido) y esta todavía no tiene. */
+/** Etiquetas que llevan libros parecidas (mismo autor/estudio, tipo, título parecido) y esta todavía no tiene. */
 function suggestTagsFor(work, works, limit = 6) {
     const own = new Set(splitList(work.tags).map(tagKey));
     const scores = new Map();
@@ -110,7 +110,7 @@ function reviewAverage(scores) {
     const vals = REVIEW_CRITERIA.map(([k]) => Number((scores || {})[k]) || 0).filter(v => v > 0);
     return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
 }
-/** Notas de una obra: primero las fijadas, luego de la más nueva a la más antigua. */
+/** Notas de un libro: primero las fijadas, luego de la más nueva a la más antigua. */
 function notesOfWork(notes, workId, type = 'all') {
     return notes.filter(n => n.workId === workId && (type === 'all' || noteType(n) === type))
         .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
@@ -137,7 +137,7 @@ function addReread(w, { date, rating = 0, note = '' } = {}) {
     w.rereading = false;
     return w;
 }
-/** Obras más repetidas: [{ work, times }]. */
+/** Libros más repetidas: [{ work, times }]. */
 function mostRevisited(works, limit = 5) {
     return works.filter(w => (w.rereads || []).length)
         .map(w => ({ work: w, times: (w.rereads || []).length + 1 }))

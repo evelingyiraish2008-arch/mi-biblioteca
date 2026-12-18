@@ -1,6 +1,6 @@
 /*
  * Mi Biblioteca · metadata.js
- * Busca datos y portadas de una obra por su título en servicios públicos y gratuitos:
+ * Busca datos y portadas de un libro por su título en servicios públicos y gratuitos:
  *   Libros  → Open Library y Google Books
  *   Series  → TVmaze (y TMDB si pones tu clave gratuita en Personalizar)
  *   Películas → TMDB (con clave) o iTunes

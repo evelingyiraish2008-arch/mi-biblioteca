@@ -26,7 +26,7 @@ describe('papelera', () => {
         // y vuelve a separarlo si llega ya separado
         assert.deepEqual(normalizeData(d).trash.works.map(w => w.id), ['x']);
     });
-    it('una obra va a la papelera con sus notas, sale de sus colecciones y vuelve a ellas al restaurarla', () => {
+    it('un libro va a la papelera con sus notas, sale de sus colecciones y vuelve a ellas al restaurarla', () => {
         const d = sample();
         h.trashRecord(d, 'works', 'a', NOW, { from: 'Libros' });
         assert.deepEqual(d.works.map(w => w.id), ['b']);
@@ -41,7 +41,7 @@ describe('papelera', () => {
         assert.deepEqual(d.collections[0].items, ['b', 'a']);
         assert.equal(h.trashCount(d), 0);
     });
-    it('borrar para siempre una obra también borra sus notas de la papelera', () => {
+    it('borrar para siempre un libro también borra sus notas de la papelera', () => {
         const d = sample();
         h.trashRecord(d, 'works', 'a', NOW);
         h.purgeRecord(d, 'works', 'a');
@@ -86,7 +86,7 @@ describe('deshacer y rehacer', () => {
     });
 });
 
-describe('versiones de una obra', () => {
+describe('versiones de un libro', () => {
     it('apunta los campos que cambian y junta los cambios seguidos', () => {
         const d = sample();
         let before = h.indexRecords(d);
@@ -155,7 +155,7 @@ describe('duplicar y títulos parecidos', () => {
         assert.ok(h.titleSimilarity('Jujutsu Kaisen', 'Jujutsu Kaisen 0') >= 0.85);
         assert.ok(h.titleSimilarity('Solo Leveling', 'True Beauty') < 0.5);
     });
-    it('findSimilarWorks devuelve las más parecidas, sin la propia obra', () => {
+    it('findSimilarWorks devuelve las más parecidas, sin la propia libro', () => {
         const works = [{ id: '1', title: 'Spy x Family' }, { id: '2', title: 'Spy x Family Code: White' }, { id: '3', title: 'Bleach' }];
         assert.deepEqual(h.findSimilarWorks('spy x famly', works).map(x => x.work.id), ['1']);
         assert.deepEqual(h.findSimilarWorks('Spy x Family', works, { excludeId: '1' }).map(x => x.work.id), ['2']);

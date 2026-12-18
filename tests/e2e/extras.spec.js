@@ -100,7 +100,7 @@ test('compartir, nota rápida y presentación', async ({ page }) => {
     await expect(page.locator('#presentMode')).toBeHidden();
 });
 
-test('sugerencias en la ficha y aviso de obras sin valorar', async ({ page }) => {
+test('sugerencias en la ficha y aviso de libros sin valorar', async ({ page }) => {
     await openApp(page);
     await page.evaluate(() => { const w = getWorkById('w4'); w.progress = 471; w.status = 'leyendo'; saveData(); openDetail('w4'); });
     const sugg = page.locator('#detailPanel .smart-sugg', { hasText: 'Ya llegaste al final' });

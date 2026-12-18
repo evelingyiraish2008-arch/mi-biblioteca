@@ -16,7 +16,7 @@ function timelineEvents(data) {
         if (w.endDate && isDone(w)) ev.push({ date: w.endDate, kind: 'end', icon: '✅', text: `Terminaste “${w.title}”${w.rating ? ` · ★ ${ratingText(w.rating)}` : ''}`, workId: w.id });
         (w.rereads || []).forEach((r, i) => { if (r.date) ev.push({ date: r.date, kind: 'reread', icon: '🔁', text: `${i + 2}ª vez con “${w.title}”`, workId: w.id }); });
     });
-    data.notes.forEach(n => { if (n.createdAt && !n.sample) ev.push({ date: dayKey(n.createdAt), kind: 'note', icon: '📝', text: `Escribiste sobre “${n.workTitle || 'una obra'}”`, workId: n.workId }); });
+    data.notes.forEach(n => { if (n.createdAt && !n.sample) ev.push({ date: dayKey(n.createdAt), kind: 'note', icon: '📝', text: `Escribiste sobre “${n.workTitle || 'un libro'}”`, workId: n.workId }); });
     (data.settings.diary || []).forEach(d => ev.push({ date: d.date, kind: 'diary', icon: '📔', text: d.text, diaryId: d.id }));
     return ev.filter(e => e.date).sort((a, b) => b.date.localeCompare(a.date) || a.kind.localeCompare(b.kind));
 }
@@ -46,9 +46,9 @@ function cleanupSuggestions(data, now = Date.now()) {
     const out = [];
     const works = data.works;
     const add = (id, icon, text, items, action) => { if (items.length) out.push({ id, icon, text, items, action }); };
-    add('nocover', '🖼️', 'Obras sin portada', works.filter(w => !w.image), 'edit');
+    add('nocover', '🖼️', 'Libros sin portada', works.filter(w => !w.image), 'edit');
     add('norating', '⭐', 'Terminadas sin valorar', works.filter(w => isDone(w) && !Number(w.rating)), 'rate');
-    add('notags', '🏷️', 'Obras sin etiquetas', works.filter(w => !splitList(w.tags).length), 'edit');
+    add('notags', '🏷️', 'Libros sin etiquetas', works.filter(w => !splitList(w.tags).length), 'edit');
     add('nototal', '📏', 'En curso sin total (no se puede seguir el progreso)', works.filter(w => isActive(w) && !getTotal(w)), 'edit');
     add('stalled', '⏸️', 'En curso sin avanzar desde hace más de 2 meses', works.filter(w => {
         if (!isActive(w)) return false;
@@ -65,8 +65,8 @@ function cleanupSuggestions(data, now = Date.now()) {
 
 // ---------- Preguntas sobre tus datos ----------
 const QA_QUESTIONS = [
-    ['bestYear', '¿Cuál fue mi mejor año?'], ['longest', '¿Cuál es la obra más larga que he terminado?'], ['fastest', '¿Qué terminé más rápido?'],
-    ['topAuthor', '¿Qué autor o estudio he visto más?'], ['firstEver', '¿Qué fue lo primero que terminé?'], ['bestRated', '¿Cuál es mi obra mejor valorada?'],
+    ['bestYear', '¿Cuál fue mi mejor año?'], ['longest', '¿Cuál es el libro más larga que he terminado?'], ['fastest', '¿Qué terminé más rápido?'],
+    ['topAuthor', '¿Qué autor o estudio he visto más?'], ['firstEver', '¿Qué fue lo primero que terminé?'], ['bestRated', '¿Cuál es mi libro mejor valorada?'],
     ['oldestPending', '¿Qué pendiente llevo más tiempo sin empezar?'], ['blShare', '¿Cuánto BL veo?'], ['hours', '¿Cuántas horas llevo en total?'], ['favMonth', '¿En qué mes termino más cosas?']
 ];
 function answerQuestion(id, data) {
@@ -78,16 +78,16 @@ function answerQuestion(id, data) {
             const m = new Map();
             done.forEach(w => { if (w.endDate) { const y = w.endDate.slice(0, 4); m.set(y, (m.get(y) || 0) + 1); } });
             const best = [...m.entries()].sort((a, b) => b[1] - a[1])[0];
-            return best ? { text: `${best[0]}, con ${best[1]} ${best[1] === 1 ? 'obra terminada' : 'obras terminadas'}.` } : { text: 'Aún no has terminado nada con fecha de fin.' };
+            return best ? { text: `${best[0]}, con ${best[1]} ${best[1] === 1 ? 'libro terminada' : 'libros terminadas'}.` } : { text: 'Aún no has terminado nada con fecha de fin.' };
         }
         case 'longest': {
             const w = pick(done.filter(x => getTotal(x)), (a, b) => estimateMinutes({ ...b, progress: getTotal(b) }) - estimateMinutes({ ...a, progress: getTotal(a) }));
-            return w ? { text: `“${w.title}”: ${getTotal(w)} ${w.type === 'book' ? 'páginas' : w.type === 'manhwa' ? 'capítulos' : 'episodios'}.`, workId: w.id } : { text: 'Todavía no hay obras terminadas con su longitud.' };
+            return w ? { text: `“${w.title}”: ${getTotal(w)} ${w.type === 'book' ? 'páginas' : w.type === 'manhwa' ? 'capítulos' : 'episodios'}.`, workId: w.id } : { text: 'Todavía no hay libros terminadas con su longitud.' };
         }
         case 'fastest': {
             const list = done.filter(w => w.startDate && w.endDate && w.endDate >= w.startDate);
             const w = pick(list, (a, b) => (new Date(a.endDate) - new Date(a.startDate)) - (new Date(b.endDate) - new Date(b.startDate)));
-            if (!w) return { text: 'Necesito obras terminadas con fecha de inicio y de fin.' };
+            if (!w) return { text: 'Necesito libros terminadas con fecha de inicio y de fin.' };
             const d = Math.round((new Date(w.endDate) - new Date(w.startDate)) / 86400000) + 1;
             return { text: `“${w.title}”, en ${d} ${d === 1 ? 'día' : 'días'}.`, workId: w.id };
         }
@@ -95,15 +95,15 @@ function answerQuestion(id, data) {
             const m = new Map();
             works.forEach(w => [...splitList(w.author), ...splitList(w.studio)].forEach(x => { const k = norm(x); const c = m.get(k) || { x, n: 0 }; c.n++; m.set(k, c); }));
             const top = [...m.values()].sort((a, b) => b.n - a.n)[0];
-            return top ? { text: `${top.x}, con ${top.n} ${top.n === 1 ? 'obra' : 'obras'}.` } : { text: 'Añade autor o estudio a tus obras para saberlo.' };
+            return top ? { text: `${top.x}, con ${top.n} ${top.n === 1 ? 'libro' : 'libros'}.` } : { text: 'Añade autor o estudio a tus libros para saberlo.' };
         }
         case 'firstEver': {
             const w = pick(done.filter(x => x.endDate), (a, b) => a.endDate.localeCompare(b.endDate));
-            return w ? { text: `“${w.title}”, el ${fmtDate(w.endDate)}.`, workId: w.id } : { text: 'Aún no hay obras terminadas con fecha.' };
+            return w ? { text: `“${w.title}”, el ${fmtDate(w.endDate)}.`, workId: w.id } : { text: 'Aún no hay libros terminadas con fecha.' };
         }
         case 'bestRated': {
             const w = pick(works.filter(x => Number(x.rating)), (a, b) => Number(b.rating) - Number(a.rating) || (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0));
-            return w ? { text: `“${w.title}” con ★ ${ratingText(w.rating)}.`, workId: w.id } : { text: 'Valora alguna obra con estrellas.' };
+            return w ? { text: `“${w.title}” con ★ ${ratingText(w.rating)}.`, workId: w.id } : { text: 'Valora alguna libro con estrellas.' };
         }
         case 'oldestPending': {
             const w = pick(works.filter(x => isPlanned(x) && x.createdAt), (a, b) => a.createdAt - b.createdAt);
@@ -111,7 +111,7 @@ function answerQuestion(id, data) {
         }
         case 'blShare': {
             const n = works.filter(w => w.bl).length;
-            return { text: works.length ? `${n} de ${works.length} obras (${Math.round(n / works.length * 100)} %) son BL.` : 'Aún no tienes obras.' };
+            return { text: works.length ? `${n} de ${works.length} libros (${Math.round(n / works.length * 100)} %) son BL.` : 'Aún no tienes libros.' };
         }
         case 'hours': {
             const h = Math.round(works.reduce((a, w) => a + estimateMinutes(w), 0) / 60);
@@ -121,7 +121,7 @@ function answerQuestion(id, data) {
             const m = Array(12).fill(0);
             done.forEach(w => { if (w.endDate) m[Number(w.endDate.slice(5, 7)) - 1]++; });
             const i = m.indexOf(Math.max(...m));
-            return Math.max(...m) ? { text: `En ${['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][i]} (${m[i]} terminadas).` } : { text: 'Aún no hay obras terminadas con fecha.' };
+            return Math.max(...m) ? { text: `En ${['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][i]} (${m[i]} terminadas).` } : { text: 'Aún no hay libros terminadas con fecha.' };
         }
         default: return { text: '' };
     }
@@ -145,7 +145,7 @@ function moodSuggestions(works, mood, limit = 5) {
 }
 
 // ---------- Adivina por portada ----------
-/** Una ronda: la respuesta y 3 opciones falsas (de las obras con portada). random se puede fijar para las pruebas. */
+/** Una ronda: la respuesta y 3 opciones falsas (de los libros con portada). random se puede fijar para las pruebas. */
 function guessRound(works, random = Math.random) {
     const pool = works.filter(w => w.image && w.title);
     if (pool.length < 4) return null;
@@ -160,12 +160,12 @@ function guessRound(works, random = Math.random) {
 // ---------- Retos ----------
 const CHALLENGE_TEMPLATES = [
     { id: 'books5', icon: '📚', title: 'Termina 5 libros', goal: 5, kind: 'finish', type: 'book' },
-    { id: 'bl3', icon: '💖', title: 'Termina 3 obras BL', goal: 3, kind: 'finish', bl: true },
+    { id: 'bl3', icon: '💖', title: 'Termina 3 libros BL', goal: 3, kind: 'finish', bl: true },
     { id: 'anime3', icon: '🎌', title: 'Termina 3 animes', goal: 3, kind: 'finish', type: 'anime' },
-    { id: 'newstudio', icon: '🆕', title: 'Prueba 3 obras de autores o estudios nuevos para ti', goal: 3, kind: 'newcreator' },
+    { id: 'newstudio', icon: '🆕', title: 'Prueba 3 libros de autores o estudios nuevos para ti', goal: 3, kind: 'newcreator' },
     { id: 'streak7', icon: '🔥', title: 'Racha de 7 días', goal: 7, kind: 'streak' },
     { id: 'notes5', icon: '📝', title: 'Escribe 5 notas', goal: 5, kind: 'notes' },
-    { id: 'pending3', icon: '🧹', title: 'Saca 3 obras de tus pendientes (empiézalas)', goal: 3, kind: 'start' }
+    { id: 'pending3', icon: '🧹', title: 'Saca 3 libros de tus pendientes (empiézalas)', goal: 3, kind: 'start' }
 ];
 /** Progreso de un reto desde que empezó (since = AAAA-MM-DD). */
 function challengeProgress(ch, data, now = Date.now()) {
@@ -185,14 +185,14 @@ function challengeProgress(ch, data, now = Date.now()) {
     return { value: Math.min(value, ch.goal), goal: ch.goal, done: value >= ch.goal, pct: Math.min(100, Math.round(value / ch.goal * 100)) };
 }
 
-// ---------- Sugerencias inteligentes de una obra ----------
+// ---------- Sugerencias inteligentes de un libro ----------
 function workSuggestions(w, data) {
     const out = [];
     const total = getTotal(w), p = Number(w.progress) || 0;
     if (isActive(w) && total && p >= total) out.push({ id: 'finish', icon: '🏁', text: 'Ya llegaste al final. ¿La marco como terminada?', act: 'sugg-finish' });
     if (isPlanned(w) && p > 0) out.push({ id: 'start', icon: '▶️', text: `Ya llevas ${p}. ¿La pongo como “${w.type === 'book' || w.type === 'manhwa' ? 'Leyendo' : 'Viendo'}”?`, act: 'sugg-start' });
     if (isDone(w) && !Number(w.rating)) out.push({ id: 'rate', icon: '⭐', text: '¡La terminaste! ¿Qué nota le das?', act: 'sugg-rate' });
-    // Colección que encaja: comparte etiquetas con la mayoría de sus obras
+    // Colección que encaja: comparte etiquetas con la mayoría de sus libros
     const tags = new Set(splitList(w.tags).map(norm));
     data.collections.filter(c => !c.smart && !c.items.includes(w.id) && c.items.length >= 2).forEach(c => {
         const items = c.items.map(id => data.works.find(x => x.id === id)).filter(Boolean);
@@ -206,7 +206,7 @@ const unratedFinished = works => works.filter(w => isDone(w) && !Number(w.rating
 
 // ---------- Calendario (.ics) ----------
 function icsEscape(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
-/** Calendario con un evento semanal por cada obra en curso que tiene día de emisión. */
+/** Calendario con un evento semanal por cada libro en curso que tiene día de emisión. */
 function buildIcs(works, { now = Date.now(), time = '20:00' } = {}) {
     const [hh, mm] = time.split(':').map(Number);
     const pad = n => String(n).padStart(2, '0');
