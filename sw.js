@@ -44,8 +44,6 @@ const APP_SHELL = [
     './imagefind.js',
     './people.js',
     './moodboard.js',
-    './watchkit.js',
-    './watch.js',
     './queuekit.js',
     './recientes.js',
     './queue.js',

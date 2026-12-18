@@ -30,6 +30,18 @@ const IMAGE_SIZES = { poster: [480, 720, 0.8], gallery: [1200, 1200, 0.8], avata
 // ============================================================
 // 2. UTILIDADES
 // ============================================================
+/** Dirección web limpia (solo http/https con dominio) o ''. */
+function normalizeWebUrl(raw) {
+    let u = String(raw || '').trim();
+    if (!u) return '';
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u.replace(/^\/+/, '');
+    if (!/^https?:\/\//i.test(u)) return '';
+    try {
+        const p = new URL(u.replace(/\{(n|t)\}/g, '1')); // los marcadores no son caracteres de dirección
+        if (!p.hostname.includes('.')) return '';
+    } catch (e) { return ''; }
+    return u;
+}
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -261,6 +273,7 @@ if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
         APP_LOCALE,
         cap,
+        normalizeWebUrl,
         setAppLocale,
         DEFAULT_SETTINGS,
         TYPE_META,

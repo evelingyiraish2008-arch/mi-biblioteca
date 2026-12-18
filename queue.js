@@ -15,7 +15,7 @@ function queueRowHtml(w, i, total) {
         <span class="queue-num">${i + 1}</span>
         <button type="button" class="queue-main" data-open="${w.id}">
             <span class="thumb">${img(w.image, w.type, w.title)}</span>
-            <span class="info"><b>${esc(w.title)}</b><small>${typeIcon(w)} ${esc(getTypeLabel(w.type))}${rem ? ` · ${esc(rem)}` : ''}${w.bl ? ' · 💖 BL' : ''}</small>${availabilityChipHtml(w)}</span>
+            <span class="info"><b>${esc(w.title)}</b><small>${typeIcon(w)} ${esc(getTypeLabel(w.type))}${rem ? ` · ${esc(rem)}` : ''}${w.bl ? ' · 💖 BL' : ''}</small></span>
             <span class="pill ${statusClass(w.status)}">${esc(getStatusLabel(w.status))}</span>
         </button>
         <span class="queue-move">

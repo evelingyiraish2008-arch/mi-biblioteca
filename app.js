@@ -391,7 +391,7 @@ const SEEN_KEY = 'mi_biblioteca_avisos_vistos';
 function seenNotifications() {
     try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')); } catch (e) { return new Set(); }
 }
-function bellItems() { return [...platformBellItems(), ...reminderBellItems(), ...computeNotifications(appData.works, appData.settings), ...rateReminderItems()]; }
+function bellItems() { return [...reminderBellItems(), ...computeNotifications(appData.works, appData.settings), ...rateReminderItems()]; }
 function renderBell() {
     const list = bellItems();
     const seen = seenNotifications();
@@ -499,7 +499,6 @@ function renderHero(inProgress) {
                     : (w.synopsis ? `<p class="hero-text">${esc(w.synopsis)}</p>` : '')}
             <div class="hero-actions">
                 ${total && (Number(w.progress) || 0) < total ? `<button class="btn btn-primary" data-act="progress" data-id="${w.id}">＋${step} ${TYPE_META[w.type].unit}</button>` : ''}
-                ${watchPrimaryHtml(w, 'btn btn-secondary')}
                 <button class="btn btn-secondary" data-open="${w.id}">Ver detalles</button>
                 <button class="btn btn-secondary" data-act="mylist" data-id="${w.id}">${myList() && myList().items.includes(w.id) ? '✓ En Mi lista' : '＋ Mi lista'}</button>
             </div>
@@ -1006,7 +1005,7 @@ function saveWork() {
     if (data.specialsSeen && data.specialsSeen > (data.specialsTotal || 0)) data.specialsSeen = data.specialsTotal || 0;
     if (data.firstAired && data.lastAired && data.lastAired < data.firstAired) { showToast('⚠️ El último episodio es anterior al primero', 'error'); return; }
     if (data.officialUrl) {
-        const url = normalizeWatchUrl(data.officialUrl);
+        const url = normalizeWebUrl(data.officialUrl);
         if (!url) { showToast('⚠️ La web oficial debe ser una dirección web (https://…)', 'error'); return; }
         data.officialUrl = url;
     }
@@ -1199,7 +1198,7 @@ function peopleChips(str) {
 }
 /** Enlace a la web oficial: solo http(s) y se abre en otra pestaña. */
 function officialLinkHtml(url) {
-    const clean = typeof normalizeWatchUrl === 'function' ? normalizeWatchUrl(url) : '';
+    const clean = normalizeWebUrl(url);
     return clean ? `<a href="${esc(clean)}" target="_blank" rel="noopener noreferrer">${esc(clean.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))} ↗</a>` : esc(url);
 }
 let detailRenderedId = null;
@@ -1265,7 +1264,6 @@ function renderDetail(fresh = false) {
           <button class="btn btn-danger btn-sm" data-act="delete" data-id="${w.id}" aria-label="Eliminar">🗑️</button>
         </div>
         ${suggestionsHtml(w)}
-        ${availabilityChipHtml(w) ? `<div class="watch-quick">${availabilityChipHtml(w)}</div>` : ''}${(w.watchLinks || []).length ? `<div class="watch-quick">${watchPrimaryHtml(w)}<button type="button" class="link-btn" data-act="watch-open-section" data-id="${w.id}">Otros enlaces…</button></div>` : ''}
         ${total ? `
         <div class="detail-progress">
           <div class="detail-progress-row"><span>${esc(getProgressText(w))}</span>
@@ -1296,7 +1294,6 @@ function renderDetail(fresh = false) {
             ${castLinesHtml(w) ? `<div class="detail-section-title" style="margin-top:12px">🎭 Reparto</div>${castLinesHtml(w)}` : ''}
           </div>
         </details>
-        ${watchSectionHtml(w, open.watch)}
         ${notesSectionHtml(w, open.notes, composer)}
         ${contentSectionHtml(w, open.content)}
         ${rereadsSectionHtml(w, open.rereads)}
@@ -1806,7 +1803,6 @@ function renderSettings() {
     $('settingLang').value = s.lang || 'es';
     $('readOnlyToggle').setAttribute('aria-checked', String(!!s.readOnly));
     $('autoEnrichToggle').setAttribute('aria-checked', String(s.autoEnrich !== false));
-    renderMyPlatforms();
     $('clipperLink').href = clipperBookmarklet();
     document.querySelectorAll('.color-option').forEach(o => o.classList.toggle('active', o.dataset.color.toLowerCase() === String(accentNow(s)).toLowerCase()));
     $('colorModeHint').textContent = isDarkNow(s) ? 'Para el modo oscuro' : 'Para el modo claro';
@@ -2434,7 +2430,6 @@ if (isWebOrigin && 'serviceWorker' in navigator) {
     cloud.init();
     maybeAutoEnrich();
     maybeRefreshAirStatus();
-    maybeCheckAvailability();
     checkNotifications().catch(() => {});
     if ((appData.settings.notify || {}).enabled) registerBackgroundCheck();
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'open-work' && getWorkById(e.data.id)) openDetail(e.data.id); });
