@@ -242,7 +242,7 @@ function worksShelf(list) {
 // Álbum de personas
 function personAlbum(list) {
     return `<div class="person-album">${list.map(p => `<button class="album-item" data-person="${p.id}" data-id="${p.id}" aria-label="${esc(p.name)}">
-        ${img(p.image, 'person', p.name)}<span class="album-name"><b>${esc(p.name)}</b><small>${esc(PERSON_TYPE_LABEL[p.type] || p.type)} · ${personWorkCount(p)} obras</small></span></button>`).join('')}</div>`;
+        ${img(p.image, 'person', p.name)}<span class="album-name"><b>${esc(p.name)}</b><small>${esc(PERSON_TYPE_LABEL[p.type] || p.type)} · ${personWorkCount(p)} ${personWorkCount(p) === 1 ? 'libro' : 'libros'}</small></span></button>`).join('')}</div>`;
 }
 FEATURE_ACTIONS['person-view'] = mode => { appData.settings.personView = mode; saveData(); renderPersons(); };
 FEATURE_ACTIONS['person-photo-fresh'] = id => { const p = getPersonById(id); if (p) openPhotoSearch(p); };

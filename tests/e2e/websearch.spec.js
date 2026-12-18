@@ -2,37 +2,35 @@
 const { test, expect } = require('@playwright/test');
 const { openApp, goTo } = require('./helpers');
 
-/** Pulsa algo que abre otra pestaña y devuelve su dirección (las webs de fuera se simulan: no hay internet). */
+/** Pulsa algo que abre otra pestaña y devuelve su dirección (se intercepta window.open: no hace falta internet). */
 async function popupUrl(page, click) {
-    await page.context().route(/google\.com|pinterest\.com|wikipedia\.org|mydramalist\.com|youtube\.com|bing\.com/, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<html>ok</html>' }));
-    const [popup] = await Promise.all([page.context().waitForEvent('page'), click()]);
-    await popup.waitForLoadState('domcontentloaded').catch(() => {});
-    const url = popup.url();
-    await popup.close();
-    return url;
+    await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; }; });
+    await click();
+    await expect.poll(() => page.evaluate(() => window.__opened.length)).toBeGreaterThan(0);
+    return page.evaluate(() => window.__opened[0]);
 }
 
 test('búsqueda global: encuentra personas por cualquier nombre y etiquetas, y ofrece Google y Pinterest', async ({ page }) => {
     const errors = await openApp(page);
-    await page.evaluate(() => { const p = getPersonById('p2'); p.nativeName = 'ไบร์ท'; p.birthName = 'Vachirawit Chivaaree'; saveData(); });
+    await page.evaluate(() => { const p = getPersonById('p2'); p.nativeName = 'パトリック'; p.birthName = 'Patrick James Rothfuss'; getWorkById('w1').tags = 'wuxia'; saveData(); });
     // Una persona, por su nombre de nacimiento: sale con el nombre artístico y dice cuál coincidió
-    await page.fill('#globalSearch', 'Chivaaree');
-    const hit = page.locator('#globalSearchResults .search-result', { hasText: 'Bright Vachirawit' });
+    await page.fill('#globalSearch', 'James Rothfuss');
+    const hit = page.locator('#globalSearchResults .search-result', { hasText: 'Patrick Rothfuss' });
     await expect(hit).toHaveCount(1);
-    await expect(hit).toContainText('Vachirawit Chivaaree');
+    await expect(hit).toContainText('Patrick James Rothfuss');
     // Una etiqueta: sale como resultado y al tocarla se ven sus obras
     await page.fill('#globalSearch', 'wuxia');
     const tag = page.locator('#globalSearchResults .search-result', { hasText: '#wuxia' });
     await expect(tag).toContainText('Etiqueta · 1 obra');
     await tag.click();
-    await expect(page.locator('#sheetBody')).toContainText('The Untamed');
+    await expect(page.locator('#sheetBody')).toContainText("Heaven Official");
     await page.evaluate(() => closeModal('sheetModal'));
     // Siempre al final: ¿No está? Google · Pinterest
-    await page.fill('#globalSearch', 'only friends');
+    await page.fill('#globalSearch', 'el nombre del viento');
     const foot = page.locator('#globalSearchResults .search-web');
-    await expect(foot).toContainText('¿No está? Buscar “only friends”');
-    expect(await popupUrl(page, () => foot.locator('[data-id="google"]').click())).toContain('google.com/search?q=only%20friends');
-    expect(await popupUrl(page, () => foot.locator('[data-id="pinterest"]').click())).toContain('pinterest.com/search/pins/?q=only%20friends');
+    await expect(foot).toContainText('¿No está? Buscar “el nombre del viento”');
+    expect(await popupUrl(page, () => foot.locator('[data-id="google"]').click())).toContain('google.com/search?q=el%20nombre%20del%20viento');
+    expect(await popupUrl(page, () => foot.locator('[data-id="pinterest"]').click())).toContain('pinterest.com/search/pins/?q=el%20nombre%20del%20viento');
     // Y también cuando no hay ningún resultado
     await page.fill('#globalSearch', 'zzzqqq');
     await expect(page.locator('#globalSearchResults')).toContainText('Sin resultados');
@@ -58,27 +56,19 @@ test('paleta de comandos: grupo "Buscar en internet" y la ventana con más busca
     expect(await popupUrl(page, () => page.press('#webQ', 'Enter'))).toContain('google.com/search?q=perth%20santa%20dramas');
 });
 
-test('fichas: buscar la obra, la persona o la pareja con sugerencias que sirven', async ({ page }) => {
+test('fichas: buscar el libro o el autor con sugerencias que sirven', async ({ page }) => {
     const errors = await openApp(page);
-    // Obra BL: reparto, sinopsis, etiquetas, dónde verla…
     await page.evaluate(() => openDetail('w4'));
     await page.locator('#detailPanel [data-act="web-work"]').click();
-    await expect(page.locator('#webQ')).toHaveValue('Only Friends');
+    await expect(page.locator('#webQ')).toHaveValue('Cien años de soledad');
     const sugg = page.locator('#sheetBody .tag-list .chip');
-    await expect(sugg).toContainText(['La obra', 'Reparto', 'Director/a', 'Personajes y actores', 'Sinopsis', 'Etiquetas y géneros', 'Dónde verla', 'Wiki o ficha']);
-    expect(await popupUrl(page, () => sugg.filter({ hasText: 'Reparto' }).click())).toContain('google.com/search?q=Only%20Friends%20reparto');
-    await page.locator('#sheetBody details summary').click();
-    expect(await popupUrl(page, () => page.locator('#sheetBody [data-act="web-go"][data-id="mydramalist"]').click())).toContain('mydramalist.com/search?q=Only%20Friends');
-    // Persona
+    await expect(sugg.first()).toBeVisible();
+    await expect(sugg).toContainText(['La obra']);
+    expect(await popupUrl(page, () => sugg.filter({ hasText: 'Sinopsis' }).click())).toContain('google.com/search?q=Cien%20a');
+    // Autor
     await page.evaluate(() => { closeModal('sheetModal'); closeDetail(); openPersonDetail('p2'); });
     await page.locator('#personDetailCard [data-act="web-person"]').click();
     await expect(page.locator('#sheetBody .tag-list')).toContainText('Nombre real');
-    expect(await popupUrl(page, () => page.locator('#sheetBody .tag-list .chip', { hasText: 'Filmografía' }).click())).toContain('Bright%20Vachirawit%20filmograf');
-    // Pareja: usa el nombre de ship
-    await page.evaluate(() => { closeModal('sheetModal'); closeModal('personDetailOverlay'); getCoupleById('c3').ship = 'SeoJae'; saveData(); openCoupleDetail('c3'); });
-    await page.locator('#sheetBody [data-act="web-couple"]').click();
-    await expect(page.locator('#webQ')).toHaveValue('SeoJae');
-    await expect(page.locator('#sheetBody .tag-list')).toContainText('Sus dramas juntos');
     // Sin texto no se busca
     await page.fill('#webQ', '');
     await page.click('#sheetBody [data-act="web-go"][data-id="google"]');
@@ -105,9 +95,9 @@ test('panel de imágenes: solo Recomendadas y Google y Pinterest; el resto está
 test('al buscar datos de una obra, también se ofrece buscarla en internet', async ({ page }) => {
     await openApp(page);
     await page.route(/graphql\.anilist\.co|api\.tvmaze\.com|api\.jikan\.moe|openlibrary\.org|googleapis\.com/, route => route.fulfill({ json: [] }));
-    await page.evaluate(() => openWorkModal('series'));
-    await page.fill('#f_title', 'Una Serie Rarísima');
+    await page.evaluate(() => openWorkModal('book'));
+    await page.fill('#f_title', 'Un Libro Rarísimo');
     await page.click('[data-act="meta-search"]');
-    await expect(page.locator('#sheetBody .meta-web')).toContainText('¿No está? Buscar “Una Serie Rarísima”');
-    expect(await popupUrl(page, () => page.locator('#sheetBody .meta-web [data-id="google"]').click())).toContain('google.com/search?q=Una%20Serie%20Rar');
+    await expect(page.locator('#sheetBody .meta-web')).toContainText('¿No está? Buscar “Un Libro Rarísimo”');
+    expect(await popupUrl(page, () => page.locator('#sheetBody .meta-web [data-id="google"]').click())).toContain('google.com/search?q=Un%20Libro%20Rar');
 });

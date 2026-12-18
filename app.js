@@ -1420,7 +1420,7 @@ function renderPersons() {
     $('personLinkBanner').innerHTML = linkBannerHtml();
     const view = appData.settings.personView === 'album' ? 'album' : 'cards';
     document.querySelectorAll('[data-act="person-view"]').forEach(b => b.classList.toggle('is-on', b.dataset.id === view));
-    $('personsGrid').innerHTML = all.length ? all.map(personCard).join('')
+    $('personsGrid').innerHTML = all.length ? (view === 'album' ? personAlbum(all) : all.map(personCard).join(''))
         : '<div class="empty-state"><div class="big">✍️</div><h4>No hay autores aquí</h4><p>Agrega un autor para ver todos sus libros juntos.</p><button class="btn btn-primary btn-sm" data-act="person-new">＋ Agregar autor</button></div>';
     $('personsGrid').classList.toggle('is-album', view === 'album');
     const top = appData.persons.slice().sort((a, b) => personWorkCount(b) - personWorkCount(a)).slice(0, 5);
