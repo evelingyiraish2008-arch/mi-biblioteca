@@ -101,7 +101,7 @@
                 </div>
 
                 <div class="section">
-                    <div class="section-header"><h3 class="section-title">▶️ Continuar</h3><button class="section-link" data-nav="emission">Ver calendario →</button></div>
+                    <div class="section-header"><h3 class="section-title">▶️ Continuar</h3><button class="section-link" data-nav="readings">Ver lecturas →</button></div>
                     <div class="scroll-container">
                         <button class="scroll-arrow left" data-scroll="-1" aria-label="Anterior">‹</button>
                         <div class="card-row" id="homeContinueWatching"></div>
@@ -250,7 +250,7 @@
                         <div class="viz-body" id="statsYearCompare"></div>
                     </div>
                     <div class="viz-card span-4">
-                        <div class="viz-head"><div><div class="viz-title">🗓️ Tus temporadas</div><div class="viz-sub" id="statsSeasonSub"></div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-head"><div><div class="viz-title">🗓️ Tus mejores meses</div><div class="viz-sub" id="statsSeasonSub"></div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
                         <div class="viz-body" id="statsSeason"></div>
                     </div>
                     <div class="viz-card span-12">
@@ -586,11 +586,11 @@
                         <label class="field"><span>Fecha de fin</span><input type="date" data-field="endDate"></label>
                         <label class="field span-2"><span>Etiquetas (separadas por comas)</span><input type="text" id="f_tags" data-field="tags" placeholder="BL, drama, fantasía…"></label>
                         <div class="title-hint span-2" id="tagsHint" hidden></div>
-                        <details class="expandable span-2" id="moreDetails"><summary>📋 Más detalles (título original, estado de emisión, duración, idioma…)</summary>
+                        <details class="expandable span-2" id="moreDetails"><summary>📋 Más detalles (título original, idioma, editorial, web…)</summary>
                             <div class="expandable-content form-grid">
                                 <label class="field span-2"><span>Título original / otros nombres</span><input type="text" data-field="altTitle" placeholder="Nombre en su idioma original"></label>
                                 <label class="field"><span>Idioma original</span><input type="text" data-field="language" placeholder="Coreano, Japonés…"></label>
-                                <label class="field" data-types="series anime manhwa book"><span>Basada en</span><input type="text" data-field="basedOn" placeholder="Manga, novela, original…"></label>
+                                <label class="field" data-types="book"><span>Basado en</span><input type="text" data-field="basedOn" placeholder="Película, historia real, novela web…"></label>
                                 <label class="field"><span>Nota en las fuentes (0-10)</span><input type="number" data-field="score" data-num min="0" max="10" step="0.1" placeholder="8.2"></label>
                                 <label class="field" data-types="book"><span>Editorial</span><input type="text" data-field="publisher"></label>
                                 <label class="field span-2"><span>Web oficial</span><input type="url" data-field="officialUrl" placeholder="https://…"></label>
