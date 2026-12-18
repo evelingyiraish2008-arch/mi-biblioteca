@@ -33,16 +33,4 @@ test('grupos: quita lo que ya tiene y los grupos vacíos', () => {
     assert.equal(all.length, TAG_CATALOG.length);
     assert.ok(!catalogGroups(['Slow Burn'])[0].tags.includes('slow burn'));
 });
-test('las fuentes traen más etiquetas, ya en español', () => {
-    const j = { data: { Page: { media: [{ id: 1, title: { romaji: 'Given' }, genres: ['Romance', 'Music'], tags: [{ name: 'Age Gap', rank: 60 }, { name: 'Boys Love', rank: 90 }, { name: 'Spoilery', rank: 80, isGeneralSpoiler: true }, { name: 'Low', rank: 20 }] }] } } };
-    const [r] = meta.parseAniList(j, 'anime');
-    assert.match(r.tags, /diferencia de edad/);
-    assert.match(r.tags, /BL/);
-    assert.doesNotMatch(r.tags, /spoilery|low/);
-    assert.equal(r.bl, true);
-    const k = meta.parseTmdbKeywords({ results: [{ name: 'Love Triangle' }, { name: 'college' }] });
-    assert.deepEqual(k, ['triángulo amoroso', 'universidad']);
-    assert.equal(meta.joinTags('BL, drama', ['drama', 'universidad']), 'BL, drama, universidad');
-    const jk = meta.parseJikan({ data: [{ mal_id: 1, title: 'X', genres: [{ name: 'Drama' }], themes: [{ name: 'Music' }], demographics: [{ name: 'Josei' }] }] });
-    assert.match(jk[0].tags, /drama.*música.*josei/);
-});
+

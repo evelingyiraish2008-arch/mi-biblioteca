@@ -39,10 +39,10 @@ test('elige solo un resultado que sea claramente la misma obra', () => {
     assert.equal(ek.pickBestMatch(w, []), null);
 });
 test('el parche solo añade: nada de pisar, ni título, ni tipo, ni BL', () => {
-    const w = { title: 'Mi Serie', type: 'series', seriesType: 'Serie', tags: 'BL, mis cosas', synopsis: 'Mi sinopsis', progress: 3, year: 2021 };
-    const meta = { title: 'Otro título', seriesType: 'Película', bl: true, year: 1990, synopsis: 'Otra', country: 'Tailandia', genre: 'Drama', tags: 'bl, universidad, slow burn', seasons: 3, totalEpisodes: 12 };
+    const w = { title: 'Mi Libro', type: 'book', tags: 'BL, mis cosas', synopsis: 'Mi sinopsis', progress: 3, year: 2021 };
+    const meta = { title: 'Otro título', bl: true, year: 1990, synopsis: 'Otra', country: 'Tailandia', genre: 'Drama', tags: 'bl, universidad, slow burn' };
     const patch = ek.enrichPatch(w, meta);
-    assert.deepEqual(patch, { country: 'Tailandia', genre: 'Drama', totalEpisodes: 12, tags: 'BL, mis cosas, universidad, slow burn' });
+    assert.deepEqual(patch, { country: 'Tailandia', genre: 'Drama', tags: 'BL, mis cosas, universidad, slow burn' });
     // sin etiquetas nuevas no hay cambio de etiquetas
     assert.ok(!('tags' in ek.enrichPatch({ tags: 'a, b' }, { tags: 'A, B' })));
 });

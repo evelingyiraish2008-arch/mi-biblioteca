@@ -11,8 +11,7 @@
 // ============================================================
 let metaState = { query: '', loading: false, results: [], errors: [], mode: 'data', overwrite: false };
 function metaOptions() {
-    const seriesType = (workForm.querySelector('[data-field="seriesType"]') || {}).value || 'Serie';
-    return { tmdbKey: appData.settings.tmdbKey || '', seriesType };
+    return {};
 }
 async function openMetaSearch(mode) {
     const query = $('f_title').value.trim();
@@ -66,16 +65,13 @@ async function applyMeta(i) {
     if (!r) return;
     const overwrite = $('metaOverwrite') ? $('metaOverwrite').checked : false;
     closeModal('sheetModal');
-    const details = await fetchMetadataDetails(r, { tmdbKey: appData.settings.tmdbKey || '' });
+    const details = await fetchMetadataDetails(r);
     const meta = { ...r, ...details };
     // Reparto con fotos y personajes: se usará al guardar para crear sus fichas en Personas
     rememberMetaPeople(meta.people || []);
-    if (meta.seriesType === 'Película') delete meta.totalEpisodes;
     const current = collectWorkForm();
     const patch = mergeMetadata(current, meta, { overwrite });
     delete patch.title; // el título lo dejas como lo escribiste
-    // Un programa de variedades se guarda como tal aunque el formulario traiga "Serie" por defecto
-    if (meta.seriesType === 'Variedad' && (!current.seriesType || current.seriesType === 'Serie')) patch.seriesType = 'Variedad';
     // Sinopsis en español: si la fuente la trae en otro idioma se traduce (si falla, se deja la original)
     const wantTranslate = $('metaTranslate') ? $('metaTranslate').checked : appData.settings.autoTranslate !== false;
     if ($('metaTranslate') && wantTranslate !== (appData.settings.autoTranslate !== false)) { appData.settings.autoTranslate = wantTranslate; saveData(); }
@@ -83,9 +79,8 @@ async function applyMeta(i) {
     if (patch.synopsis && wantTranslate && needsTranslation(patch.synopsis)) {
         try { patch.synopsis = await translateToSpanish(patch.synopsis); translated = true; } catch (e) { translateFailed = true; }
     }
-    if (patch.seriesType) setFormField('seriesType', patch.seriesType);
     let n = 0;
-    Object.entries(patch).forEach(([f, v]) => { if (f !== 'seriesType' && setFormField(f, v)) n++; });
+    Object.entries(patch).forEach(([f, v]) => { if (setFormField(f, v)) n++; });
     updateRangeOutputs(workForm);
     const coverUrl = meta.coverLarge || meta.cover;
     if (coverUrl && (overwrite || !$('f_image').value)) { await useCover(coverUrl); n++; }
@@ -553,10 +548,10 @@ async function enrichWorks({ auto = false } = {}) {
                 seen.add(w.id);
                 let patch = {};
                 try {
-                    const { results: found } = await searchMetadata(w.type, w.title, { tmdbKey: appData.settings.tmdbKey || '', seriesType: w.seriesType || 'Serie' });
+                    const { results: found } = await searchMetadata(w.type, w.title);
                     const best = pickBestMatch(w, found);
                     if (best) {
-                        const details = await fetchMetadataDetails(best, { tmdbKey: appData.settings.tmdbKey || '' }); // reparto, dirección, palabras clave…
+                        const details = await fetchMetadataDetails(best);
                         patch = enrichPatch(w, { ...best, ...details });
                     }
                 } catch (e) { /* sin esa fuente: se sigue con la siguiente obra */ }

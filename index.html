@@ -463,8 +463,6 @@
                         </div>
                         <div class="panel-card">
                             <div class="panel-title">🔎 Búsqueda de datos</div>
-                            <p class="panel-desc" style="margin:-6px 0 12px">Para series y películas puedes añadir una clave gratuita de TMDB (themoviedb.org → Ajustes → API). Sin ella se usa TVmaze.</p>
-                            <label class="field"><span>Clave de TMDB (opcional)</span><input type="password" class="text-input" id="settingTmdbKey" autocomplete="off" placeholder="Pega aquí tu clave"></label>
                             <div class="setting-row" style="margin-top:12px"><span>🔄 Poner al día mis obras solas (etiquetas, país, sinopsis en español…)</span><button class="toggle-switch" data-act="auto-enrich-toggle" id="autoEnrichToggle" role="switch" aria-checked="true" aria-label="Poner al día mis obras solas"></button></div>
                             <p class="panel-desc" style="margin:6px 0 10px">Al abrir la app, busca por el título las obras a las que les falta información y la completa. Solo añade lo que falta: nunca cambia lo que escribiste. Se puede deshacer.</p>
                             <button type="button" class="btn btn-secondary" data-act="enrich-now">🔄 Poner al día mis obras ahora</button>
@@ -569,38 +567,20 @@
                         <div class="title-hint span-2" id="titleHint" hidden></div>
                         <div class="span-2 meta-actions">
                             <button type="button" class="btn btn-secondary btn-sm" data-act="meta-search">🔎 Rellenar datos por el título</button>
-                            <span class="hint">Busca en AniList, MyAnimeList, Open Library, Google Books y TVmaze. No cambia lo que ya escribiste.</span>
+                            <span class="hint">Busca en Open Library y Google Books. No cambia lo que ya escribiste.</span>
                         </div>
                         <div class="field span-2"><span class="field-label">Banner <small class="muted">(opcional, se ve en la cabecera de la ficha)</small></span>
                             <div data-img-mount="f_banner" data-kind="banner" data-field="banner" data-query-from="f_title" data-ctx="works"></div></div>
                         <label class="field"><span>Estado</span><select id="f_status" data-field="status"></select></label>
-                        <label class="field" data-types="series"><span>Tipo</span><select data-field="seriesType" data-default="Serie"><option value="Serie">Serie</option><option value="Película">Película</option><option value="Variedad">Variedad</option></select></label>
-                        <label class="field" data-variety hidden><span>Formato</span><select data-field="varietyKind"><option value="">Sin indicar</option><option>Reality</option><option>Talk show</option><option>Concurso</option><option>Comedia y panel</option><option>Musical</option><option>Viajes y comida</option><option>Documental</option><option>Variedades</option></select></label>
                         <div class="field" data-types="book manhwa"><span>Autor</span><div data-chip-mount="author" data-placeholder="Escribe el nombre del autor…"></div></div>
-                        <label class="field" data-types="anime"><span>Estudio</span><input type="text" data-field="studio" placeholder="MAPPA, Kyoto…" list="dlStudios"></label>
-                        <label class="field" data-types="series manhwa"><span>Plataforma</span><input type="text" data-field="platform" placeholder="Netflix, Viki, Webtoon…" list="dlPlatforms"></label>
                         <label class="field" data-types="book series anime manhwa"><span>País</span><input type="text" data-field="country" placeholder="Corea del Sur, Japón…" list="dlCountries"></label>
                         <label class="field" data-types="book manhwa"><span>Género</span><input type="text" data-field="genre" placeholder="Fantasía, Romance…" list="dlGenres"></label>
                         <label class="field"><span>Año</span><input type="number" data-field="year" data-num placeholder="2026" min="1800" max="2100"></label>
-                        <div class="field span-2" data-types="series"><span id="lbl_actors">Actores</span><div data-chip-mount="actors" data-placeholder="Escribe un nombre (o pega varios separados por comas)…"></div></div>
-                        <div class="field span-2" data-types="series"><span id="lbl_directors">Directores</span><div data-chip-mount="directors" data-placeholder="Escribe el nombre del director…"></div></div>
                         <label class="field"><span id="lbl_progress">Progreso</span><input type="number" data-field="progress" data-num min="0" placeholder="0"></label>
                         <label class="field" data-types="book"><span>Total de páginas</span><input type="number" data-field="pages" data-num min="0" placeholder="0"></label>
                         <label class="field" data-types="book"><span>Formato</span><select data-field="bookFormat"><option value="">—</option><option>Papel</option><option>Ebook</option><option>Audiolibro</option></select></label>
                         <label class="field" data-types="book"><span>Saga o serie</span><input type="text" data-field="saga" placeholder="El Nombre del Viento, Tres Cuerpos…" list="dlSagas"><datalist id="dlSagas"></datalist></label>
                         <label class="field" data-types="book"><span>N.º en la saga</span><input type="number" data-field="sagaNumber" data-num min="0" step="0.5" placeholder="1"></label>
-                        <label class="field" data-types="series anime"><span>Total de episodios</span><input type="number" data-field="totalEpisodes" data-num min="0" placeholder="0"></label>
-                        <label class="field" data-types="manhwa"><span>Total de capítulos</span><input type="number" data-field="totalChapters" data-num min="0" placeholder="0"></label>
-                        <label class="field" data-types="anime"><span>Temporadas</span><input type="number" data-field="seasons" data-num min="1" placeholder="1" data-default="1"></label>
-                        <label class="field" data-types="manhwa"><span>Temporada</span><input type="number" data-field="season" data-num min="1" placeholder="1" data-default="1"></label>
-                        <label class="field" data-types="series anime manhwa"><span>Día de emisión</span>
-                            <select data-field="airDay" data-default=""><option value="">Sin asignar</option><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
-                            <small class="hint" id="airDayHint"></small>
-                        </label>
-                        <div class="field span-2 seasons-block">
-                            <label class="checkbox-wrapper"><input type="checkbox" id="f_multi"> <span id="lbl_multi">Tiene varias temporadas</span></label>
-                            <div class="seasons-editor" id="seasonsEditor" hidden></div>
-                        </div>
                         <label class="field"><span id="lbl_start">Fecha de inicio</span><input type="date" data-field="startDate"></label>
                         <label class="field"><span>Fecha de fin</span><input type="date" data-field="endDate"></label>
                         <label class="field span-2"><span>Etiquetas (separadas por comas)</span><input type="text" id="f_tags" data-field="tags" placeholder="BL, drama, fantasía…"></label>
@@ -608,16 +588,10 @@
                         <details class="expandable span-2" id="moreDetails"><summary>📋 Más detalles (título original, estado de emisión, duración, idioma…)</summary>
                             <div class="expandable-content form-grid">
                                 <label class="field span-2"><span>Título original / otros nombres</span><input type="text" data-field="altTitle" placeholder="Nombre en su idioma original"></label>
-                                <label class="field" data-types="series anime manhwa"><span>Estado de emisión</span><select data-field="airStatus"><option value="">Sin indicar</option><option>En emisión</option><option>Finalizada</option><option>En pausa</option><option>Próximamente</option><option>Cancelada</option><option>Sin determinar</option></select></label>
-                                <label class="field" data-types="series anime"><span>Duración por episodio (min)</span><input type="number" data-field="runtime" data-num min="1" max="600" placeholder="45"></label>
                                 <label class="field"><span>Idioma original</span><input type="text" data-field="language" placeholder="Coreano, Japonés…"></label>
                                 <label class="field" data-types="series anime manhwa book"><span>Basada en</span><input type="text" data-field="basedOn" placeholder="Manga, novela, original…"></label>
                                 <label class="field"><span>Nota en las fuentes (0-10)</span><input type="number" data-field="score" data-num min="0" max="10" step="0.1" placeholder="8.2"></label>
                                 <label class="field" data-types="book"><span>Editorial</span><input type="text" data-field="publisher"></label>
-                                <label class="field" data-types="series anime manhwa"><span>Primer episodio (estreno)</span><input type="date" data-field="firstAired"></label>
-                                <label class="field" data-types="series anime manhwa"><span>Último episodio</span><input type="date" data-field="lastAired"></label>
-                                <label class="field" data-types="series anime"><span>Especiales (no cuentan en el %)</span><input type="number" data-field="specialsTotal" data-num min="0" max="99" placeholder="0"></label>
-                                <label class="field" data-types="series anime"><span>Especiales que ya vi</span><input type="number" data-field="specialsSeen" data-num min="0" max="99" placeholder="0"></label>
                                 <label class="field span-2"><span>Web oficial</span><input type="url" data-field="officialUrl" placeholder="https://…"></label>
                             </div>
                         </details>

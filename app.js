@@ -591,7 +591,7 @@ function searchAll(raw, limit = 12) {
         return searchWorks(appData.works, raw).slice(0, limit).map(w => ({ kind: 'work', id: w.id, title: w.title, sub: `${TYPE_META[w.type].icon} ${getTypeLabel(w.type)} · ${getStatusLabel(w.status)}`, image: w.image, ph: w.type }));
     }
     appData.works.forEach(w => {
-        if (norm([w.title, w.tags, w.author, w.actors, w.studio, w.varietyKind, w.seriesType === 'Variedad' ? 'variedad variedades' : ''].join(' ')).includes(q))
+        if (norm([w.title, w.tags, w.author, w.saga].join(' ')).includes(q))
             results.push({ kind: 'work', id: w.id, title: w.title, sub: `${TYPE_META[w.type].icon} ${getTypeLabel(w.type)} · ${getStatusLabel(w.status)}`, image: w.image, ph: w.type });
     });
     // Personas: por su nombre artístico, nativo, de nacimiento o apodo (si coincide otro nombre, se dice cuál)
@@ -1215,11 +1215,7 @@ function renderDetail(fresh = false) {
     const p = getProgress(w), total = getTotal(w);
     const inColls = appData.collections.filter(c => collectionHas(c, w.id));
     const rel = [
-        ['Autor', w.author, 'author'], ['Estudio', w.studio], ['Plataforma', w.platform], ['Género', w.genre], ['País', w.country],
-        [w.seriesType === 'Variedad' ? 'Presentadores e invitados' : 'Actores', w.actors, 'actors'], ['Formato', w.varietyKind], ['Directores', w.directors, 'directors'],
-        ['Temporadas', w.type === 'anime' && w.seasons ? w.seasons : ''], ['Temporada', w.type === 'manhwa' && w.season ? w.season : ''],
-        ['Emisión', (WEEK.find(d => d.day === getAirDay(w)) || {}).short || ''],
-        ['Título original', w.altTitle], ['Estado de emisión', w.airStatus], ['Duración', Number(w.runtime) ? `${w.runtime} min${w.type === 'series' && w.seriesType === 'Película' ? '' : ' por episodio'}` : ''],
+        ['Autor', w.author, 'author'], ['Género', w.genre], ['País', w.country],
         ['Formato', w.bookFormat], ['Saga', w.saga ? w.saga + (Number(w.sagaNumber) ? ` · libro ${w.sagaNumber}` : '') : ''],
         ['Idioma original', w.language], ['Basada en', w.basedOn], ['Editorial', w.publisher], ['Nota en las fuentes', Number(w.score) ? `★ ${w.score}/10` : ''],
         ['Web oficial', w.officialUrl, null, 'link']
@@ -1237,7 +1233,7 @@ function renderDetail(fresh = false) {
         <div class="detail-poster">${img(w.image, w.type, w.title)}</div>
         <div class="detail-heading">
           <div class="detail-chips">
-            <span class="chip">${TYPE_META[w.type].icon} ${esc(w.type === 'series' ? (w.seriesType || 'Serie') : getTypeLabel(w.type))}</span>
+            <span class="chip">${TYPE_META[w.type].icon} ${esc(getTypeLabel(w.type))}</span>
             <span class="chip chip-muted">${esc(getStatusLabel(w.status))}</span>
             ${w.bl ? '<span class="chip chip-pink">💖 BL</span>' : ''}
           </div>
@@ -1799,7 +1795,6 @@ function updateSetting(key, value, msg) {
 function renderSettings() {
     const s = appData.settings;
     if (document.activeElement !== $('settingName')) $('settingName').value = s.userName || '';
-    if (document.activeElement !== $('settingTmdbKey')) $('settingTmdbKey').value = s.tmdbKey || '';
     $('settingLang').value = s.lang || 'es';
     $('readOnlyToggle').setAttribute('aria-checked', String(!!s.readOnly));
     $('autoEnrichToggle').setAttribute('aria-checked', String(s.autoEnrich !== false));
@@ -2147,7 +2142,6 @@ document.addEventListener('input', e => {
     if (t.id === 'queryTry') { updateQueryTry(); return; }
     if (t.dataset.notify && t.type !== 'checkbox' && t.tagName !== 'SELECT') return; // la hora se guarda al terminar de elegirla
     if (onPersonalizeInput(t, 'input')) return;
-    if (t.id === 'settingTmdbKey') { appData.settings.tmdbKey = t.value.trim(); saveData(); return; }
     if (t.closest && t.closest('#workForm')) {
         saveDraft();
         if (t.id === 'f_title') updateTitleHint();
