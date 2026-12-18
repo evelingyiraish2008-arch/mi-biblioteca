@@ -8,7 +8,7 @@ const TINY_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAf
 test('los datos se guardan en IndexedDB y no en localStorage', async ({ page }) => {
     await openApp(page);
     const data = await stored(page);
-    expect(data.works).toHaveLength(10);
+    expect(data.works).toHaveLength(4);
     expect(data.meta.some(m => m.key === 'initialized')).toBe(true);
     expect(await page.evaluate(k => localStorage.getItem(k), LEGACY_KEY)).toBeNull();
     await expect(page.locator('#storageBackend')).toHaveCount(1);
@@ -20,9 +20,9 @@ test('migra los datos antiguos de localStorage, incluidas las imágenes', async 
     const legacy = {
         works: [
             { id: 'old1', type: 'book', title: 'Libro antiguo', status: 'leyendo', image: TINY_PNG, pages: 100, progress: 10, createdAt: 1 },
-            { id: 'old2', type: 'anime', title: 'Anime antiguo', status: 'terminado', note: 'Nota antigua', createdAt: 2 }
+            { id: 'old2', type: 'book', title: 'Segundo libro', status: 'terminado', note: 'Nota antigua', createdAt: 2 }
         ],
-        persons: [{ id: 'pp', name: 'Persona antigua', type: 'actor', image: TINY_PNG }],
+        persons: [{ id: 'pp', name: 'Persona antigua', type: 'author', image: TINY_PNG }],
         couples: [], collections: [{ id: 'cc', name: 'Colección antigua', items: ['old1'] }], notes: [],
         settings: { userName: 'Lectora', darkMode: false, themeColor: '#ec4899' }
     };
@@ -38,7 +38,7 @@ test('migra los datos antiguos de localStorage, incluidas las imágenes', async 
     await expect(page.locator('#homeGreeting')).toContainText('Lectora');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     const data = await stored(page);
-    expect(data.works.map(w => w.title).sort()).toEqual(['Anime antiguo', 'Libro antiguo']);
+    expect(data.works.map(w => w.title).sort()).toEqual(['Libro antiguo', 'Segundo libro']);
     expect(data.works.find(w => w.id === 'old1').image).toMatch(/^idb:img_/);
     expect(data.persons[0].image).toMatch(/^idb:img_/);
     expect(data.images).toHaveLength(2);
@@ -52,7 +52,7 @@ test('migra los datos antiguos de localStorage, incluidas las imágenes', async 
 
     // La imagen migrada se muestra desde IndexedDB
     await goTo(page, 'books');
-    await expect(page.locator('#booksGrid .card-cover img').first()).toHaveAttribute('src', /^blob:/);
+    await expect(page.locator('#booksGrid .card-cover img[src^="blob:"]')).toHaveCount(1);
     await reloadSaved(page);
     expect((await stored(page)).works).toHaveLength(2);
     expect(errors).toEqual([]);
@@ -60,10 +60,10 @@ test('migra los datos antiguos de localStorage, incluidas las imágenes', async 
 
 test('guarda mucho más de 5 MB (el límite de localStorage)', async ({ page }) => {
     await openApp(page);
-    // 8 imágenes de 1 MB con contenido aleatorio (no comprimible)
+    // 4 imágenes de 2 MB con contenido aleatorio (no comprimible)
     await page.evaluate(async () => {
-        for (let i = 0; i < 8; i++) {
-            const bytes = new Uint8Array(1024 * 1024);
+        for (let i = 0; i < 4; i++) {
+            const bytes = new Uint8Array(2 * 1024 * 1024);
             for (let j = 0; j < bytes.length; j += 65536) crypto.getRandomValues(bytes.subarray(j, j + 65536));
             const ref = await store.saveImage(new Blob([bytes], { type: 'image/webp' }));
             appData.works[i].image = ref;
@@ -74,7 +74,7 @@ test('guarda mucho más de 5 MB (el límite de localStorage)', async ({ page }) 
     const data = await stored(page);
     const total = data.images.reduce((a, i) => a + i.size, 0);
     expect(total).toBeGreaterThan(8 * 1024 * 1024 - 1);
-    expect(data.works.filter(w => /^idb:/.test(w.image))).toHaveLength(8);
+    expect(data.works.filter(w => /^idb:/.test(w.image))).toHaveLength(4);
 });
 
 test('solo se escribe lo que cambia', async ({ page }) => {
@@ -109,7 +109,7 @@ test('la copia de seguridad incluye las imágenes y al importarla vuelven a Inde
     await page.setInputFiles('#importFileInput', file);
     await expect(page.locator('.toast').last()).toContainText('importados');
     const data = await stored(page);
-    expect(data.works).toHaveLength(10);
+    expect(data.works).toHaveLength(4);
     expect(data.works[0].image).toMatch(/^idb:img_/);
     expect(data.images).toHaveLength(1);
 });

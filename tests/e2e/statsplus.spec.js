@@ -9,7 +9,7 @@ test('estadísticas avanzadas: comparativas, ritmo, rankings, distribuciones y n
     await expect(page.locator('#statsPace .pace-item').first()).toBeVisible();
     await expect(page.locator('#statsPace')).toContainText('terminarás hacia el');
     await expect(page.locator('#statsRankings')).toContainText('Mejor libro');
-    await expect(page.locator('#statsSpread .viz-strip-row')).toHaveCount(4);
+    await expect(page.locator('#statsSpread .viz-strip-row')).toHaveCount(1);
     await expect(page.locator('#statsNotesKpis')).toContainText('notas');
     // Cada gráfico nuevo tiene su tabla
     const card = page.locator('.viz-card', { has: page.locator('#statsSpread') });
