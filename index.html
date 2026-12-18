@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Organiza tus libros: lo que lees, lo que quieres leer, autores, notas y estadísticas." />
+    <meta name="theme-color" content="#0b0b13" />
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Mi Biblioteca" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Mi Biblioteca · Tus libros, organizados</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container" id="app">
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar" aria-label="Navegación principal">
+            <div class="logo">
+                <div class="logo-icon">📚</div>
+                <div class="logo-text">
+                    <h1>Mi Biblioteca</h1>
+                    <p>Tu universo, organizado.</p>
+                </div>
+            </div>
+            <button class="sidebar-search" data-palette title="Buscar o ir a… (Ctrl K) · Pulsa ? para ver todos los atajos"><span aria-hidden="true">🔍</span><span class="label">Buscar o ir a…</span><kbd>Ctrl K</kbd></button>
+            <nav class="nav-section">
+                <button class="nav-item active" data-nav="home"><span class="icon">🏠</span><span class="label">Inicio</span></button>
+                <button class="nav-item" data-nav="books"><span class="icon">📖</span><span class="label">Libros</span><span class="nav-count" data-count="book"></span></button>
+                <button class="nav-item" data-nav="persons"><span class="icon">👥</span><span class="label">Personas</span></button>
+                <button class="nav-item" data-nav="queue"><span class="icon">🎲</span><span class="label">Qué ver</span></button>
+            </nav>
+            <div class="nav-divider"></div>
+            <nav class="nav-section">
+                <div class="nav-section-title">Gestión</div>
+                <button class="nav-item" data-nav="collections"><span class="icon">🗂️</span><span class="label">Colecciones</span></button>
+                <button class="nav-item" data-nav="stats"><span class="icon">📊</span><span class="label">Estadísticas</span></button>
+                <button class="nav-item" data-nav="notes"><span class="icon">📝</span><span class="label">Notas</span></button>
+                <button class="nav-item" data-nav="extras"><span class="icon">✨</span><span class="label">Extras</span></button>
+            </nav>
+            <div class="nav-divider"></div>
+            <nav class="nav-section">
+                <button class="nav-item" data-nav="settings"><span class="icon">⚙️</span><span class="label">Personalizar</span></button>
+            </nav>
+            <button class="user-profile" data-nav="settings" title="Personalizar">
+                <div class="user-avatar" id="userAvatar">S</div>
+                <div class="user-info">
+                    <h4><span id="userName">Sara</span> <span id="cloudChip" class="cloud-chip"></span></h4>
+                    <div class="user-rank" id="userRank">🌱 Semilla · Nivel 1</div>
+                    <div class="level-bar"><span id="userLevelBar" style="width:0%"></span></div>
+                </div>
+            </button>
+        </aside>
+
+        <!-- ===== MAIN ===== -->
+        <main class="main-content" id="main">
+          <div class="page-inner">
+            <!-- HOME -->
+            <section class="page-view active" id="page-home">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title" id="homeGreeting">¡Bienvenida de nuevo! 💜</h1>
+                        <p class="page-subtitle" id="home-date">Cargando…</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-box" id="globalSearchBox">
+                            <span aria-hidden="true">🔍</span>
+                            <input type="search" id="globalSearch" placeholder="Buscar… (prueba: BL nota:5)" autocomplete="off" aria-label="Búsqueda global">
+                            <button class="search-help" data-act="query-help" title="Búsqueda avanzada" aria-label="Ayuda de búsqueda avanzada">?</button>
+                            <div class="search-results" id="globalSearchResults" role="listbox"></div>
+                        </div>
+                        <button class="icon-btn" data-act="pick" title="¿Qué veo hoy?" aria-label="¿Qué veo hoy?">🎲</button>
+                        <button class="icon-btn bell-btn" data-act="notifications" title="Avisos" aria-label="Avisos">🔔<span class="bell-badge" id="bellBadge" hidden>0</span></button>
+                        <button class="btn btn-primary" data-add="book">＋ Agregar obra</button>
+                    </div>
+                </div>
+
+                <div class="hero-banner" id="heroBanner">
+                    <div class="hero-bg" id="heroBg"></div>
+                    <div class="hero-content" id="heroContent"></div>
+                </div>
+
+                <div class="today-grid" id="todayGrid"></div>
+                <div class="tip-card welcome-card" id="welcomeCard" hidden></div>
+                <div class="quote-of-day" id="quoteOfDay" hidden></div>
+                <div class="tip-card" id="tipOfDay" hidden></div>
+
+                <div class="stats-grid">
+                    <button class="stat-card" data-nav="books"><div class="stat-icon">📚</div><div><div class="stat-value" id="statBooks">0</div><div class="stat-label">Libros</div></div></button>
+                    <button class="stat-card" data-nav="persons"><div class="stat-icon green">👥</div><div><div class="stat-value" id="statPersons">0</div><div class="stat-label">Personas</div></div></button>
+                </div>
+
+                <div class="section">
+                    <div class="section-header"><h3 class="section-title">▶️ Continuar</h3><button class="section-link" data-nav="emission">Ver calendario →</button></div>
+                    <div class="scroll-container">
+                        <button class="scroll-arrow left" data-scroll="-1" aria-label="Anterior">‹</button>
+                        <div class="card-row" id="homeContinueWatching"></div>
+                        <button class="scroll-arrow right" data-scroll="1" aria-label="Siguiente">›</button>
+                    </div>
+                </div>
+
+                <div class="section" id="homeFavSection">
+                    <div class="section-header"><h3 class="section-title">❤️ Tus favoritos</h3></div>
+                    <div class="scroll-container">
+                        <button class="scroll-arrow left" data-scroll="-1" aria-label="Anterior">‹</button>
+                        <div class="card-row" id="homeFavorites"></div>
+                        <button class="scroll-arrow right" data-scroll="1" aria-label="Siguiente">›</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-header"><h3 class="section-title">🆕 Agregados recientemente</h3></div>
+                    <div class="scroll-container">
+                        <button class="scroll-arrow left" data-scroll="-1" aria-label="Anterior">‹</button>
+                        <div class="card-row" id="homeRecent"></div>
+                        <button class="scroll-arrow right" data-scroll="1" aria-label="Siguiente">›</button>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-header"><h3 class="section-title">🏷️ Etiquetas más populares</h3><button class="section-link" data-nav="stats">Más estadísticas →</button></div>
+                    <div class="viz-card"><div class="viz-body" id="homeGenresChart"></div></div>
+                </div>
+            </section>
+
+            <!-- LIBROS -->
+            <section class="page-view" id="page-books">
+                <div class="page-header">
+                    <div><h1 class="page-title">📖 Libros</h1><p class="page-subtitle">Tu biblioteca personal de lecturas.</p></div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" data-act="select-mode" title="Elegir varias obras">☑️ Seleccionar</button>
+                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="booksSearch" placeholder="Título, autor o etiqueta…" data-render="books"></div>
+                        <button class="btn btn-secondary is-on" data-toggle-filters="booksFilterBar">🎛 Filtros</button>
+                        <button class="btn btn-primary" data-add="book">＋ Agregar</button>
+                    </div>
+                </div>
+                <div class="filter-bar" id="booksFilterBar">
+                    <span class="view-switch" data-view-switch="books" role="group" aria-label="Vista"></span>
+                    <span class="filter-sep"></span>
+                    <select class="filter-select" id="booksStatusFilter" data-render="books"><option value="all">Estado: todos</option><option value="leyendo">Leyendo</option><option value="terminado">Terminado</option><option value="para releer">Para releer</option><option value="quiero leer">Quiero leer</option><option value="abandonado">Abandonado</option></select>
+                    <select class="filter-select" id="booksSort" data-render="books"><option value="recent">Ordenar: recientes</option><option value="rating">Valoración</option><option value="title">Título A-Z</option><option value="pages">Páginas</option><option value="progress">Progreso</option></select>
+                    <select class="filter-select" id="booksSpicyFilter" data-render="books"><option value="all">🌶️ Spicy: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                    <select class="filter-select" id="booksSadnessFilter" data-render="books"><option value="all">💧 Tristeza: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                    <select class="filter-select" id="booksCountryFilter" data-render="books" aria-label="País"><option value="all">🌍 País: todos</option></select>
+                    <span class="filter-sep"></span>
+                    <label class="checkbox-wrapper"><input type="checkbox" id="booksBlFilter" data-render="books"> 💖 Solo BL</label>
+                    <label class="checkbox-wrapper"><input type="checkbox" id="booksFavFilter" data-render="books"> ❤️ Favoritos</label>
+                    <select class="filter-select" id="booksDateFilter" data-render="books" aria-label="Fechas"><option value="any">📅 Fechas: cualquiera</option><option value="m">Este mes</option><option value="3m">Últimos 3 meses</option><option value="y">Este año</option><option value="py">Año pasado</option></select>
+                </div>
+                <div class="saved-views" data-saved-views="books"></div>
+                <div class="section">
+                    <div class="section-header"><h3 class="section-title">📚 Estantería <span class="muted" id="booksCount"></span></h3></div>
+                    <div class="card-grid" id="booksGrid"></div>
+                </div>
+            </section>
+
+            <!-- SERIES -->
+            <section class="page-view" id="page-series">
+                <div class="page-header">
+                    <div><h1 class="page-title">🎬 Series y Películas</h1><p class="page-subtitle">Explora y organiza todas tus series a tu manera.</p></div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" data-act="select-mode" title="Elegir varias obras">☑️ Seleccionar</button>
+                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="seriesSearch" placeholder="Título, actor o etiqueta…" data-render="series"></div>
+                        <button class="btn btn-secondary is-on" data-toggle-filters="seriesFilterBar">🎛 Filtros</button>
+                        <button class="btn btn-secondary" data-act="variety-explore" title="Reality, talk shows, concursos…">🎪 Variedades</button>
+                        <button class="btn btn-primary" data-add="series">＋ Agregar</button>
+                    </div>
+                </div>
+                <div class="tabs" id="seriesTabs">
+                    <button class="tab active" data-filter="all">❤️ Todas <span class="count" id="seriesCountAll">0</span></button>
+                    <button class="tab" data-filter="bl">💕 BL <span class="count" id="seriesCountBl">0</span></button>
+                    <button class="tab" data-filter="viendo">▶️ Viendo <span class="count" id="seriesCountViendo">0</span></button>
+                    <button class="tab" data-filter="terminado">✅ Terminadas <span class="count" id="seriesCountTerminado">0</span></button>
+                    <button class="tab" data-filter="para rever">🔁 Para rever <span class="count" id="seriesCountRewatch">0</span></button>
+                    <button class="tab" data-filter="quiero ver">⏳ Pendientes <span class="count" id="seriesCountPlan">0</span></button>
+                </div>
+                <div class="filter-bar" id="seriesFilterBar">
+                    <span class="view-switch" data-view-switch="series" role="group" aria-label="Vista"></span>
+                    <span class="filter-sep"></span>
+                    <select class="filter-select" id="seriesSort" data-render="series"><option value="rating">Ordenar: mi calificación</option><option value="recent">Más recientes</option><option value="year">Año</option><option value="title">Título A-Z</option><option value="progress">Progreso</option></select>
+                    <select class="filter-select" id="seriesTypeFilter" data-render="series"><option value="all">Tipo: todos</option><option value="Serie">Serie</option><option value="Película">Película</option><option value="Variedad">Variedad</option></select>
+                    <select class="filter-select" id="seriesKindFilter" data-render="series" aria-label="Formato de variedades"><option value="all">Formato: todos</option><option>Reality</option><option>Talk show</option><option>Concurso</option><option>Comedia y panel</option><option>Musical</option><option>Viajes y comida</option><option>Documental</option><option>Variedades</option></select>
+                    <select class="filter-select" id="seriesYearFilter" data-render="series"><option value="all">Año: todos</option></select>
+                    <select class="filter-select" id="seriesSpicyFilter" data-render="series"><option value="all">🌶️ Spicy: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                    <select class="filter-select" id="seriesSadnessFilter" data-render="series"><option value="all">💧 Tristeza: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                    <select class="filter-select" id="seriesCountryFilter" data-render="series" aria-label="País"><option value="all">🌍 País: todos</option></select>
+                    <label class="checkbox-wrapper"><input type="checkbox" id="seriesFavFilter" data-render="series"> ❤️ Favoritos</label>
+                    <select class="filter-select" id="seriesDateFilter" data-render="series" aria-label="Fechas"><option value="any">📅 Fechas: cualquiera</option><option value="m">Este mes</option><option value="3m">Últimos 3 meses</option><option value="y">Este año</option><option value="py">Año pasado</option></select>
+                </div>
+                <div class="saved-views" data-saved-views="series"></div>
+                <div class="section">
+                    <div class="section-header"><h3 class="section-title" id="seriesSectionTitle">❤️ Todas</h3></div>
+                    <div class="card-grid" id="seriesGrid"></div>
+                </div>
+            </section>
+
+            <!-- ANIME -->
+            <section class="page-view" id="page-anime">
+                <div class="page-header">
+                    <div><h1 class="page-title">🎌 Anime</h1><p class="page-subtitle">Tu colección de animes con seguimiento de episodios.</p></div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" data-act="select-mode" title="Elegir varias obras">☑️ Seleccionar</button>
+                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="animeSearch" placeholder="Título, estudio o etiqueta…" data-render="anime"></div>
+                        <button class="btn btn-secondary is-on" data-toggle-filters="animeFilterBar">🎛 Filtros</button>
+                        <button class="btn btn-primary" data-add="anime">＋ Agregar</button>
+                    </div>
+                </div>
+                <div class="filter-bar" id="animeFilterBar">
+                    <span class="view-switch" data-view-switch="anime" role="group" aria-label="Vista"></span>
+                    <span class="filter-sep"></span>
+                    <select class="filter-select" id="animeStatusFilter" data-render="anime"><option value="all">Estado: todos</option><option value="viendo">Viendo</option><option value="terminado">Terminado</option><option value="para rever">Para rever</option><option value="quiero ver">Quiero ver</option><option value="abandonado">Abandonado</option></select>
+                    <select class="filter-select" id="animeSort" data-render="anime"><option value="recent">Ordenar: recientes</option><option value="rating">Valoración</option><option value="title">Título A-Z</option><option value="episodes">Episodios</option><option value="progress">Progreso</option></select>
+                    <select class="filter-select" id="animeSpicyFilter" data-render="anime"><option value="all">🌶️ Spicy: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                    <select class="filter-select" id="animeSadnessFilter" data-render="anime"><option value="all">💧 Tristeza: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                    <select class="filter-select" id="animeCountryFilter" data-render="anime" aria-label="País"><option value="all">🌍 País: todos</option></select>
+                    <span class="filter-sep"></span>
+                    <label class="checkbox-wrapper"><input type="checkbox" id="animeBlFilter" data-render="anime"> 💖 Solo BL</label>
+                    <label class="checkbox-wrapper"><input type="checkbox" id="animeFavFilter" data-render="anime"> ❤️ Favoritos</label>
+                    <select class="filter-select" id="animeDateFilter" data-render="anime" aria-label="Fechas"><option value="any">📅 Fechas: cualquiera</option><option value="m">Este mes</option><option value="3m">Últimos 3 meses</option><option value="y">Este año</option><option value="py">Año pasado</option></select>
+                </div>
+                <div class="saved-views" data-saved-views="anime"></div>
+                <div class="section">
+                    <div class="section-header"><h3 class="section-title">🎌 Tu colección <span class="muted" id="animeCount"></span></h3></div>
+                    <div class="card-grid" id="animeGrid"></div>
+                </div>
+            </section>
+
+            <!-- MANHWA -->
+            <section class="page-view" id="page-manhwa">
+                <div class="page-header">
+                    <div><h1 class="page-title">📕 Manhwas</h1><p class="page-subtitle">Tu colección de manhwas con seguimiento de capítulos.</p></div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" data-act="select-mode" title="Elegir varias obras">☑️ Seleccionar</button>
+                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="manhwaSearch" placeholder="Título, autor o etiqueta…" data-render="manhwa"></div>
+                        <button class="btn btn-secondary is-on" data-toggle-filters="manhwaFilterBar">🎛 Filtros</button>
+                        <button class="btn btn-primary" data-add="manhwa">＋ Agregar</button>
+                    </div>
+                </div>
+                <div class="filter-bar" id="manhwaFilterBar">
+                    <span class="view-switch" data-view-switch="manhwa" role="group" aria-label="Vista"></span>
+                    <span class="filter-sep"></span>
+                    <select class="filter-select" id="manhwaStatusFilter" data-render="manhwa"><option value="all">Estado: todos</option><option value="leyendo">Leyendo</option><option value="terminado">Terminado</option><option value="para releer">Para releer</option><option value="quiero leer">Quiero leer</option><option value="abandonado">Abandonado</option></select>
+                    <select class="filter-select" id="manhwaSort" data-render="manhwa"><option value="recent">Ordenar: recientes</option><option value="rating">Valoración</option><option value="title">Título A-Z</option><option value="chapters">Capítulos</option><option value="progress">Progreso</option></select>
+                    <select class="filter-select" id="manhwaSpicyFilter" data-render="manhwa"><option value="all">🌶️ Spicy: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                    <select class="filter-select" id="manhwaSadnessFilter" data-render="manhwa"><option value="all">💧 Tristeza: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                    <select class="filter-select" id="manhwaCountryFilter" data-render="manhwa" aria-label="País"><option value="all">🌍 País: todos</option></select>
+                    <span class="filter-sep"></span>
+                    <label class="checkbox-wrapper"><input type="checkbox" id="manhwaBlFilter" data-render="manhwa"> 💖 Solo BL</label>
+                    <label class="checkbox-wrapper"><input type="checkbox" id="manhwaFavFilter" data-render="manhwa"> ❤️ Favoritos</label>
+                    <select class="filter-select" id="manhwaDateFilter" data-render="manhwa" aria-label="Fechas"><option value="any">📅 Fechas: cualquiera</option><option value="m">Este mes</option><option value="3m">Últimos 3 meses</option><option value="y">Este año</option><option value="py">Año pasado</option></select>
+                </div>
+                <div class="saved-views" data-saved-views="manhwa"></div>
+                <div class="section">
+                    <div class="section-header"><h3 class="section-title">📖 Tu colección <span class="muted" id="manhwaCount"></span></h3></div>
+                    <div class="card-grid" id="manhwaGrid"></div>
+                </div>
+            </section>
+
+            <!-- SOLO BL -->
+            <section class="page-view" id="page-bl">
+                <div class="page-header">
+                    <div><h1 class="page-title">💖 Solo BL</h1><p class="page-subtitle">Todas tus obras BL, unificadas en un solo lugar.</p></div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" data-act="select-mode" title="Elegir varias obras">☑️ Seleccionar</button>
+                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="blSearch" placeholder="Buscar en BL…" data-render="bl"></div>
+                        <button class="btn btn-secondary is-on" data-toggle-filters="blFilterBar">🎛 Filtros</button>
+                        <button class="btn btn-primary" data-add="series" data-bl="1">＋ Agregar BL</button>
+                    </div>
+                </div>
+                <div class="filter-bar" id="blFilterBar">
+                    <span class="view-switch" data-view-switch="bl" role="group" aria-label="Vista"></span>
+                    <span class="filter-sep"></span>
+                    <select class="filter-select" id="blTypeFilter" data-render="bl"><option value="all">Todos los tipos</option><option value="book">Libros</option><option value="series">Series</option><option value="anime">Anime</option><option value="manhwa">Manhwa</option></select>
+                    <select class="filter-select" id="blStatusFilter" data-render="bl"><option value="all">Todos los estados</option><option value="active">En curso</option><option value="terminado">Terminado</option><option value="plan">Pendiente</option><option value="abandonado">Abandonado</option></select>
+                    <select class="filter-select" id="blCountryFilter" data-render="bl" aria-label="País"><option value="all">🌍 País: todos</option></select>
+                    <select class="filter-select" id="blSort" data-render="bl"><option value="recent">Recientes</option><option value="rating">Valoración</option><option value="spicy">Más spicy</option><option value="title">Título A-Z</option></select>
+                    <span class="filter-sep"></span>
+                    <label class="checkbox-wrapper"><input type="checkbox" id="blMinRating" data-render="bl"> ⭐ Solo 4+ estrellas</label>
+                    <select class="filter-select" id="blDateFilter" data-render="bl" aria-label="Fechas"><option value="any">📅 Fechas: cualquiera</option><option value="m">Este mes</option><option value="3m">Últimos 3 meses</option><option value="y">Este año</option><option value="py">Año pasado</option></select>
+                </div>
+                <div class="saved-views" data-saved-views="bl"></div>
+                <div class="section">
+                    <div class="section-header"><h3 class="section-title">💖 Galería BL <span class="muted" id="blCount"></span></h3></div>
+                    <div class="card-grid" id="blGrid"></div>
+                </div>
+            </section>
+
+            <!-- PERSONAS -->
+            <section class="page-view" id="page-persons">
+                <div class="page-header">
+                    <div><h1 class="page-title">👥 Personas</h1><p class="page-subtitle">Actores, autores, directores y más.</p></div>
+                    <div class="header-actions">
+                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="personSearch" placeholder="Buscar por nombre…" data-render="persons"></div>
+                        <span class="view-switch" role="group" aria-label="Vista"><button class="btn btn-secondary btn-sm is-on" data-act="person-view" data-id="cards" title="Tarjetas">🎴</button><button class="btn btn-secondary btn-sm" data-act="person-view" data-id="album" title="Álbum de fotos">🖼️</button><button class="btn btn-secondary btn-sm" data-act="person-view" data-id="top" title="Top numerado con banderas">🏆</button><button class="btn btn-secondary btn-sm" data-act="person-view" data-id="names" title="Nombres reales">🪪</button><button class="btn btn-secondary btn-sm" data-act="person-view" data-id="circles" title="Círculos">⭕</button></span>
+                        <select class="filter-select" id="personSortSelect" data-render="persons" style="height:40px">
+                            <option value="name">Ordenar: nombre</option>
+                            <option value="works">Más obras</option>
+                            <option value="rating">Mejor valoración</option>
+                        </select>
+                        <button class="btn btn-primary" id="addPersonBtn">＋ Agregar persona</button>
+                    </div>
+                </div>
+                <div class="tabs" id="personTabs">
+                    <button class="tab active" data-tab="general">📊 General</button>
+                    <button class="tab" data-tab="actor">🎭 Actores <span class="count" id="personActorsTab">0</span></button>
+                    <button class="tab" data-tab="author">✍️ Autores <span class="count" id="personAuthorsTab">0</span></button>
+                    <button class="tab" data-tab="director">🎬 Directores <span class="count" id="personDirectorsTab">0</span></button>
+                    <button class="tab" data-tab="bl">💖 BL <span class="count" id="personBlTab">0</span></button>
+                    <button class="tab" data-tab="characters">🎭 Personajes <span class="count" id="personCharsTab">0</span></button>
+                </div>
+                <div id="personLinkBanner"></div>
+                <div id="person-general">
+                    <div class="stats-grid cols-4">
+                        <div class="stat-card"><div class="stat-icon">👥</div><div><div class="stat-value" id="personTotal">0</div><div class="stat-label">Total</div></div></div>
+                        <div class="stat-card"><div class="stat-icon pink">🎭</div><div><div class="stat-value" id="personActors">0</div><div class="stat-label">Actores</div></div></div>
+                        <div class="stat-card"><div class="stat-icon blue">✍️</div><div><div class="stat-value" id="personAuthors">0</div><div class="stat-label">Autores</div></div></div>
+                        <div class="stat-card"><div class="stat-icon orange">🎬</div><div><div class="stat-value" id="personDirectors">0</div><div class="stat-label">Directores</div></div></div>
+                    </div>
+                    <div class="two-column-layout">
+                        <div>
+                            <div class="section-header"><h3 class="section-title">✨ Todas las personas</h3></div>
+                            <div class="person-grid" id="allPersonsGrid"></div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-title">🏆 Top con más obras</div>
+                            <div class="ranking-list" id="personRanking"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="person-list" hidden>
+                    <div class="person-grid" id="personsGrid"></div>
+                </div>
+            </section>
+
+            <!-- PAREJAS BL -->
+            <section class="page-view" id="page-couples">
+                <div class="page-header">
+                    <div><h1 class="page-title">💕 Parejas BL</h1><p class="page-subtitle">Todas las parejas BL que forman parte de tu colección.</p></div>
+                    <div class="header-actions">
+                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="couplesSearch" placeholder="Buscar pareja, ship o actor…" data-render="couples"></div>
+                        <button class="btn btn-secondary" id="autoCouplesBtn" data-act="auto-couples" hidden>✨ Crear parejas de mis obras BL</button>
+                        <button class="btn btn-primary" id="addCoupleBtn">＋ Añadir pareja</button>
+                    </div>
+                </div>
+                <div class="tabs" id="coupleTabs">
+                    <button class="tab active" data-filter="all">Todas</button>
+                    <button class="tab" data-filter="favorite">❤️ Favoritas</button>
+                    <button class="tab" data-filter="consolidada">🤝 Consolidadas</button>
+                    <button class="tab" data-filter="rating">⭐ Mejor valoradas</button>
+                </div>
+                <div class="two-column-layout">
+                    <div>
+                        <div class="section-header"><h3 class="section-title" id="coupleCount">0 parejas</h3></div>
+                        <div class="couple-grid" id="couplesGrid"></div>
+                    </div>
+                    <div class="panel-card">
+                        <div class="panel-title">🏆 Ranking de parejas</div>
+                        <div class="ranking-list" id="coupleRanking"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CENTRO DE EMISIÓN -->
+            <section class="page-view" id="page-emission">
+                <div class="page-header">
+                    <div><h1 class="page-title">📡 Centro de Emisión</h1><p class="page-subtitle">Todo lo que estás siguiendo, organizado por día de emisión.</p></div>
+                    <div class="header-actions"><button class="btn btn-secondary" data-act="airing-refresh">🔄 Próximos episodios</button><button class="btn btn-secondary" data-act="export-ics">📅 Añadir a mi calendario (.ics)</button></div>
+                </div>
+                <div class="next-airing" id="nextAiring" hidden></div>
+                <div class="stats-grid cols-4">
+                    <div class="stat-card"><div class="stat-icon">📺</div><div><div class="stat-value" id="emissionToday">0</div><div class="stat-label">Hoy</div></div></div>
+                    <div class="stat-card"><div class="stat-icon pink">🗓️</div><div><div class="stat-value" id="emissionThisWeek">0</div><div class="stat-label">Esta semana</div></div></div>
+                    <div class="stat-card"><div class="stat-icon green">▶️</div><div><div class="stat-value" id="emissionTotal">0</div><div class="stat-label">En curso</div></div></div>
+                    <div class="stat-card"><div class="stat-icon orange">⏳</div><div><div class="stat-value" id="emissionPending">0</div><div class="stat-label">Pendientes</div></div></div>
+                </div>
+                <div class="section">
+                    <div class="section-header"><h3 class="section-title">📅 Calendario semanal</h3><span class="muted" style="font-size:12px;color:var(--text-muted)">Asigna el “Día de emisión” al editar una obra</span></div>
+                    <div class="weekly-calendar" id="weeklyCalendar"></div>
+                </div>
+                <div class="section" id="monthSection">
+                    <div class="section-header"><h3 class="section-title">🗓️ Calendario del mes</h3>
+                        <div class="seg-inline"><button type="button" class="btn btn-secondary btn-sm" data-act="cal-prev" aria-label="Mes anterior">◀</button><b id="calTitle" style="min-width:130px;text-align:center"></b><button type="button" class="btn btn-secondary btn-sm" data-act="cal-next" aria-label="Mes siguiente">▶</button><button type="button" class="btn btn-secondary btn-sm" data-act="cal-today">Hoy</button></div></div>
+                    <div class="month-cal" id="monthCalendar"></div>
+                    <div id="calDay" style="margin-top:12px"></div>
+                </div>
+                <div class="section" id="unscheduledSection">
+                    <div class="section-header"><h3 class="section-title">🕓 En curso sin día asignado</h3></div>
+                    <div class="card-grid" id="unscheduledGrid"></div>
+                </div>
+            </section>
+
+            <!-- QUÉ VER -->
+            <section class="page-view" id="page-queue">
+                <div class="page-header">
+                    <div><h1 class="page-title">🎲 Qué ver</h1><p class="page-subtitle">Tu cola, ordenada a tu gusto. Y si no sabes qué elegir, que te sorprenda.</p></div>
+                </div>
+                <div class="section"><div class="section-header"><h3 class="section-title">🎲 Sorpréndeme</h3></div><div id="queueSurprise"></div></div>
+                <div class="section"><div class="section-header"><h3 class="section-title">📋 Mi cola <span class="muted" id="queueCount"></span></h3><span class="muted" style="font-size:12px;color:var(--text-muted)">Sube y baja para decidir qué va primero</span></div><div id="queueList"></div></div>
+                <div class="section"><div class="section-header"><h3 class="section-title">⏱️ Maratón</h3></div>
+                    <label class="field" style="max-width:260px"><span>¿Cuántas horas tienes?</span><input type="number" class="text-input" id="marathonHours" min="0.5" max="24" step="0.5" value="3"></label>
+                    <div id="marathonBody" style="margin-top:10px"></div></div>
+                <div class="section"><div class="section-header"><h3 class="section-title">💡 Parecidas a lo que te gustó</h3></div><div id="queueSimilar"></div></div>
+            </section>
+
+            <!-- ESTADÍSTICAS -->
+            <section class="page-view" id="page-stats">
+                <div class="page-header">
+                    <div><h1 class="page-title">📊 Estadísticas</h1><p class="page-subtitle">Descubre tu progreso y tus hábitos.</p></div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" data-act="wrapped">🎁 Tu año en Mi Biblioteca</button>
+                    </div>
+                </div>
+                <div class="kpi-grid" id="statsKpis"></div>
+                <div class="stats-layout">
+                    <div class="viz-card span-8">
+                        <div class="viz-head"><div><div class="viz-title">🔥 Tu actividad</div><div class="viz-sub" id="statsCalendarTitle"></div><div class="viz-sub" id="statsStreakSub"></div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsCalendar"></div>
+                    </div>
+                    <div class="viz-card span-4">
+                        <div class="viz-head"><div><div class="viz-title">🎯 Reto anual</div><div class="viz-sub">Obras terminadas este año</div></div></div>
+                        <div id="statsGoal"></div>
+                    </div>
+                    <div class="viz-card span-12">
+                        <div class="viz-head"><div><div class="viz-title">📅 Comparativas</div><div class="viz-sub">Obras terminadas frente al periodo anterior</div></div></div>
+                        <div class="cmp-tiles" id="statsCompareTiles"></div>
+                    </div>
+                    <div class="viz-card span-8">
+                        <div class="viz-head"><div><div class="viz-title">📈 Este año frente al anterior</div><div class="viz-sub">Terminadas cada mes</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsYearCompare"></div>
+                    </div>
+                    <div class="viz-card span-4">
+                        <div class="viz-head"><div><div class="viz-title">🗓️ Tus temporadas</div><div class="viz-sub" id="statsSeasonSub"></div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsSeason"></div>
+                    </div>
+                    <div class="viz-card span-12">
+                        <div class="viz-head"><div><div class="viz-title">🚀 Ritmo y proyección</div><div class="viz-sub">A tu ritmo actual, cuándo terminarás lo que estás viendo y leyendo</div></div></div>
+                        <div id="statsPace"></div>
+                    </div>
+                    <div class="viz-card span-12">
+                        <div class="viz-head"><div><div class="viz-title">🔎 Descubrimientos</div><div class="viz-sub">Lo que tus datos dicen de tus gustos</div></div></div>
+                        <div id="statsDiscoveries"></div>
+                    </div>
+                    <div class="period-bar span-12" role="group" aria-label="Periodo de las estadísticas">
+                        <span class="filter-label">Rankings y distribuciones de:</span>
+                        <button class="chip chip-muted" data-act="stats-period" data-id="12m" data-stats-period="12m">Últimos 12 meses</button>
+                        <button class="chip chip-muted" data-act="stats-period" data-id="year" data-stats-period="year">Este año</button>
+                        <button class="chip chip-muted" data-act="stats-period" data-id="prev" data-stats-period="prev">Año pasado</button>
+                        <button class="chip chip-muted" data-act="stats-period" data-id="all" data-stats-period="all">Siempre</button>
+                    </div>
+                    <div class="viz-card span-12">
+                        <div class="viz-head"><div><div class="viz-title">🏅 Tus rankings</div><div class="viz-sub">Lo mejor de cada categoría</div></div></div>
+                        <div class="rank-grid" id="statsRankings"></div>
+                    </div>
+                    <div class="viz-card span-6">
+                        <div class="viz-head"><div><div class="viz-title">🎚️ Notas por tipo</div><div class="viz-sub">Cada punto es una obra; la raya marca la mediana</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsSpread"></div>
+                    </div>
+                    <div class="viz-card span-6">
+                        <div class="viz-head"><div><div class="viz-title">🕰️ ¿De qué época son?</div><div class="viz-sub">Por década de publicación</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsDecades"></div>
+                    </div>
+                    <div class="viz-card span-6">
+                        <div class="viz-head"><div><div class="viz-title">⭐ Lo que más valoras</div><div class="viz-sub">Media de los criterios de tus reseñas</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsCriteria"></div>
+                    </div>
+                    <div class="viz-card span-6">
+                        <div class="viz-head"><div><div class="viz-title">🔁 Lo que más repites</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsRevisited"></div>
+                    </div>
+                    <div class="viz-card span-12">
+                        <div class="viz-head"><div><div class="viz-title">📝 Tus notas</div></div></div>
+                        <div class="pace-kpis notes-kpis" id="statsNotesKpis"></div>
+                    </div>
+                    <div class="viz-card span-4">
+                        <div class="viz-head"><div><div class="viz-title">✍️ Notas por mes</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsNotesMonthly"></div>
+                    </div>
+                    <div class="viz-card span-4">
+                        <div class="viz-head"><div><div class="viz-title">💬 Tus palabras</div><div class="viz-sub">Las que más usas</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsWords"></div>
+                    </div>
+                    <div class="viz-card span-4">
+                        <div class="viz-head"><div><div class="viz-title">🕐 Cuándo escribes</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsWriting"></div>
+                    </div>
+                    <div class="viz-card span-8">
+                        <div class="viz-head"><div><div class="viz-title">✅ Terminadas por mes</div><div class="viz-sub">Últimos 12 meses, por tipo (según la fecha de fin)</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsMonthly"></div>
+                    </div>
+                    <div class="viz-card span-4">
+                        <div class="viz-head"><div><div class="viz-title">📦 Estado de tu colección</div><div class="viz-sub">Obras en cada estado</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsStatus"></div>
+                    </div>
+                    <div class="viz-card span-6">
+                        <div class="viz-head"><div><div class="viz-title">⏱️ Tiempo por tipo</div><div class="viz-sub">Horas estimadas a partir de tu progreso</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsTime"></div>
+                    </div>
+                    <div class="viz-card span-6">
+                        <div class="viz-head"><div><div class="viz-title">⭐ Tus valoraciones</div><div class="viz-sub" id="statsRatingSub">Cuántas obras tienen cada nota</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsRatings"></div>
+                    </div>
+                    <div class="viz-card span-6">
+                        <div class="viz-head"><div><div class="viz-title">💞 Mapa de emociones</div><div class="viz-sub">Spicy frente a tristeza · pulsa una casilla para ver esas obras</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsMood"></div>
+                    </div>
+                    <div class="viz-card span-6">
+                        <div class="viz-head"><div><div class="viz-title">🏷️ Etiquetas más frecuentes</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsGenresChart"></div>
+                    </div>
+                    <div class="viz-card span-4">
+                        <div class="viz-head"><div><div class="viz-title">🌍 Países</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsCountries"></div>
+                    </div>
+                    <div class="viz-card span-4">
+                        <div class="viz-head"><div><div class="viz-title">📺 Plataformas</div></div><button class="viz-table-toggle" data-table-toggle>Ver tabla</button></div>
+                        <div class="viz-body" id="statsPlatforms"></div>
+                    </div>
+                    <div class="viz-card span-4">
+                        <div class="viz-head"><div><div class="viz-title">🏆 Logros</div><div class="viz-sub" id="achievementsCount"></div></div></div>
+                        <div id="achievementsList" style="max-height:340px;overflow-y:auto;padding-right:4px;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLECCIONES -->
+            <section class="page-view" id="page-collections">
+                <div class="page-header">
+                    <div><h1 class="page-title">🗂️ Colecciones</h1><p class="page-subtitle">Crea listas personalizadas para organizar tus obras.</p></div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" data-act="coll-templates">📋 Plantillas</button>
+                        <button class="btn btn-primary" id="addCollectionBtn">＋ Nueva colección</button>
+                    </div>
+                </div>
+                <div class="collection-grid" id="collectionsList"></div>
+            </section>
+
+            <!-- NOTAS -->
+            <section class="page-view" id="page-notes">
+                <div class="page-header">
+                    <div><h1 class="page-title">📝 Notas</h1><p class="page-subtitle">Tus pensamientos, teorías y reseñas.</p></div>
+                    <div class="header-actions">
+                        <select class="filter-select" id="notesTypeFilter" data-render="notes" aria-label="Tipo de nota">
+                            <option value="all">Todas</option><option value="comentario">💬 Comentarios</option><option value="resena">⭐ Reseñas</option>
+                            <option value="teoria">🔮 Teorías</option><option value="cita">❝ Citas</option><option value="recordatorio">⏰ Recordatorios</option>
+                        </select>
+                        <div class="search-box"><span aria-hidden="true">🔍</span><input type="search" id="notesSearch" placeholder="Buscar en notas…" data-render="notes"></div>
+                    </div>
+                </div>
+                <div class="notes-grid" id="notesList"></div>
+            </section>
+
+            <!-- EXTRAS -->
+            <section class="page-view" id="page-extras">
+                <div class="page-header">
+                    <div><h1 class="page-title">✨ Extras</h1><p class="page-subtitle">Tu historia, juegos, retos y curiosidades sobre tu colección.</p></div>
+                    <div class="header-actions"><button class="btn btn-secondary" data-act="present-favs">▶️ Presentar favoritas</button></div>
+                </div>
+                <div class="tabs" id="extrasTabs"></div>
+                <div class="panel-card" id="extrasBody"></div>
+            </section>
+
+            <!-- PERSONALIZAR -->
+            <section class="page-view" id="page-settings">
+                <div class="page-header">
+                    <div><h1 class="page-title">⚙️ Personalizar</h1><p class="page-subtitle">Los cambios se guardan automáticamente.</p></div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" id="resetSettingsBtn">↺ Restaurar apariencia</button>
+                    </div>
+                </div>
+                <div class="two-column-layout">
+                    <div class="stack">
+                        <div class="panel-card">
+                            <div class="panel-title">👤 Tu perfil</div>
+                            <label class="field"><span>Tu nombre</span><input type="text" id="settingName" maxlength="30" placeholder="Tu nombre"></label>
+                        </div>
+                        <div class="panel-card" id="linkPanel">
+                            <div class="panel-title">🔗 Auto-vinculación de personas</div>
+                            <div id="linkPanelBody"></div>
+                        </div>
+                        <div class="panel-card" id="imageSourcesPanel">
+                            <div class="panel-title">🖼️ Fuentes de imágenes</div>
+                            <div id="imageSourcesBody"></div>
+                        </div>
+                        <div class="panel-card" id="bannerPanel">
+                            <div class="panel-title">🖼️ Banners</div>
+                            <div id="bannerPanelBody"></div>
+                        </div>
+                        <div class="panel-card" id="personalizePanel">
+                            <div class="panel-title">✨ Más personalización</div>
+                            <div id="personalizeBody"></div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-title">🌍 Idioma</div>
+                            <select class="text-input" id="settingLang" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option><option value="auto">Automático (el del navegador)</option></select>
+                            <div class="setting-row" style="margin-top:12px"><span>👀 Solo lectura (para enseñar tu colección sin que se cambie nada)</span><button class="toggle-switch" data-act="readonly-toggle" id="readOnlyToggle" role="switch" aria-checked="false" aria-label="Solo lectura"></button></div>
+                            <div class="seg-inline wrap" style="margin-top:12px">
+                                <button class="btn btn-secondary btn-sm" data-act="tour">🧭 Tour guiado</button>
+                                <button class="btn btn-secondary btn-sm" data-act="shortcuts">⌨️ Atajos</button>
+                            </div>
+                            <div class="clipper">
+                                <p class="panel-desc" style="margin:12px 0 8px">📎 <b>Guardar desde otras webs:</b> arrastra este botón a la barra de marcadores. En una página de Netflix, Goodreads, Webtoon… púlsalo y se abrirá Mi Biblioteca con el título y la portada.</p>
+                                <a class="btn btn-primary btn-sm" id="clipperLink" href="#">➕ Mi Biblioteca</a>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-title">🏷️ Etiquetas</div>
+                            <p class="panel-desc" style="margin:-6px 0 12px">Renombra, une, colorea o pon un emoji a tus etiquetas.</p>
+                            <button class="btn btn-secondary btn-sm btn-block" data-act="tags">🏷️ Gestionar etiquetas</button>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-title">🎨 Color principal <span class="muted" id="colorModeHint"></span></div>
+                            <div class="color-options" id="colorOptions">
+                                <button class="color-option" data-color="#8b5cf6" style="background:#8b5cf6;color:#8b5cf6" aria-label="Violeta"></button>
+                                <button class="color-option" data-color="#3b82f6" style="background:#3b82f6;color:#3b82f6" aria-label="Azul"></button>
+                                <button class="color-option" data-color="#ec4899" style="background:#ec4899;color:#ec4899" aria-label="Rosa"></button>
+                                <button class="color-option" data-color="#10b981" style="background:#10b981;color:#10b981" aria-label="Verde"></button>
+                                <button class="color-option" data-color="#f59e0b" style="background:#f59e0b;color:#f59e0b" aria-label="Naranja"></button>
+                                <button class="color-option" data-color="#ef4444" style="background:#ef4444;color:#ef4444" aria-label="Rojo"></button>
+                                <button class="color-option" data-color="#14b8a6" style="background:#14b8a6;color:#14b8a6" aria-label="Turquesa"></button>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-title">🔤 Tamaño de la interfaz</div>
+                            <div class="slider-group">
+                                <div class="slider-label">Pequeño</div>
+                                <input type="range" min="12" max="18" step="1" value="14" id="fontSizeSlider" aria-label="Tamaño de la interfaz">
+                                <div class="slider-value" id="fontSizeValue">14px</div>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-title">🖼️ Fotos de personas</div>
+                            <div class="seg-inline">
+                                <button class="btn btn-secondary btn-sm" id="btnContain" data-fit="contain">Completa (sin recorte)</button>
+                                <button class="btn btn-secondary btn-sm" id="btnCover" data-fit="cover">Rellenar (con recorte)</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="right-panel">
+                        <div class="panel-card">
+                            <div class="panel-title">🌙 Tema</div>
+                            <div class="setting-row"><span>Modo oscuro</span><button class="toggle-switch" id="themeToggle" role="switch" aria-checked="true" aria-label="Modo oscuro"></button></div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-title">🔎 Búsqueda de datos</div>
+                            <p class="panel-desc" style="margin:-6px 0 12px">Para series y películas puedes añadir una clave gratuita de TMDB (themoviedb.org → Ajustes → API). Sin ella se usa TVmaze.</p>
+                            <label class="field"><span>Clave de TMDB (opcional)</span><input type="password" class="text-input" id="settingTmdbKey" autocomplete="off" placeholder="Pega aquí tu clave"></label>
+                            <div class="setting-row" style="margin-top:12px"><span>🔄 Poner al día mis obras solas (etiquetas, país, sinopsis en español…)</span><button class="toggle-switch" data-act="auto-enrich-toggle" id="autoEnrichToggle" role="switch" aria-checked="true" aria-label="Poner al día mis obras solas"></button></div>
+                            <p class="panel-desc" style="margin:6px 0 10px">Al abrir la app, busca por el título las obras a las que les falta información y la completa. Solo añade lo que falta: nunca cambia lo que escribiste. Se puede deshacer.</p>
+                            <button type="button" class="btn btn-secondary" data-act="enrich-now">🔄 Poner al día mis obras ahora</button>
+                            <div id="myPlatformsBox"></div>
+                            <button type="button" class="btn btn-secondary" data-act="airstatus-refresh" title="Consulta si tus series y animes siguen en emisión o ya terminaron">📺 Actualizar el estado de emisión</button> <small class="hint" id="enrichStatus" role="status"></small>
+                        </div>
+                        <div class="panel-card" id="notifyPanel">
+                            <div class="panel-title">🔔 Avisos</div>
+                            <div id="notifyBody"></div>
+                        </div>
+                        <div class="panel-card" id="cloudPanel">
+                            <div class="panel-title">☁️ Sincronización en la nube</div>
+                            <div id="cloudPanelBody"></div>
+                        </div>
+                        <div class="panel-card" id="installPanel">
+                            <div class="panel-title">📲 App</div>
+                            <p class="panel-desc" id="installStatus" style="margin:-6px 0 0">Instala Mi Biblioteca para abrirla como una app, incluso sin conexión.</p>
+                            <button class="btn btn-primary btn-sm btn-block" id="installAppBtn" style="margin-top:12px" hidden>📲 Instalar Mi Biblioteca</button>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-title">💽 Almacenamiento</div>
+                            <div class="meter" id="storageMeter"><span style="width:0%"></span></div>
+                            <div class="meter-text"><span id="storageUsed">0 KB</span><span id="storageQuota"></span></div>
+                            <p class="hint" id="storageBackend" style="margin:6px 0 0;"></p>
+                            <p class="hint" id="persistStatus" style="margin:8px 0 0;"></p>
+                            <p class="hint" style="margin:10px 0 12px;">Todo se guarda en este navegador. Exporta una copia de vez en cuando para no perder nada.</p>
+                            <button class="btn btn-secondary btn-sm btn-block" id="optimizeImagesBtn">🪄 Optimizar imágenes guardadas</button>
+                        </div>
+                        <div class="panel-card" id="trashPanel">
+                            <div class="panel-title">🗑️ Papelera <span class="chip chip-muted nav-count" id="trashCount"></span>
+                                <button class="btn btn-secondary btn-sm" data-act="history" style="margin-left:auto">🕓 Historial</button></div>
+                            <div id="trashBody"></div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-title">💾 Copias de seguridad</div>
+                            <div class="stack" style="gap:10px">
+                                <button class="btn btn-primary btn-sm btn-block" id="exportBtn">📤 Exportar datos (JSON)</button>
+                                <button class="btn btn-secondary btn-sm btn-block" id="importBtn">📥 Importar datos (JSON)</button>
+                                <input type="file" id="importFileInput" accept=".json,application/json" hidden>
+                                <button class="btn btn-secondary btn-sm btn-block" data-act="import-wizard">🌐 Importar de otras apps</button>
+                                <button class="btn btn-secondary btn-sm btn-block" data-act="export-csv">📄 Exportar a CSV (Excel)</button>
+                                <button class="btn btn-danger btn-sm btn-block" id="wipeBtn">🗑️ Borrar todos los datos</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+          </div>
+        </main>
+    </div>
+
+    <!-- ===== TU AÑO (HISTORIA) ===== -->
+    <div class="wrapped" id="wrapped" hidden role="dialog" aria-modal="true" aria-label="Tu año en Mi Biblioteca"></div>
+
+    <!-- ===== PRESENTACIÓN ===== -->
+    <div class="present-mode" id="presentMode" hidden role="dialog" aria-modal="true" aria-label="Presentación"></div>
+    <!-- ===== PANTALLA DE CARGA ===== -->
+    <div class="splash" id="splash" aria-hidden="true"><div class="splash-logo">📚</div><div class="splash-name">Mi Biblioteca</div><div class="splash-bar"><span></span></div></div>
+
+    <!-- ===== MODO FOCO ===== -->
+    <div class="focus-mode" id="focusMode" hidden role="dialog" aria-modal="true" aria-label="Modo foco"></div>
+
+    <!-- ===== SELECCIÓN DE VARIAS OBRAS ===== -->
+    <div class="bulk-bar" id="bulkBar" hidden role="toolbar" aria-label="Acciones con las obras seleccionadas"></div>
+    <input type="file" id="importAnyFile" hidden>
+    <datalist id="dlAuthors"></datalist><datalist id="dlStudios"></datalist><datalist id="dlPlatforms"></datalist>
+    <datalist id="dlCountries"></datalist><datalist id="dlGenres"></datalist><datalist id="dlActors"></datalist><datalist id="dlDirectors"></datalist>
+
+    <!-- ===== DETAIL PANEL ===== -->
+    <div class="overlay" id="detailOverlay"></div>
+    <aside class="detail-panel" id="detailPanel" aria-hidden="true" aria-label="Detalle de la obra"></aside>
+
+    <!-- ===== PERSON DETAIL ===== -->
+    <div class="modal-overlay" id="personDetailOverlay" role="dialog" aria-modal="true">
+        <div class="person-detail-card" id="personDetailCard"></div>
+    </div>
+
+    <!-- ===== MODAL OBRA ===== -->
+    <div class="modal-overlay" id="workModal" role="dialog" aria-modal="true" aria-labelledby="workModalTitle">
+        <div class="modal modal-lg">
+            <header class="modal-header">
+                <h2 class="modal-title" id="workModalTitle">Agregar obra</h2>
+                <button class="icon-btn sm" data-close aria-label="Cerrar">✕</button>
+            </header>
+            <div class="modal-body">
+                <div class="draft-bar" id="workDraftBar" hidden></div>
+                <div class="seg" id="workTypeTabs">
+                    <button type="button" class="seg-btn" data-type="book">📚 Libro</button>
+                </div>
+                <form id="workForm" class="work-form" autocomplete="off" novalidate>
+                    <input type="hidden" data-field="anilistId" data-num>
+                    <input type="hidden" data-field="tvmazeId" data-num>
+                    <div class="cover-picker">
+                        <div class="cover-preview"><img id="workImagePreview" alt="Portada"></div>
+                        <button type="button" class="btn btn-secondary btn-sm" data-upload="workImageFile">📤 Subir imagen</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-act="cover-search">🖼️ Buscar portada</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-act="scan-isbn" id="scanIsbnBtn" hidden>📷 Escanear ISBN</button>
+                        <input type="file" id="workImageFile" accept="image/*" hidden data-target="f_image" data-kind="poster">
+                        <input type="text" class="text-input" id="f_image" data-field="image" placeholder="…o pega una URL" style="border-radius:var(--radius-md)">
+                        <span class="hint">Se reduce automáticamente para ahorrar espacio.</span>
+                    </div>
+                    <div class="form-grid">
+                        <label class="field span-2"><span>Título *</span><input type="text" id="f_title" data-field="title" placeholder="Nombre de la obra" required></label>
+                        <div class="title-hint span-2" id="titleHint" hidden></div>
+                        <div class="span-2 meta-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" data-act="meta-search">🔎 Rellenar datos por el título</button>
+                            <span class="hint">Busca en AniList, MyAnimeList, Open Library, Google Books y TVmaze. No cambia lo que ya escribiste.</span>
+                        </div>
+                        <div class="field span-2"><span class="field-label">Banner <small class="muted">(opcional, se ve en la cabecera de la ficha)</small></span>
+                            <div data-img-mount="f_banner" data-kind="banner" data-field="banner" data-query-from="f_title" data-ctx="works"></div></div>
+                        <label class="field"><span>Estado</span><select id="f_status" data-field="status"></select></label>
+                        <label class="field" data-types="series"><span>Tipo</span><select data-field="seriesType" data-default="Serie"><option value="Serie">Serie</option><option value="Película">Película</option><option value="Variedad">Variedad</option></select></label>
+                        <label class="field" data-variety hidden><span>Formato</span><select data-field="varietyKind"><option value="">Sin indicar</option><option>Reality</option><option>Talk show</option><option>Concurso</option><option>Comedia y panel</option><option>Musical</option><option>Viajes y comida</option><option>Documental</option><option>Variedades</option></select></label>
+                        <div class="field" data-types="book manhwa"><span>Autor</span><div data-chip-mount="author" data-placeholder="Escribe el nombre del autor…"></div></div>
+                        <label class="field" data-types="anime"><span>Estudio</span><input type="text" data-field="studio" placeholder="MAPPA, Kyoto…" list="dlStudios"></label>
+                        <label class="field" data-types="series manhwa"><span>Plataforma</span><input type="text" data-field="platform" placeholder="Netflix, Viki, Webtoon…" list="dlPlatforms"></label>
+                        <label class="field" data-types="book series anime manhwa"><span>País</span><input type="text" data-field="country" placeholder="Corea del Sur, Japón…" list="dlCountries"></label>
+                        <label class="field" data-types="book manhwa"><span>Género</span><input type="text" data-field="genre" placeholder="Fantasía, Romance…" list="dlGenres"></label>
+                        <label class="field"><span>Año</span><input type="number" data-field="year" data-num placeholder="2026" min="1800" max="2100"></label>
+                        <div class="field span-2" data-types="series"><span id="lbl_actors">Actores</span><div data-chip-mount="actors" data-placeholder="Escribe un nombre (o pega varios separados por comas)…"></div></div>
+                        <div class="field span-2" data-types="series"><span id="lbl_directors">Directores</span><div data-chip-mount="directors" data-placeholder="Escribe el nombre del director…"></div></div>
+                        <label class="field"><span id="lbl_progress">Progreso</span><input type="number" data-field="progress" data-num min="0" placeholder="0"></label>
+                        <label class="field" data-types="book"><span>Total de páginas</span><input type="number" data-field="pages" data-num min="0" placeholder="0"></label>
+                        <label class="field" data-types="series anime"><span>Total de episodios</span><input type="number" data-field="totalEpisodes" data-num min="0" placeholder="0"></label>
+                        <label class="field" data-types="manhwa"><span>Total de capítulos</span><input type="number" data-field="totalChapters" data-num min="0" placeholder="0"></label>
+                        <label class="field" data-types="anime"><span>Temporadas</span><input type="number" data-field="seasons" data-num min="1" placeholder="1" data-default="1"></label>
+                        <label class="field" data-types="manhwa"><span>Temporada</span><input type="number" data-field="season" data-num min="1" placeholder="1" data-default="1"></label>
+                        <label class="field" data-types="series anime manhwa"><span>Día de emisión</span>
+                            <select data-field="airDay" data-default=""><option value="">Sin asignar</option><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
+                            <small class="hint" id="airDayHint"></small>
+                        </label>
+                        <div class="field span-2 seasons-block">
+                            <label class="checkbox-wrapper"><input type="checkbox" id="f_multi"> <span id="lbl_multi">Tiene varias temporadas</span></label>
+                            <div class="seasons-editor" id="seasonsEditor" hidden></div>
+                        </div>
+                        <label class="field"><span id="lbl_start">Fecha de inicio</span><input type="date" data-field="startDate"></label>
+                        <label class="field"><span>Fecha de fin</span><input type="date" data-field="endDate"></label>
+                        <label class="field span-2"><span>Etiquetas (separadas por comas)</span><input type="text" id="f_tags" data-field="tags" placeholder="BL, drama, fantasía…"></label>
+                        <div class="title-hint span-2" id="tagsHint" hidden></div>
+                        <details class="expandable span-2" id="moreDetails"><summary>📋 Más detalles (título original, estado de emisión, duración, idioma…)</summary>
+                            <div class="expandable-content form-grid">
+                                <label class="field span-2"><span>Título original / otros nombres</span><input type="text" data-field="altTitle" placeholder="Nombre en su idioma original"></label>
+                                <label class="field" data-types="series anime manhwa"><span>Estado de emisión</span><select data-field="airStatus"><option value="">Sin indicar</option><option>En emisión</option><option>Finalizada</option><option>En pausa</option><option>Próximamente</option><option>Cancelada</option><option>Sin determinar</option></select></label>
+                                <label class="field" data-types="series anime"><span>Duración por episodio (min)</span><input type="number" data-field="runtime" data-num min="1" max="600" placeholder="45"></label>
+                                <label class="field"><span>Idioma original</span><input type="text" data-field="language" placeholder="Coreano, Japonés…"></label>
+                                <label class="field" data-types="series anime manhwa book"><span>Basada en</span><input type="text" data-field="basedOn" placeholder="Manga, novela, original…"></label>
+                                <label class="field"><span>Nota en las fuentes (0-10)</span><input type="number" data-field="score" data-num min="0" max="10" step="0.1" placeholder="8.2"></label>
+                                <label class="field" data-types="book"><span>Editorial</span><input type="text" data-field="publisher"></label>
+                                <label class="field" data-types="series anime manhwa"><span>Primer episodio (estreno)</span><input type="date" data-field="firstAired"></label>
+                                <label class="field" data-types="series anime manhwa"><span>Último episodio</span><input type="date" data-field="lastAired"></label>
+                                <label class="field" data-types="series anime"><span>Especiales (no cuentan en el %)</span><input type="number" data-field="specialsTotal" data-num min="0" max="99" placeholder="0"></label>
+                                <label class="field" data-types="series anime"><span>Especiales que ya vi</span><input type="number" data-field="specialsSeen" data-num min="0" max="99" placeholder="0"></label>
+                                <label class="field span-2"><span>Web oficial</span><input type="url" data-field="officialUrl" placeholder="https://…"></label>
+                            </div>
+                        </details>
+                        <label class="field span-2"><span>Sinopsis <button type="button" class="link-btn" data-act="synopsis-translate" title="Traduce al español lo que hay escrito">🌐 Traducir al español</button></span><textarea data-field="synopsis" placeholder="¿De qué trata?"></textarea></label>
+                        <div class="field span-2">
+                            <div class="sliders">
+                                <div class="slider-group"><span class="slider-label">⭐ Valoración</span><input type="range" class="rating" min="0" max="5" step="0.5" data-field="rating" data-num data-default="0" data-out="out_rating"><output class="slider-value" id="out_rating">–</output></div>
+                                <div class="slider-group"><span class="slider-label">🌶️ Spicy</span><input type="range" class="spicy" min="0" max="5" step="1" data-field="spicy" data-num data-default="0" data-out="out_spicy"><output class="slider-value" id="out_spicy">0</output></div>
+                                <div class="slider-group"><span class="slider-label">💧 Tristeza</span><input type="range" class="sadness" min="0" max="5" step="1" data-field="sadness" data-num data-default="0" data-out="out_sadness"><output class="slider-value" id="out_sadness">0</output></div>
+                            </div>
+                        </div>
+                        <div class="field span-2 checks">
+                            <label class="checkbox-wrapper"><input type="checkbox" id="f_bl" data-field="bl"> 💖 Es BL</label>
+                            <label class="checkbox-wrapper"><input type="checkbox" data-field="favorite"> ❤️ Favorito</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <footer class="modal-footer">
+                <button class="btn btn-ghost btn-sm footer-left" data-act="quick-from-form" title="Agregar varias obras seguidas solo con el título">⚡ Modo rápido</button>
+                <button class="btn btn-secondary" data-close>Cancelar</button>
+                <button class="btn btn-primary" id="workSaveBtn">Guardar</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ===== MODAL PERSONAS ===== -->
+    <div class="modal-overlay" id="personModal" role="dialog" aria-modal="true" aria-labelledby="personModalTitle">
+        <div class="modal">
+            <header class="modal-header">
+                <h2 class="modal-title" id="personModalTitle">Agregar persona</h2>
+                <button class="icon-btn sm" data-close aria-label="Cerrar">✕</button>
+            </header>
+            <div class="modal-body">
+                <input type="hidden" id="editPersonId">
+                <div class="form-grid">
+                    <div class="field span-2 person-photo-field">
+                        <div data-img-mount="personImage" data-kind="avatar" data-query-from="personName" data-ctx="persons"></div>
+                    </div>
+                    <label class="field span-2"><span>Nombre artístico * <small class="muted">(el principal: como se le conoce)</small></span><input type="text" id="personName" placeholder="Pooh Krittin, Perth Tanapon…"></label>
+                    <label class="field"><span>Nombre nativo <small class="muted">(en su idioma)</small></span><input type="text" class="text-input" id="personNativeName" placeholder="ปูห์ กฤตินทร์"></label>
+                    <label class="field"><span>Nombre de nacimiento</span><input type="text" class="text-input" id="personBirthName" placeholder="Nombre en su documento"></label>
+                    <label class="field"><span>Rol principal</span><select id="personType"><option value="actor">Actor / Actriz</option><option value="author">Autor / Autora</option><option value="director">Director / Directora</option><option value="studio">Estudio</option></select></label>
+                    <div class="field"><span>También es…</span><div class="check-grid compact" id="personRoles">
+                        <label class="checkbox-wrapper"><input type="checkbox" value="actor"> Actor/Actriz</label>
+                        <label class="checkbox-wrapper"><input type="checkbox" value="author"> Autor/a</label>
+                        <label class="checkbox-wrapper"><input type="checkbox" value="director"> Director/a</label></div></div>
+                    <label class="field span-2"><span>Otros nombres <small class="muted">(apodos, seudónimos… separados por comas)</small></span><input type="text" id="personAliases" placeholder="Ej.: Mo Xiang Tong Xiu, MXTX"></label>
+                    <div class="title-hint span-2" id="personNameHint" hidden></div>
+                    <label class="field"><span>Nacionalidad</span><input type="text" id="personNationality" placeholder="Corea del Sur"></label>
+                    <label class="field"><span>Fecha de nacimiento</span><input type="date" id="personBirthDate"></label>
+                    <label class="field"><span>Obras (si no están en tu colección)</span><input type="number" id="personWorks" min="0" placeholder="0"></label>
+                    <div class="field span-2"><div class="sliders"><div class="slider-group"><span class="slider-label">⭐ Valoración</span><input type="range" class="rating" min="0" max="5" step="0.5" id="personRating" data-out="out_personRating"><output class="slider-value" id="out_personRating">–</output></div></div></div>
+                    <label class="field span-2"><span>Biografía</span><textarea id="personBio" placeholder="Biografía…"></textarea></label>
+                    <label class="field span-2"><span>Redes sociales (enlaces o usuarios, separados por comas)</span><input type="text" id="personSocialLinks" placeholder="https://instagram.com/…, @usuario"></label>
+                    <div class="field span-2">
+                        <span class="field-label">Banner</span>
+                        <div data-img-mount="personBanner" data-kind="banner" data-query-from="personName" data-ctx="persons"></div>
+                    </div>
+                    <div class="field span-2 checks"><label class="checkbox-wrapper"><input type="checkbox" id="personBl"> 💖 Relacionada con BL</label></div>
+                </div>
+            </div>
+            <footer class="modal-footer">
+                <button class="btn btn-secondary" data-close>Cancelar</button>
+                <button class="btn btn-primary" id="personSaveBtn">Guardar</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ===== MODAL PAREJAS ===== -->
+    <div class="modal-overlay" id="coupleModal" role="dialog" aria-modal="true" aria-labelledby="coupleModalTitle">
+        <div class="modal">
+            <header class="modal-header">
+                <h2 class="modal-title" id="coupleModalTitle">Añadir pareja BL</h2>
+                <button class="icon-btn sm" data-close aria-label="Cerrar">✕</button>
+            </header>
+            <div class="modal-body">
+                <input type="hidden" id="editCoupleId">
+                <div class="form-grid">
+                    <div class="field span-2 cover-picker">
+                        <div class="cover-preview wide"><img id="coupleImagePreview" alt="Imagen"></div>
+                        <div class="upload-row">
+                            <input type="text" class="text-input" id="coupleImage" placeholder="URL de la imagen">
+                            <button type="button" class="btn btn-secondary btn-sm" data-upload="coupleImageFile">📤 Subir</button>
+                            <input type="file" id="coupleImageFile" accept="image/*" hidden data-target="coupleImage" data-kind="couple">
+                        </div>
+                    </div>
+                    <label class="field"><span>Actor / actriz 1</span><select class="text-input" id="coupleA"></select></label>
+                    <label class="field"><span>Actor / actriz 2</span><select class="text-input" id="coupleB"></select></label>
+                    <label class="field span-2"><span>Nombre de ship <small class="muted">(como los fans la llaman: PoohPavel, PerthSanta…)</small></span><input type="text" id="coupleShip" placeholder="Es el nombre que se ve en todas partes" autocomplete="off">
+                        <small class="hint" id="coupleShipHint" hidden></small></label>
+                    <label class="field span-2"><span>Nombre completo</span><input type="text" id="coupleName" placeholder="Si lo dejas vacío: “Actor 1 & Actor 2”"></label>
+                    <label class="field"><span>Cómo van <small class="muted">(se calcula solo)</small></span><select class="text-input" id="coupleStatus"><option value="">Automático (según sus obras)</option><option value="nueva">🌱 Recién juntos</option><option value="consolidada">🤝 Pareja consolidada</option><option value="pasada">🕰️ Trabajaron juntos</option></select></label>
+                    <label class="field"><span>Primer año juntos <small class="muted">(opcional)</small></span><input type="number" class="text-input" id="coupleSince" min="1950" max="2100" placeholder="2024"></label>
+                    <div class="field span-2">
+                        <span class="field-label-row"><span>Sus obras juntos</span><small class="muted" id="coupleWorksCount"></small></span>
+                        <input type="search" class="text-input" id="coupleWorksSearch" placeholder="Buscar obra…">
+                        <div class="pick-list couple-works-picker" id="coupleWorksPicker"></div>
+                        <span class="hint">Las obras donde salen los dos en el reparto se marcan solas.</span>
+                    </div>
+                    <div class="field span-2"><span class="field-label">Banner <small class="muted">(cabecera de la pareja)</small></span>
+                        <div data-img-mount="coupleBanner" data-kind="banner" data-query-from="coupleName" data-ctx="couples"></div></div>
+                    <label class="field"><span>Obras juntos (si no las vinculas)</span><input type="number" id="coupleWorks" min="0" placeholder="0"></label>
+                    <div class="field checks" style="align-self:end;padding-bottom:10px"><label class="checkbox-wrapper"><input type="checkbox" id="coupleFavorite"> ❤️ Favorita</label></div>
+                    <div class="field span-2"><div class="sliders"><div class="slider-group"><span class="slider-label">⭐ Valoración</span><input type="range" class="rating" min="0" max="5" step="0.5" id="coupleRating" data-out="out_coupleRating"><output class="slider-value" id="out_coupleRating">–</output></div></div></div>
+                </div>
+            </div>
+            <footer class="modal-footer">
+                <button class="btn btn-secondary" data-close>Cancelar</button>
+                <button class="btn btn-primary" id="coupleSaveBtn">Guardar</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ===== MODAL COLECCIONES ===== -->
+    <div class="modal-overlay" id="collectionModal" role="dialog" aria-modal="true" aria-labelledby="collectionModalTitle">
+        <div class="modal">
+            <header class="modal-header">
+                <h2 class="modal-title" id="collectionModalTitle">Nueva colección</h2>
+                <button class="icon-btn sm" data-close aria-label="Cerrar">✕</button>
+            </header>
+            <div class="modal-body">
+                <input type="hidden" id="editCollectionId">
+                <div class="form-grid">
+                    <label class="field span-2"><span>Nombre *</span><input type="text" id="collectionName" placeholder="Ej: Para maratonear"></label>
+                    <label class="field span-2"><span>Descripción</span><textarea id="collectionDesc" placeholder="¿Qué hay en esta colección?"></textarea></label>
+                    <div class="field span-2"><span class="field-label">Banner <small class="muted">(si no pones uno, se usa la portada de la primera obra)</small></span>
+                        <div data-img-mount="collectionBanner" data-kind="banner" data-query-from="collectionName" data-ctx="collections"></div></div>
+                    <div class="field span-2">
+                        <label class="checkbox-wrapper"><input type="checkbox" id="collectionSmart"> ✨ Colección inteligente (se llena sola con una búsqueda)</label>
+                        <div id="collectionSmartBox" hidden>
+                            <input type="text" class="text-input" id="collectionQuery" placeholder="Por ejemplo: BL nota:>=4" autocomplete="off" style="margin-top:8px">
+                            <small class="hint" id="collectionQueryHint"></small>
+                            <div class="tag-list" style="margin-top:8px">
+                                <button type="button" class="chip chip-muted" data-act="smart-example" data-id="BL nota:>=4.5">💖 BL de 4,5★ o más</button>
+                                <button type="button" class="chip chip-muted" data-act="smart-example" data-id="estado:pendiente">⏳ Pendientes</button>
+                                <button type="button" class="chip chip-muted" data-act="smart-example" data-id="tristeza:>=4">💧 Para llorar</button>
+                                <button type="button" class="chip chip-muted" data-act="smart-example" data-id="fin:2026">🗓️ Terminadas en 2026</button>
+                                <button type="button" class="chip chip-muted" data-act="smart-example" data-id="estado:activo progreso:>=80">🏁 Casi terminadas</button>
+                                <button type="button" class="chip chip-muted" data-act="query-help">❓ Cómo escribir búsquedas</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <footer class="modal-footer">
+                <button class="btn btn-secondary" data-close>Cancelar</button>
+                <button class="btn btn-primary" id="collectionSaveBtn">Guardar</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ===== MODAL GENÉRICO (selector / vista) ===== -->
+    <div class="modal-overlay" id="sheetModal" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="modal">
+            <header class="modal-header">
+                <h2 class="modal-title" id="sheetTitle">—</h2>
+                <button class="icon-btn sm" data-close aria-label="Cerrar">✕</button>
+            </header>
+            <div class="modal-body" id="sheetBody"></div>
+            <footer class="modal-footer" id="sheetFooter">
+                <button class="btn btn-primary" data-close>Listo</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ===== BUSCADOR DE IMÁGENES (panel lateral) ===== -->
+    <div class="modal-overlay side-overlay" id="imgSearchModal" role="dialog" aria-modal="true" aria-labelledby="imgSearchTitle">
+        <aside class="side-panel">
+            <header class="modal-header">
+                <h2 class="modal-title" id="imgSearchTitle">🔍 Buscar imágenes</h2>
+                <button class="icon-btn sm" data-close aria-label="Cerrar">✕</button>
+            </header>
+            <div class="side-body" id="imgSearchScroll">
+                <div class="img-notice" id="imgSearchNotice" hidden>📜 Las imágenes son de sus autores. Úsalas solo para tu colección personal y, si puedes, guarda el enlace de origen.
+                    <button type="button" class="link-btn" data-act="img-notice-off">No volver a mostrar</button></div>
+                <form class="img-search-form" id="imgSearchForm" role="search">
+                    <input type="search" class="text-input" id="imgSearchQ" placeholder="¿Qué imagen buscas?" autocomplete="off" aria-label="Buscar imágenes">
+                    <button type="submit" class="btn btn-primary btn-sm">Buscar</button>
+                </form>
+                <div class="tag-list img-suggest" id="imgSearchSuggest"></div>
+                <div class="img-search-tabs" id="imgSearchTabs" role="tablist"></div>
+                <div class="img-search-filters">
+                    <select class="filter-select" id="imgSearchOrient" aria-label="Orientación"><option value="all">Cualquier forma</option><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="square">Cuadrada</option></select>
+                    <small class="hint">Toca una imagen para elegirla. ¿Tienes una copiada? Pégala con Ctrl+V.</small>
+                </div>
+                <div id="imgSearchStatus"></div>
+                <div class="img-results" id="imgSearchResults"></div>
+                <button type="button" class="btn btn-secondary btn-sm img-more" id="imgSearchMore" data-act="img-search-more" hidden>Cargar más</button>
+            </div>
+            <footer class="img-search-bar" id="imgSearchBar" hidden></footer>
+        </aside>
+    </div>
+
+    <!-- ===== EDITOR DE RECORTE ===== -->
+    <div class="modal-overlay" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+        <div class="modal modal-lg crop-modal">
+            <header class="modal-header">
+                <h2 class="modal-title" id="cropTitle">✂️ Recortar</h2>
+                <button class="icon-btn sm" data-close aria-label="Cerrar">✕</button>
+            </header>
+            <div class="modal-body">
+                <div class="crop-stage" id="cropStage">
+                    <div class="crop-frame" id="cropFrameBox"><canvas id="cropCanvas" aria-label="Arrastra para mover la imagen"></canvas><div class="crop-grid" id="cropGrid"></div></div>
+                </div>
+                <div class="crop-tools">
+                    <div class="slider-group"><span class="slider-label">🔍 Zoom</span><input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"></div>
+                    <div class="seg-inline wrap">
+                        <button type="button" class="btn btn-secondary btn-sm" data-act="crop-rotate">⟳ Girar 90°</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-act="crop-flip" data-id="h">⇋ Voltear</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-act="crop-flip" data-id="v">⇵ Voltear</button>
+                        <select class="filter-select" id="cropRatio" aria-label="Proporción"></select>
+                        <button type="button" class="btn btn-secondary btn-sm is-on" data-act="crop-grid" id="cropGridBtn">▦ Cuadrícula</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-act="crop-reset">↺ Restablecer</button>
+                    </div>
+                    <p class="hint"><span id="cropInfo"></span> · Arrastra la imagen para moverla (o usa las flechas). Rueda del ratón o el control para acercar.</p>
+                </div>
+            </div>
+            <footer class="modal-footer">
+                <button class="btn btn-secondary" data-close>Cancelar</button>
+                <button class="btn btn-primary" data-act="crop-save">✂️ Guardar recorte</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ===== PALETA DE COMANDOS (Ctrl K) ===== -->
+    <div class="modal-overlay palette-overlay" id="paletteModal" role="dialog" aria-modal="true" aria-label="Buscar o ir a">
+        <div class="palette">
+            <div class="palette-input"><span aria-hidden="true">🔍</span><input type="text" id="paletteInput" placeholder="Busca obras, personas… o escribe una acción" autocomplete="off" aria-controls="paletteList"><kbd>Esc</kbd></div>
+            <div class="palette-list" id="paletteList" role="listbox"></div>
+        </div>
+    </div>
+    <div class="viz-tip" id="vizTip" role="tooltip"><b></b><span></span></div>
+
+    <datalist id="personNames"></datalist>
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+    <div class="offline-pill" id="offlinePill" role="status" hidden>📡 Sin conexión · tus datos siguen disponibles</div>
+
+    <script src="utils.js"></script>
+    <script src="profilekit.js"></script>
+    <script src="insights.js"></script>
+    <script src="history.js"></script>
+    <script src="query.js"></script>
+    <script src="extras.js"></script>
+    <script src="i18n.js"></script>
+    <script src="coherence.js"></script>
+    <script src="tagkit.js"></script>
+    <script src="translatekit.js"></script>
+    <script src="enrichkit.js"></script>
+    <script src="metadata.js"></script>
+    <script src="importers.js"></script>
+    <script src="analytics.js"></script>
+    <script src="notify.js"></script>
+    <script src="charts.js"></script>
+    <script src="storage.js"></script>
+    <script src="sync.js"></script>
+    <script src="cloud.js"></script>
+    <script src="features.js"></script>
+    <script src="tools.js"></script>
+    <script src="ux.js"></script>
+    <script src="statsplus.js"></script>
+    <script src="alerts.js"></script>
+    <script src="manage.js"></script>
+    <script src="content.js"></script>
+    <script src="mediakit.js"></script>
+    <script src="peoplekit.js"></script>
+    <script src="media.js"></script>
+    <script src="imagefind.js"></script>
+    <script src="people.js"></script>
+    <script src="moodboard.js"></script>
+    <script src="watchkit.js"></script>
+    <script src="watch.js"></script>
+    <script src="couplekit.js"></script>
+    <script src="queuekit.js"></script>
+    <script src="personviews.js"></script>
+    <script src="autocouples.js"></script>
+    <script src="varietykit.js"></script>
+    <script src="variety.js"></script>
+    <script src="queue.js"></script>
+    <script src="characters.js"></script>
+    <script src="web.js"></script>
+    <script src="play.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
