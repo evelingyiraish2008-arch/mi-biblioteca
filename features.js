@@ -337,7 +337,6 @@ FEATURE_ACTIONS['reread-start'] = id => {
         w.rereading = true;
         w.status = STATUS_BY_TYPE[w.type][0];
         w.progress = 0;
-        if (hasSeasons(w)) { w.seasonsList.forEach(s => { s.progress = 0; }); syncSeasonAggregates(w); }
         bumpActivity(w);
     }, `🔁 ¡A por la ${(w.rereads || []).length + 2}ª vez con “${w.title}”!`, { label: `Volver a empezar “${w.title}”` });
 };
@@ -347,7 +346,6 @@ FEATURE_ACTIONS['reread-finish'] = id => {
     mutate(() => {
         finishWork(w);
         if (getTotal(w)) w.progress = getTotal(w);
-        if (hasSeasons(w)) { w.seasonsList.forEach(s => { s.progress = Number(s.episodes) || s.progress; }); syncSeasonAggregates(w); }
         bumpActivity(w);
     }, `🎉 ¡${w.rereads.length + 1}ª vez terminada!`, { label: `Terminar otra vez “${w.title}”` });
 };
