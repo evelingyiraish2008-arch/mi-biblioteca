@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { openApp, goTo, stored, reloadSaved } = require('./helpers');
 
-const PAGES = ['home', 'books', 'series', 'anime', 'manhwa', 'bl', 'persons', 'couples', 'emission', 'stats', 'collections', 'notes', 'settings'];
+const PAGES = ['home', 'books', 'shelves', 'readings', 'persons', 'stats', 'collections', 'notes', 'settings'];
 
 test('todas las secciones cargan sin errores ni desborde horizontal', async ({ page }) => {
     const errors = await openApp(page);
@@ -76,14 +76,14 @@ test('avanzar el progreso hasta el final marca la obra como terminada', async ({
     await openApp(page);
     await page.evaluate(() => {
         const w = appData.works.find(x => x.id === 'w4');
-        w.progress = 11;
+        w.progress = 461;
         saveData();
         openDetail('w4');
     });
     await page.locator('#detailPanel [data-act="progress"]').click();
     await expect(page.locator('.toast').last()).toContainText('Terminaste');
     const w = (await stored(page)).works.find(x => x.id === 'w4');
-    expect(w).toMatchObject({ progress: 12, status: 'terminado' });
+    expect(w).toMatchObject({ progress: 471, status: 'terminado' });
     expect(w.endDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
 
@@ -116,31 +116,22 @@ test('favoritos, notas y colecciones desde el detalle', async ({ page }) => {
 
 test('la búsqueda global abre el resultado con Enter', async ({ page }) => {
     await openApp(page);
-    await page.fill('#globalSearch', 'untam');
-    await expect(page.locator('.search-result').first()).toContainText('The Untamed');
+    await page.fill('#globalSearch', 'rothf');
+    await expect(page.locator('.search-result').first()).toContainText('El Nombre del Viento');
     await page.keyboard.press('Enter');
-    await expect(page.locator('#detailPanel .detail-title')).toHaveText('The Untamed');
-});
-
-test('filtros de series por pestaña y BL', async ({ page }) => {
-    await openApp(page);
-    await goTo(page, 'series');
-    await page.locator('#seriesTabs [data-filter="terminado"]').click();
-    await expect(page.locator('#seriesGrid .card')).toHaveCount(1);
-    await expect(page.locator('#seriesGrid')).toContainText('Semantic Error');
-    await page.locator('#seriesTabs [data-filter="all"]').click();
-    await expect(page.locator('#seriesGrid .card')).toHaveCount(3);
+    await expect(page.locator('#detailPanel .detail-title')).toHaveText('El Nombre del Viento');
 });
 
 test('personas: crear y ver sus obras vinculadas', async ({ page }) => {
     await openApp(page);
     await goTo(page, 'persons');
     await page.click('#addPersonBtn');
-    await page.fill('#personName', 'Xiao Zhan');
+    await page.fill('#personName', 'Isabel Allende');
     await page.click('#personSaveBtn');
-    await page.locator('.person-card', { hasText: 'Xiao Zhan' }).first().click();
+    await expect(page.locator('.person-card', { hasText: 'Isabel Allende' })).toHaveCount(1);
+    await page.locator('.person-card', { hasText: 'Patrick Rothfuss' }).first().click(); // autor de ejemplo con su libro
     await expect(page.locator('#personDetailOverlay')).toHaveClass(/active/);
-    await expect(page.locator('#personDetailCard')).toContainText('The Untamed');
+    await expect(page.locator('#personDetailCard')).toContainText('El Nombre del Viento');
 });
 
 test('las imágenes rotas se cambian por su ilustración', async ({ page }) => {
@@ -184,7 +175,7 @@ test('exportar e importar una copia de seguridad', async ({ page }, testInfo) =>
     page.on('dialog', d => d.accept());
     await page.setInputFiles('#importFileInput', file);
     await expect(page.locator('.toast').last()).toContainText('importados');
-    expect((await stored(page)).works).toHaveLength(10);
+    expect((await stored(page)).works).toHaveLength(4);
 });
 
 test('una imagen subida se reduce antes de guardarse', async ({ page }) => {
@@ -208,7 +199,7 @@ test('una imagen subida se reduce antes de guardarse', async ({ page }) => {
 test('las notas de ejemplo no aparecen como editadas en 1970', async ({ page }) => {
     await openApp(page);
     await goTo(page, 'notes');
-    await expect(page.locator('#notesList .note-card')).toHaveCount(2);
+    await expect(page.locator('#notesList .note-card')).toHaveCount(1);
     await expect(page.locator('#notesList')).not.toContainText('1970');
     await expect(page.locator('#notesList')).not.toContainText('Editada');
 });

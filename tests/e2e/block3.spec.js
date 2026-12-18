@@ -4,17 +4,17 @@ const { openApp, goTo, stored, reloadSaved } = require('./helpers');
 
 test('estantería: marcapáginas con el progreso, la marca de releer y la portada al pasar o tocar', async ({ page }) => {
     const errors = await openApp(page);
-    await page.evaluate(() => { getWorkById('w7').status = 'para releer'; saveData(); });
+    await page.evaluate(() => { getWorkById('w3').status = 'para releer'; saveData(); });
     await goTo(page, 'books');
     if (!(await page.locator('#booksFilterBar').isVisible())) await page.click('[data-toggle-filters="booksFilterBar"]');
     await page.click('[data-act="view-mode"][data-id="books:shelf"]');
     const spines = page.locator('#booksGrid .spine');
-    await expect(spines).toHaveCount(3);
+    await expect(spines).toHaveCount(4);
     const w1 = page.locator('#booksGrid .spine[data-id="w1"]'); // leyendo 820 de 1200 págs
     await expect(w1.locator('.spine-bar')).toHaveCount(1);
     expect(await w1.locator('.spine-bar').evaluate(el => el.style.height)).toBe('68%');
     await expect(page.locator('#booksGrid .spine[data-id="w2"] .spine-bar')).toHaveCount(0); // terminada: sin marcapáginas
-    await expect(page.locator('#booksGrid .spine[data-id="w7"] .spine-ribbon')).toBeVisible();
+    await expect(page.locator('#booksGrid .spine[data-id="w3"] .spine-ribbon')).toBeVisible();
     const touch = await page.evaluate(() => matchMedia('(hover: none)').matches);
     const peek = page.locator('#spinePeek');
     if (touch) {
@@ -67,16 +67,17 @@ test('Personalizar: tipo de letra y esquinas se aplican y se recuerdan', async (
 
 test('al avanzar, la barra se llena despacio y brilla al llegar al final; con "Reducir animaciones" no', async ({ page }) => {
     const errors = await openApp(page);
-    await page.evaluate(() => { Object.assign(getWorkById('w3'), { progress: 48 }); saveData(); openDetail('w3'); });
+    await page.evaluate(() => { Object.assign(getWorkById('w4'), { progress: 450 }); saveData(); openDetail('w4'); });
     await page.locator('#detailPanel [data-act="progress"]').click();
     const fill = page.locator('#detailPanel .progress-fill').first();
     await expect(fill).toHaveClass(/bar-grow/);
-    expect((await stored(page)).works.find(w => w.id === 'w3').progress).toBe(49);
+    expect((await stored(page)).works.find(w => w.id === 'w4').progress).toBe(460);
     await expect(fill).not.toHaveClass(/bar-grow/, { timeout: 3000 }); // la marca se quita sola
-    await page.locator('#detailPanel [data-act="progress"]').click(); // 50 de 50: termina
+    await page.evaluate(() => { getWorkById('w4').progress = 461; saveData(); openDetail('w4'); });
+    await page.locator('#detailPanel [data-act="progress"]').click(); // 471 de 471: termina
     await expect(page.locator('#detailPanel .progress-fill').first()).toHaveClass(/bar-shine/);
     // Sin animaciones
-    await page.evaluate(() => { appData.settings.reduceMotion = true; applySettings(); Object.assign(getWorkById('w4'), { progress: 2 }); saveData(); openDetail('w4'); });
+    await page.evaluate(() => { appData.settings.reduceMotion = true; applySettings(); Object.assign(getWorkById('w1'), { progress: 100 }); saveData(); openDetail('w1'); });
     await page.locator('#detailPanel [data-act="progress"]').click();
     await page.waitForTimeout(300);
     await expect(page.locator('#detailPanel .progress-fill.bar-grow')).toHaveCount(0);

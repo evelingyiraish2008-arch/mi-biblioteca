@@ -42,7 +42,7 @@ test('con la app en segundo plano sale una notificación; a la vista, un aviso i
     await page.evaluate(() => checkNotifications());
     expect(await page.evaluate(() => window.__shown.length)).toBe(1);
 
-    await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); getWorkById('w7').reminder = { mode: 'daily', time: '00:00' }; });
+    await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); getWorkById('w3').reminder = { mode: 'daily', time: '00:00' }; });
     await page.evaluate(() => checkNotifications());
     await expect(page.locator('.toast').last()).toContainText('El Problema de los Tres Cuerpos');
     await page.locator('.toast').last().locator('.toast-action').click();
@@ -51,31 +51,21 @@ test('con la app en segundo plano sale una notificación; a la vista, un aviso i
 
 test('recordarme desde la ficha y verlo en la campana', async ({ page }) => {
     await openApp(page);
-    await page.evaluate(() => openDetail('w6'));
+    await page.evaluate(() => openDetail('w4'));
     await page.locator('#detailPanel [data-act="reminder"]').click();
     await page.selectOption('#remMode', 'daily');
     await page.fill('#remTime', '00:01');
     await page.click('[data-act="reminder-save"]');
     await expect(page.locator('#detailPanel [data-act="reminder"]')).toContainText('Recordatorio');
-    expect((await stored(page)).works.find(w => w.id === 'w6').reminder).toEqual({ mode: 'daily', time: '00:01' });
+    expect((await stored(page)).works.find(w => w.id === 'w4').reminder).toEqual({ mode: 'daily', time: '00:01' });
     await page.evaluate(() => { closeDetail(); navigateTo('home'); openNotifications(); });
-    await expect(page.locator('#sheetBody')).toContainText('Solo Leveling');
-});
-
-test('descubrimientos en estadísticas: se pueden guardar', async ({ page }) => {
-    await openApp(page);
-    await goTo(page, 'stats');
-    const first = page.locator('#statsDiscoveries .disc-item').first();
-    await expect(first).toBeVisible();
-    await first.locator('[data-act="disc-save"]').click();
-    await expect(page.locator('#statsDiscoveries')).toContainText('Guardados');
-    expect((await stored(page)).settings.savedDiscoveries).toHaveLength(1);
+    await expect(page.locator('#sheetBody')).toContainText('Cien años de soledad');
 });
 
 test('abrir la app desde un aviso abre la obra', async ({ page }) => {
     await openApp(page, '');
     await page.evaluate(() => whenSaved());
-    const url = page.url().split('#')[0] + '?obra=w5';
+    const url = page.url().split('#')[0] + '?obra=w4';
     await page.goto(url);
-    await expect(page.locator('#detailPanel .detail-title')).toHaveText('Jujutsu Kaisen');
+    await expect(page.locator('#detailPanel .detail-title')).toHaveText('Cien años de soledad');
 });
