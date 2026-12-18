@@ -187,6 +187,11 @@ function seedSampleData() {
         { id: 'w3', type: 'book', title: 'El Problema de los Tres Cuerpos', author: 'Liu Cixin', genre: 'Ciencia ficción', pages: 512, status: 'terminado', rating: 4.5, bl: false, progress: 512, synopsis: 'Un primer contacto que cambia el rumbo de la humanidad.', createdAt: now - day * 20 },
         { id: 'w4', type: 'book', title: 'Cien años de soledad', author: 'Gabriel García Márquez', genre: 'Realismo mágico', pages: 471, status: 'quiero leer', rating: 0, bl: false, progress: 0, synopsis: 'La saga de los Buendía en Macondo.', createdAt: now - day * 6 }
     ];
+    // Fechas de lectura de ejemplo, para que "Lecturas" no empiece vacío
+    const w1 = appData.works[0], w2 = appData.works[1], w3 = appData.works[2];
+    w1.startDate = dayKey(now - day * 12);
+    w2.startDate = dayKey(now - day * 50); w2.endDate = dayKey(now - day * 36); w2.rereads = [{ date: dayKey(now - day * 5), rating: 5 }];
+    w3.startDate = dayKey(now - day * 70); w3.endDate = dayKey(now - day * 58);
     appData.persons = [
         { id: 'p1', name: 'Mo Xiang Tong Xiu', type: 'author', works: 1, rating: 5, bl: true, nationality: 'China', bio: 'Autora china de novelas.', createdAt: now - day * 40 },
         { id: 'p2', name: 'Patrick Rothfuss', type: 'author', works: 1, rating: 4.5, bl: false, nationality: 'Estados Unidos', bio: 'Escritor de fantasía.', createdAt: now - day * 35 },
@@ -598,7 +603,8 @@ function changeProgress(id, delta) {
 const RENDERERS = {
     home: renderHome, books: renderBooks, series: renderSeries, anime: renderAnime, manhwa: renderManhwa,
     bl: renderBL, persons: renderPersons, couples: renderCouples, emission: renderEmission, stats: renderStats,
-    collections: renderCollections, notes: renderNotes, settings: renderSettings, extras: renderExtras, queue: renderQueue
+    collections: renderCollections, notes: renderNotes, settings: renderSettings, extras: renderExtras, queue: renderQueue,
+    shelves: renderShelves, readings: renderReadings
 };
 let currentPage = 'home';
 
@@ -697,7 +703,7 @@ function openSearchResult(i) {
 
 // ---------- Paleta de comandos (Ctrl K) ----------
 const PAGE_NAMES = {
-    home: '🏠 Inicio', books: '📖 Libros', series: '🎬 Series y Películas', anime: '🎌 Anime', manhwa: '📕 Manhwas', bl: '💖 Solo BL',
+    home: '🏠 Inicio', books: '📖 Libros', shelves: '🗄️ Estantes', readings: '📅 Lecturas', series: '🎬 Series y Películas', anime: '🎌 Anime', manhwa: '📕 Manhwas', bl: '💖 Solo BL',
     persons: '👥 Personas', couples: '💕 Parejas BL', queue: '🎲 Qué leer', emission: '📡 Centro de Emisión', collections: '🗂️ Colecciones',
     stats: '📊 Estadísticas', notes: '📝 Notas', extras: '✨ Extras', settings: '⚙️ Personalizar'
 };

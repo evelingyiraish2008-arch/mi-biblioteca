@@ -18,6 +18,8 @@ const APP_SHELL = [
     './styles.css',
     './utils.js',
     './profilekit.js',
+    './readingkit.js',
+    './lecturas.js',
     './insights.js',
     './history.js',
     './coherence.js',

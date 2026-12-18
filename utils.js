@@ -54,7 +54,7 @@ function makePlaceholder(emoji, color, w = 300, h = 450) {
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 const PH = {
-    book: makePlaceholder('📚', '#8b5cf6'), series: makePlaceholder('🎬', '#ec4899'),
+    book: makePlaceholder('📚', '#b45309'), series: makePlaceholder('🎬', '#ec4899'),
     anime: makePlaceholder('🎌', '#f59e0b'), manhwa: makePlaceholder('📕', '#3b82f6'),
     person: makePlaceholder('👤', '#8b5cf6', 300, 300), couple: makePlaceholder('💕', '#ec4899', 400, 250),
     banner: makePlaceholder('✨', '#8b5cf6', 1000, 400)

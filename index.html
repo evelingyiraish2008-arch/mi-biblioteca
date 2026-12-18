@@ -35,6 +35,8 @@
             <nav class="nav-section">
                 <button class="nav-item active" data-nav="home"><span class="icon">🏠</span><span class="label">Inicio</span></button>
                 <button class="nav-item" data-nav="books"><span class="icon">📖</span><span class="label">Libros</span><span class="nav-count" data-count="book"></span></button>
+                <button class="nav-item" data-nav="shelves"><span class="icon">🗄️</span><span class="label">Estantes</span></button>
+                <button class="nav-item" data-nav="readings"><span class="icon">📅</span><span class="label">Lecturas</span></button>
                 <button class="nav-item" data-nav="persons"><span class="icon">👥</span><span class="label">Personas</span></button>
                 <button class="nav-item" data-nav="queue"><span class="icon">🎲</span><span class="label">Qué leer</span></button>
             </nav>
@@ -399,6 +401,24 @@
             </section>
 
             <!-- QUÉ VER -->
+            <!-- ESTANTES -->
+            <section class="page-view" id="page-shelves">
+                <div class="page-header">
+                    <div><h1 class="page-title">🗄️ Estantes</h1><p class="page-subtitle">Tus libros en baldas: los de siempre y los que armes tú.</p></div>
+                    <div class="header-actions"><button class="btn btn-primary" data-act="coll-new">＋ Nuevo estante</button></div>
+                </div>
+                <div id="shelvesBody"></div>
+            </section>
+
+            <!-- LECTURAS -->
+            <section class="page-view" id="page-readings">
+                <div class="page-header">
+                    <div><h1 class="page-title">📅 Lecturas</h1><p class="page-subtitle">Tu diario: qué leíste, cuándo y a qué ritmo. Cada relectura cuenta.</p></div>
+                </div>
+                <div class="section" id="readingsSummary"></div>
+                <div id="readingsLog"></div>
+            </section>
+
             <section class="page-view" id="page-queue">
                 <div class="page-header">
                     <div><h1 class="page-title">🎲 Qué ver</h1><p class="page-subtitle">Tu cola, ordenada a tu gusto. Y si no sabes qué elegir, que te sorprenda.</p></div>
@@ -1086,6 +1106,8 @@
     <script src="autocouples.js"></script>
     <script src="varietykit.js"></script>
     <script src="variety.js"></script>
+    <script src="readingkit.js"></script>
+    <script src="lecturas.js"></script>
     <script src="queue.js"></script>
     <script src="characters.js"></script>
     <script src="web.js"></script>

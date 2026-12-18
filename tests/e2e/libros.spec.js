@@ -50,3 +50,28 @@ test('importar una copia de Mi Mundo deja solo los libros y sus autores', async 
     await reloadSaved(page);
     expect(await page.evaluate(() => appData.works.length)).toBe(1);
 });
+
+test('Estantes: filas por estado y estantes propios; abrir un libro desde la balda', async ({ page }) => {
+    const errors = await openApp(page);
+    await goTo(page, 'shelves');
+    await expect(page.locator('.bshelf[data-shelf="reading"] .bshelf-book')).toHaveCount(1);
+    await expect(page.locator('.bshelf[data-shelf="done"] .bshelf-book')).toHaveCount(2);
+    await expect(page.locator('.bshelf[data-shelf="col1"]')).toContainText('Mi lista');
+    await expect(page.locator('.bshelf[data-shelf="col1"] .bshelf-book')).toHaveCount(1);
+    await page.locator('.bshelf[data-shelf="reading"] .bshelf-book').first().click();
+    await expect(page.locator('#detailPanel')).toContainText("Heaven Official's Blessing");
+    expect(errors).toEqual([]);
+});
+
+test('Lecturas: diario por meses, relecturas y resumen del año', async ({ page }) => {
+    const errors = await openApp(page);
+    await goTo(page, 'readings');
+    await expect(page.locator('.read-group').first()).toContainText('Leyendo ahora');
+    await expect(page.locator('.read-row', { hasText: '2ª vez' })).toHaveCount(1);
+    await expect(page.locator('#readingsSummary .read-stat').first()).toContainText('lectura');
+    // Una lectura terminada con fechas calcula días y ritmo
+    await page.evaluate(() => { const w = appData.works.find(x => x.id === 'w4'); w.status = 'terminado'; w.startDate = '2026-01-01'; w.endDate = '2026-01-10'; w.pages = 100; saveData(); navigateTo('readings'); });
+    await expect(page.locator('.read-row', { hasText: 'Cien años de soledad' })).toContainText('10 días');
+    await expect(page.locator('.read-row', { hasText: 'Cien años de soledad' })).toContainText('10 págs/día');
+    expect(errors).toEqual([]);
+});
