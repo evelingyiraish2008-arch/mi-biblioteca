@@ -47,12 +47,3 @@ test('búsquedas recientes sin repetir y con tope', () => {
     assert.deepEqual(pushRecentSearch(['x'], ' '), ['x']);
     assert.equal(pushRecentSearch(Array.from({ length: 8 }, (_, i) => 'q' + i), 'nuevo').length, 8);
 });
-test('buscar: tipo:variedad y formato:reality', () => {
-    const works = [
-        { id: 1, type: 'series', seriesType: 'Variedad', varietyKind: 'Reality', title: 'I Live Alone' },
-        { id: 2, type: 'series', seriesType: 'Serie', title: 'The Untamed' }
-    ];
-    assert.deepEqual(searchWorks(works, 'tipo:variedad').map(w => w.id), [1]);
-    assert.deepEqual(searchWorks(works, 'formato:reality').map(w => w.id), [1]);
-    assert.deepEqual(searchWorks(works, 'variedades').map(w => w.id), [1]);
-});

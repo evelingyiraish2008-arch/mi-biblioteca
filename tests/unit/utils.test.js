@@ -149,3 +149,21 @@ describe('img', () => {
         assert.doesNotMatch(html, /onerror/);
     });
 });
+
+describe('libros: saga y formato', () => {
+    const books = [
+        { id: 'a', type: 'book', title: 'Zeta', saga: 'Tres Cuerpos', sagaNumber: 2, bookFormat: 'Ebook' },
+        { id: 'b', type: 'book', title: 'Alfa', saga: 'Tres Cuerpos', sagaNumber: 1, bookFormat: 'Papel' },
+        { id: 'c', type: 'book', title: 'Suelto', bookFormat: 'Papel' }
+    ];
+    it('ordena por saga y número, y deja los sueltos al final', () => {
+        assert.deepEqual(u.sortWorks(books, 'saga').map(w => w.id), ['b', 'a', 'c']);
+    });
+    it('filtra por formato', () => {
+        assert.deepEqual(u.filterWorks(books, { bookFormat: 'Papel' }).map(w => w.id), ['b', 'c']);
+        assert.equal(u.filterWorks(books, { bookFormat: 'all' }).length, 3);
+    });
+    it('la búsqueda de texto encuentra la saga', () => {
+        assert.deepEqual(u.filterWorks(books, { search: 'cuerpos' }).map(w => w.id), ['a', 'b']);
+    });
+});

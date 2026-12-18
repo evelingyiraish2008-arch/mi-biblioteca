@@ -10,9 +10,9 @@
 /** Idioma y formato regional de fechas y números (lo cambia i18n.js). */
 let APP_LOCALE = 'es-ES';
 function setAppLocale(loc) { APP_LOCALE = loc; }
-const DEFAULT_SETTINGS = { themeColor: '#8b5cf6', fontSize: 14, imageFit: 'contain', darkMode: true, userName: 'Sara', yearGoal: 0 };
+const DEFAULT_SETTINGS = { themeColor: '#b45309', fontSize: 14, imageFit: 'contain', darkMode: true, userName: 'Sara', yearGoal: 0 };
 const TYPE_META = {
-    book:   { label: 'Libro',  icon: '📚', color: '#8b5cf6', progressLabel: 'Página actual',   unit: 'págs', step: 10 },
+    book:   { label: 'Libro',  icon: '📚', color: '#b45309', progressLabel: 'Página actual',   unit: 'págs', step: 10 },
 };
 const READ_STATUSES = ['leyendo', 'terminado', 'para releer', 'quiero leer', 'abandonado'];
 const WATCH_STATUSES = ['viendo', 'terminado', 'para rever', 'quiero ver', 'abandonado'];
@@ -221,7 +221,7 @@ function filterWorks(list, f) {
     return list.filter(w => {
         if (advanced && !matchQuery(w, advanced)) return false;
         if (q) {
-            const hay = norm([w.title, w.author, w.studio, w.platform, w.actors, w.directors, w.tags, w.genre].join(' '));
+            const hay = norm([w.title, w.author, w.saga, w.studio, w.platform, w.actors, w.directors, w.tags, w.genre].join(' '));
             if (!hay.includes(q)) return false;
         }
         if (f.status && f.status !== 'all') {
@@ -234,6 +234,7 @@ function filterWorks(list, f) {
         if (f.spicy && f.spicy !== 'all' && Number(w.spicy) !== Number(f.spicy)) return false;
         if (f.sadness && f.sadness !== 'all' && Number(w.sadness) !== Number(f.sadness)) return false;
         if (f.type && f.type !== 'all' && w.type !== f.type) return false;
+        if (f.bookFormat && f.bookFormat !== 'all' && w.bookFormat !== f.bookFormat) return false;
         if (f.country && f.country !== 'all' && !countriesOf(w).some(c => countryKey(c) === f.country)) return false;
         if (f.minRating && (Number(w.rating) || 0) < f.minRating) return false;
         return true;
@@ -249,6 +250,7 @@ function sortWorks(list, key) {
         title: (a, b) => a.title.localeCompare(b.title, 'es'),
         progress: (a, b) => getProgress(b) - getProgress(a),
         spicy: (a, b) => (b.spicy || 0) - (a.spicy || 0),
+        saga: (a, b) => (a.saga ? 0 : 1) - (b.saga ? 0 : 1) || String(a.saga || '').localeCompare(String(b.saga || ''), 'es') || (Number(a.sagaNumber) || 0) - (Number(b.sagaNumber) || 0) || a.title.localeCompare(b.title, 'es'),
         recent: (a, b) => (b.createdAt || 0) - (a.createdAt || 0)
     }[key] || ((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     return list.slice().sort(by);

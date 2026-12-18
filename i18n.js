@@ -14,7 +14,7 @@ const I18N_ROWS = [
     ['Manhwas', 'Manhwas', 'Manhwas'], ['Solo BL', 'BL only', 'Só BL'], ['Personas', 'People', 'Pessoas'], ['Parejas BL', 'BL couples', 'Casais BL'],
     ['Centro de Emisión', 'Airing center', 'Central de exibição'], ['Gestión', 'Manage', 'Gestão'], ['Colecciones', 'Collections', 'Coleções'],
     ['Estadísticas', 'Statistics', 'Estatísticas'], ['Notas', 'Notes', 'Notas'], ['Personalizar', 'Customize', 'Personalizar'], ['Extras', 'Extras', 'Extras'],
-    ['Buscar o ir a…', 'Search or go to…', 'Buscar ou ir para…'], ['Tu universo, organizado.', 'Your universe, organized.', 'Seu universo, organizado.'],
+    ['Buscar o ir a…', 'Search or go to…', 'Buscar ou ir para…'], ['Tu biblioteca, organizada.', 'Your library, organized.', 'Sua biblioteca, organizada.'],
     ['Agregar obra', 'Add title', 'Adicionar obra'], ['Agregar', 'Add', 'Adicionar'], ['Agregar BL', 'Add BL', 'Adicionar BL'], ['Agregar persona', 'Add person', 'Adicionar pessoa'],
     ['Añadir pareja', 'Add couple', 'Adicionar casal'], ['Añadir pareja BL', 'Add BL couple', 'Adicionar casal BL'], ['Nueva colección', 'New collection', 'Nova coleção'],
     ['Filtros', 'Filters', 'Filtros'], ['Seleccionar', 'Select', 'Selecionar'], ['Continuar', 'Continue', 'Continuar'], ['Tus favoritos', 'Your favorites', 'Seus favoritos'],

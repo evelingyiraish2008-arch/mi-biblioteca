@@ -238,6 +238,7 @@ function workCard(w, opts = {}) {
         <div class="card-top">
           ${cardHides('status') ? '' : `<span class="pill ${statusClass(w.status)}">${esc(getStatusLabel(w.status))}</span>`}
           ${w.bl ? '<span class="pill bl">BL</span>' : ''}
+          ${w.saga ? `<span class="pill" title="${esc(w.saga)}">📚 ${Number(w.sagaNumber) ? '#' + esc(w.sagaNumber) : 'Saga'}</span>` : ''}
           ${w.locked ? '<span class="pill" title="Bloqueada">🔒</span>' : ''}
           ${(w.awards || []).length ? `<span class="pill award" title="${esc(w.awards.map(a => a.name).join(', '))}">🏆</span>` : ''}
           ${opts.showType ? `<span class="pill">${TYPE_META[w.type].icon} ${esc(getTypeLabel(w.type))}</span>` : ''}
@@ -294,7 +295,7 @@ function renderBooks() {
     populateCountryFilter('booksCountryFilter', getWorksByType('book'));
     let list = filterWorks(getWorksByType('book'), {
         search: val('booksSearch'), status: val('booksStatusFilter'), bl: checked('booksBlFilter'), fav: checked('booksFavFilter'),
-        spicy: val('booksSpicyFilter'), sadness: val('booksSadnessFilter'), country: val('booksCountryFilter')
+        spicy: val('booksSpicyFilter'), sadness: val('booksSadnessFilter'), country: val('booksCountryFilter'), bookFormat: val('booksFormatFilter')
     });
     list = filterByDate(list, val('booksDateFilter'));
     renderSavedViews('books');
@@ -422,8 +423,7 @@ function renderToday() {
     const year = new Date().getFullYear();
     const goal = Number(appData.settings.yearGoal) || 0;
     const done = finishedInYear(appData.works, year);
-    const today = new Date().getDay();
-    const airing = appData.works.filter(w => isActive(w) && getAirDay(w) === today);
+    const planned = appData.works.filter(isPlanned);
     $('todayGrid').innerHTML = `
         <button class="today-card" data-nav="stats">
             <div class="today-icon fire">🔥</div>
@@ -435,10 +435,10 @@ function renderToday() {
             <div><div class="t-title">Reto ${year}</div><div class="t-value">${goal ? `${done} / ${goal}` : `${done} terminadas`}</div>
             <div class="t-sub">${goal ? (done >= goal ? '¡Reto cumplido! 🏆' : `${Math.round(done / goal * 100)} % completado`) : 'Ponte una meta en Estadísticas'}</div></div>
         </button>
-        <button class="today-card" data-nav="emission">
-            <div class="today-icon tv">📺</div>
-            <div><div class="t-title">Hoy se emite</div><div class="t-value">${airing.length ? `${airing.length} ${airing.length === 1 ? 'obra' : 'obras'}` : 'Nada hoy'}</div>
-            <div class="t-sub">${airing.length ? esc(airing.map(w => w.title).join(' · ')) : 'Asigna el día de emisión al editar una obra'}</div></div>
+        <button class="today-card" data-nav="queue">
+            <div class="today-icon tv">🔖</div>
+            <div><div class="t-title">Por leer</div><div class="t-value">${planned.length} ${planned.length === 1 ? 'libro' : 'libros'}</div>
+            <div class="t-sub">${planned.length ? esc('Siguiente: ' + planned[0].title) : 'Agrega libros con “Quiero leer”'}</div></div>
         </button>`;
 }
 
@@ -529,7 +529,7 @@ function renderHero(inProgress) {
         content.innerHTML = `
             <div class="hero-info">
                 <span class="hero-badge">✨ Bienvenida</span>
-                <h2 class="hero-title">Tu universo, organizado.</h2>
+                <h2 class="hero-title">Tu biblioteca, organizada.</h2>
                 <p class="hero-text">Guarda libros, series, anime y manhwas, sigue tu progreso y descubre tus hábitos.</p>
                 <div class="hero-actions"><button class="btn btn-primary" data-add="book">＋ Agregar mi primera obra</button></div>
             </div>`;
@@ -698,7 +698,7 @@ function openSearchResult(i) {
 // ---------- Paleta de comandos (Ctrl K) ----------
 const PAGE_NAMES = {
     home: '🏠 Inicio', books: '📖 Libros', series: '🎬 Series y Películas', anime: '🎌 Anime', manhwa: '📕 Manhwas', bl: '💖 Solo BL',
-    persons: '👥 Personas', couples: '💕 Parejas BL', queue: '🎲 Qué ver', emission: '📡 Centro de Emisión', collections: '🗂️ Colecciones',
+    persons: '👥 Personas', couples: '💕 Parejas BL', queue: '🎲 Qué leer', emission: '📡 Centro de Emisión', collections: '🗂️ Colecciones',
     stats: '📊 Estadísticas', notes: '📝 Notas', extras: '✨ Extras', settings: '⚙️ Personalizar'
 };
 let paletteItems = [], paletteIndex = 0;
@@ -962,7 +962,7 @@ function updateRangeOutputs(root = document) {
 }
 function openWorkModal(type = 'book', work = null, preset = {}) {
     editingWorkId = work ? work.id : null;
-    $('workModalTitle').textContent = work ? '✏️ Editar obra' : '＋ Agregar obra';
+    $('workModalTitle').textContent = work ? '✏️ Editar libro' : '＋ Agregar libro';
     $('workSaveBtn').textContent = work ? 'Guardar cambios' : 'Agregar';
     $('f_status').innerHTML = '';
     setFormType(work ? work.type : type);
@@ -1061,7 +1061,7 @@ function collectWorkForm() {
     return data;
 }
 /** Campos opcionales de "Más detalles" (se guardan solo si tienen algo). */
-const WORK_DETAIL_FIELDS = ['varietyKind', 'altTitle', 'airStatus', 'runtime', 'language', 'basedOn', 'score', 'officialUrl', 'publisher', 'firstAired', 'lastAired', 'specialsTotal', 'specialsSeen'];
+const WORK_DETAIL_FIELDS = ['bookFormat', 'saga', 'sagaNumber', 'varietyKind', 'altTitle', 'airStatus', 'runtime', 'language', 'basedOn', 'score', 'officialUrl', 'publisher', 'firstAired', 'lastAired', 'specialsTotal', 'specialsSeen'];
 function saveWork() {
     const data = collectWorkForm();
     if (!data.title) { showToast('⚠️ El título es obligatorio', 'error'); $('f_title').focus(); return; }
@@ -1194,7 +1194,7 @@ const FIELD_LABELS = {
     studio: 'Estudio', platform: 'Plataforma', country: 'País', genre: 'Género', year: 'Año', actors: 'Actores', directors: 'Directores',
     pages: 'Páginas', totalEpisodes: 'Episodios', totalChapters: 'Capítulos', seasons: 'Temporadas', season: 'Temporada',
     airDay: 'Día de emisión', startDate: 'Inicio', endDate: 'Fin', tags: 'Etiquetas', synopsis: 'Sinopsis', spicy: 'Spicy',
-    sadness: 'Tristeza', image: 'Portada', banner: 'Banner', watchLinks: 'Dónde verla', altTitle: 'Título original', airStatus: 'Estado de emisión', runtime: 'Duración', language: 'Idioma original', basedOn: 'Basada en', score: 'Nota en las fuentes', officialUrl: 'Web oficial', publisher: 'Editorial', seriesType: 'Tipo', locked: 'Bloqueo', type: 'Tipo de obra'
+    sadness: 'Tristeza', image: 'Portada', banner: 'Banner', watchLinks: 'Dónde verla', bookFormat: 'Formato', saga: 'Saga', sagaNumber: 'N.º en la saga', altTitle: 'Título original', airStatus: 'Estado de emisión', runtime: 'Duración', language: 'Idioma original', basedOn: 'Basada en', score: 'Nota en las fuentes', officialUrl: 'Web oficial', publisher: 'Editorial', seriesType: 'Tipo', locked: 'Bloqueo', type: 'Tipo de obra'
 };
 function fieldValueText(field, v) {
     if (v === null || v === undefined || v === '') return '—';
@@ -1295,6 +1295,7 @@ function renderDetail(fresh = false) {
         ['Temporadas', w.type === 'anime' && w.seasons ? w.seasons : ''], ['Temporada', w.type === 'manhwa' && w.season ? w.season : ''],
         ['Emisión', (WEEK.find(d => d.day === getAirDay(w)) || {}).short || ''],
         ['Título original', w.altTitle], ['Estado de emisión', w.airStatus], ['Duración', Number(w.runtime) ? `${w.runtime} min${w.type === 'series' && w.seriesType === 'Película' ? '' : ' por episodio'}` : ''],
+        ['Formato', w.bookFormat], ['Saga', w.saga ? w.saga + (Number(w.sagaNumber) ? ` · libro ${w.sagaNumber}` : '') : ''],
         ['Idioma original', w.language], ['Basada en', w.basedOn], ['Editorial', w.publisher], ['Nota en las fuentes', Number(w.score) ? `★ ${w.score}/10` : ''],
         ['Web oficial', w.officialUrl, null, 'link']
     ].filter(r => r[1]);

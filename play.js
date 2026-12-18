@@ -398,7 +398,7 @@ function animateCount(el, to) {
     const step = t => { const k = Math.min(1, (t - start) / dur); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
 }
-const WELCOME_PHRASES = ['¿Qué historia te espera hoy?', 'Tu universo te estaba esperando.', 'Un capítulo más nunca hace daño.', 'Hoy es un buen día para empezar algo nuevo.', '¿Maratón o solo un episodio? 😉', 'Las mejores historias son las que se terminan.', 'Tu colección crece contigo.'];
+const WELCOME_PHRASES = ['¿Qué historia te espera hoy?', 'Tu estantería te estaba esperando.', 'Un capítulo más nunca hace daño.', 'Hoy es un buen día para empezar algo nuevo.', '¿Maratón o solo un episodio? 😉', 'Las mejores historias son las que se terminan.', 'Tu colección crece contigo.'];
 function welcomePhrase(now = new Date()) { return WELCOME_PHRASES[(now.getDate() + now.getMonth()) % WELCOME_PHRASES.length]; }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { presetFromParams, clipperBookmarklet, welcomePhrase };

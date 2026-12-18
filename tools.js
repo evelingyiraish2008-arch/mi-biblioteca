@@ -487,6 +487,7 @@ function fillAutocomplete() {
         return [...counts.values()].sort((a, b) => b.n - a.n).map(x => x.v).slice(0, 80);
     };
     fill('dlAuthors', top('author', appData.persons.filter(p => p.type === 'author').map(p => p.name)));
+    fill('dlSagas', top('saga'));
     fill('dlStudios', top('studio'));
     fill('dlPlatforms', top('platform', ['Netflix', 'Viki', 'Prime Video', 'Disney+', 'Crunchyroll', 'Webtoon', 'Tapas', 'Lezhin', 'GagaOOLala', 'YouTube', 'iQIYI', 'WeTV']));
     fill('dlCountries', top('country', ['Japón', 'Corea del Sur', 'China', 'Tailandia', 'Taiwán', 'Filipinas', 'Estados Unidos', 'España', 'México']));

@@ -15,7 +15,7 @@
 
 const QUERY_FIELDS = {
     tipo: 'type', type: 'type',
-    formato: 'varietyKind', format: 'varietyKind',
+    formato: 'bookFormat', format: 'bookFormat', saga: 'saga',
     estado: 'status', status: 'status',
     nota: 'rating', rating: 'rating', valoracion: 'rating', estrellas: 'rating',
     ano: 'year', year: 'year',
@@ -92,7 +92,7 @@ function compareDate(actual, op, wanted) {
     if (op === '<=') return cut <= b;
     return cut === b;
 }
-const textOf = w => norm([w.seriesType === 'Variedad' ? 'variedad variedades' : '', w.varietyKind, w.title, w.author, w.studio, w.platform, w.actors, w.directors, w.tags, w.genre, w.country, w.synopsis].join(' '));
+const textOf = w => norm([w.seriesType === 'Variedad' ? 'variedad variedades' : '', w.bookFormat, w.saga, w.title, w.author, w.studio, w.platform, w.actors, w.directors, w.tags, w.genre, w.country, w.synopsis].join(' '));
 function matchCondition(w, c) {
     const v = norm(c.value);
     let ok;
@@ -119,7 +119,7 @@ function searchWorks(works, str) {
 }
 /** Descripción en palabras de una búsqueda (para el asistente). */
 function describeQuery(str) {
-    const names = { type: 'tipo', status: 'estado', rating: 'valoración', year: 'año', tags: 'etiqueta', author: 'autor', actors: 'actor', directors: 'director', studio: 'estudio', platform: 'plataforma', country: 'país', genre: 'género', spicy: 'spicy', sadness: 'tristeza', progress: 'progreso', startDate: 'inicio', endDate: 'fin', createdAt: 'agregada', title: 'título', varietyKind: 'formato' };
+    const names = { type: 'tipo', status: 'estado', rating: 'valoración', year: 'año', tags: 'etiqueta', author: 'autor', actors: 'actor', directors: 'director', studio: 'estudio', platform: 'plataforma', country: 'país', genre: 'género', spicy: 'spicy', sadness: 'tristeza', progress: 'progreso', startDate: 'inicio', endDate: 'fin', createdAt: 'agregada', title: 'título', bookFormat: 'formato', saga: 'saga' };
     const opText = { ':': 'es', '=': 'es', '>': 'mayor que', '>=': 'de al menos', '<': 'menor que', '<=': 'de como mucho' };
     return parseQuery(str).map(g => g.map(c => {
         let s;

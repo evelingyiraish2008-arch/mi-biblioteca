@@ -28,7 +28,7 @@
                 <div class="logo-icon">📚</div>
                 <div class="logo-text">
                     <h1>Mi Biblioteca</h1>
-                    <p>Tu universo, organizado.</p>
+                    <p>Tu biblioteca, organizada.</p>
                 </div>
             </div>
             <button class="sidebar-search" data-palette title="Buscar o ir a… (Ctrl K) · Pulsa ? para ver todos los atajos"><span aria-hidden="true">🔍</span><span class="label">Buscar o ir a…</span><kbd>Ctrl K</kbd></button>
@@ -36,7 +36,7 @@
                 <button class="nav-item active" data-nav="home"><span class="icon">🏠</span><span class="label">Inicio</span></button>
                 <button class="nav-item" data-nav="books"><span class="icon">📖</span><span class="label">Libros</span><span class="nav-count" data-count="book"></span></button>
                 <button class="nav-item" data-nav="persons"><span class="icon">👥</span><span class="label">Personas</span></button>
-                <button class="nav-item" data-nav="queue"><span class="icon">🎲</span><span class="label">Qué ver</span></button>
+                <button class="nav-item" data-nav="queue"><span class="icon">🎲</span><span class="label">Qué leer</span></button>
             </nav>
             <div class="nav-divider"></div>
             <nav class="nav-section">
@@ -79,7 +79,7 @@
                         </div>
                         <button class="icon-btn" data-act="pick" title="¿Qué veo hoy?" aria-label="¿Qué veo hoy?">🎲</button>
                         <button class="icon-btn bell-btn" data-act="notifications" title="Avisos" aria-label="Avisos">🔔<span class="bell-badge" id="bellBadge" hidden>0</span></button>
-                        <button class="btn btn-primary" data-add="book">＋ Agregar obra</button>
+                        <button class="btn btn-primary" data-add="book">＋ Agregar libro</button>
                     </div>
                 </div>
 
@@ -146,7 +146,8 @@
                     <span class="view-switch" data-view-switch="books" role="group" aria-label="Vista"></span>
                     <span class="filter-sep"></span>
                     <select class="filter-select" id="booksStatusFilter" data-render="books"><option value="all">Estado: todos</option><option value="leyendo">Leyendo</option><option value="terminado">Terminado</option><option value="para releer">Para releer</option><option value="quiero leer">Quiero leer</option><option value="abandonado">Abandonado</option></select>
-                    <select class="filter-select" id="booksSort" data-render="books"><option value="recent">Ordenar: recientes</option><option value="rating">Valoración</option><option value="title">Título A-Z</option><option value="pages">Páginas</option><option value="progress">Progreso</option></select>
+                    <select class="filter-select" id="booksSort" data-render="books"><option value="recent">Ordenar: recientes</option><option value="rating">Valoración</option><option value="title">Título A-Z</option><option value="pages">Páginas</option><option value="saga">Saga</option><option value="progress">Progreso</option></select>
+                    <select class="filter-select" id="booksFormatFilter" data-render="books" aria-label="Formato"><option value="all">📖 Formato: todos</option><option>Papel</option><option>Ebook</option><option>Audiolibro</option></select>
                     <select class="filter-select" id="booksSpicyFilter" data-render="books"><option value="all">🌶️ Spicy: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
                     <select class="filter-select" id="booksSadnessFilter" data-render="books"><option value="all">💧 Tristeza: todos</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
                     <select class="filter-select" id="booksCountryFilter" data-render="books" aria-label="País"><option value="all">🌍 País: todos</option></select>
@@ -733,7 +734,7 @@
     <div class="modal-overlay" id="workModal" role="dialog" aria-modal="true" aria-labelledby="workModalTitle">
         <div class="modal modal-lg">
             <header class="modal-header">
-                <h2 class="modal-title" id="workModalTitle">Agregar obra</h2>
+                <h2 class="modal-title" id="workModalTitle">Agregar libro</h2>
                 <button class="icon-btn sm" data-close aria-label="Cerrar">✕</button>
             </header>
             <div class="modal-body">
@@ -775,6 +776,9 @@
                         <div class="field span-2" data-types="series"><span id="lbl_directors">Directores</span><div data-chip-mount="directors" data-placeholder="Escribe el nombre del director…"></div></div>
                         <label class="field"><span id="lbl_progress">Progreso</span><input type="number" data-field="progress" data-num min="0" placeholder="0"></label>
                         <label class="field" data-types="book"><span>Total de páginas</span><input type="number" data-field="pages" data-num min="0" placeholder="0"></label>
+                        <label class="field" data-types="book"><span>Formato</span><select data-field="bookFormat"><option value="">—</option><option>Papel</option><option>Ebook</option><option>Audiolibro</option></select></label>
+                        <label class="field" data-types="book"><span>Saga o serie</span><input type="text" data-field="saga" placeholder="El Nombre del Viento, Tres Cuerpos…" list="dlSagas"><datalist id="dlSagas"></datalist></label>
+                        <label class="field" data-types="book"><span>N.º en la saga</span><input type="number" data-field="sagaNumber" data-num min="0" step="0.5" placeholder="1"></label>
                         <label class="field" data-types="series anime"><span>Total de episodios</span><input type="number" data-field="totalEpisodes" data-num min="0" placeholder="0"></label>
                         <label class="field" data-types="manhwa"><span>Total de capítulos</span><input type="number" data-field="totalChapters" data-num min="0" placeholder="0"></label>
                         <label class="field" data-types="anime"><span>Temporadas</span><input type="number" data-field="seasons" data-num min="1" placeholder="1" data-default="1"></label>

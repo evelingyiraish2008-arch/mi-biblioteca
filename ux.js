@@ -314,7 +314,7 @@ const THEME_PRESETS = {
 };
 const BACKGROUNDS = { aurora: '🌌 Aurora', none: '⬛ Liso', stars: '✨ Estrellas', dots: '⚪ Puntos', waves: '🌊 Ondas', image: '🖼️ Mi imagen' };
 const AVATAR_EMOJIS = ['🌸', '🌙', '⭐', '🦋', '🐱', '🐰', '🦊', '🐼', '🍓', '🍵', '🎧', '📚', '🎬', '💜', '👑', '🔥'];
-const DEFAULT_TYPE_COLORS = { book: '#8b5cf6' };
+const DEFAULT_TYPE_COLORS = { book: '#b45309' };
 const NAV_FIXED = ['home', 'settings'];
 
 function isDarkNow(s = appData.settings) {

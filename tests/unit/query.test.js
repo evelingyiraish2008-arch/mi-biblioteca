@@ -54,3 +54,14 @@ describe('parecidas y fechas', () => {
         assert.equal(q.filterByDate(works, 'any', NOW).length, 5);
     });
 });
+
+describe('libros: operadores saga y formato', () => {
+    const books = [
+        { id: 'a', type: 'book', title: 'Uno', saga: 'Tres Cuerpos', bookFormat: 'Ebook' },
+        { id: 'b', type: 'book', title: 'Dos', saga: 'Otra', bookFormat: 'Papel' }
+    ];
+    it('saga: y formato:', () => {
+        assert.deepEqual(q.searchWorks(books, 'saga:cuerpos').map(w => w.id), ['a']);
+        assert.deepEqual(q.searchWorks(books, 'formato:papel').map(w => w.id), ['b']);
+    });
+});

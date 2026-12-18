@@ -2,20 +2,20 @@
 /* ===== TOKENS ===== */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 :root {
-    --bg-deep: #07070c;
-    --bg-base: #0b0b13;
-    --bg-surface: #12121d;
-    --bg-elevated: #191928;
-    --bg-hover: #1f1f31;
-    --border-subtle: rgba(255, 255, 255, 0.06);
-    --border-medium: rgba(255, 255, 255, 0.1);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --text-primary: #f4f4fa;
-    --text-secondary: #a9a9c0;
-    --text-muted: #74748a;
-    --text-faint: #50505f;
+    --bg-deep: #0e0b09;
+    --bg-base: #14100d;
+    --bg-surface: #1c1713;
+    --bg-elevated: #251e18;
+    --bg-hover: #2d251d;
+    --border-subtle: rgba(255, 244, 230, 0.07);
+    --border-medium: rgba(255, 244, 230, 0.11);
+    --border-strong: rgba(255, 244, 230, 0.18);
+    --text-primary: #f7efe4;
+    --text-secondary: #c2b4a3;
+    --text-muted: #8d7f70;
+    --text-faint: #5e5348;
 
-    --accent: #8b5cf6;
+    --accent: #b45309;
     --accent-hover: color-mix(in srgb, var(--accent) 70%, white);
     --accent-text: color-mix(in srgb, var(--accent) 65%, white);
     --accent-strong: color-mix(in srgb, var(--accent) 65%, black);
@@ -57,18 +57,18 @@
     --sidebar-w: 248px;
 }
 :root[data-theme="light"] {
-    --bg-deep: #f4f3fa;
-    --bg-base: #fbfbfe;
-    --bg-surface: #ffffff;
-    --bg-elevated: #f1f0f8;
-    --bg-hover: #e9e7f4;
-    --border-subtle: rgba(20, 20, 50, 0.07);
-    --border-medium: rgba(20, 20, 50, 0.12);
-    --border-strong: rgba(20, 20, 50, 0.2);
-    --text-primary: #17172a;
-    --text-secondary: #4a4a63;
-    --text-muted: #77778f;
-    --text-faint: #a3a3b8;
+    --bg-deep: #f1e9dc;
+    --bg-base: #faf5ec;
+    --bg-surface: #fffdf8;
+    --bg-elevated: #f2e9da;
+    --bg-hover: #eadcc6;
+    --border-subtle: rgba(70, 40, 10, 0.08);
+    --border-medium: rgba(70, 40, 10, 0.14);
+    --border-strong: rgba(70, 40, 10, 0.22);
+    --text-primary: #2a1d12;
+    --text-secondary: #5b4632;
+    --text-muted: #8a7358;
+    --text-faint: #b5a28a;
     --accent-text: color-mix(in srgb, var(--accent) 80%, black);
     --shadow-md: 0 4px 14px rgba(30, 30, 70, 0.08);
     --shadow-lg: 0 10px 30px rgba(30, 30, 70, 0.12);
@@ -2177,3 +2177,13 @@ a.btn { text-decoration: none; }
 .circle-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .circle-name { font-weight: 600; font-size: .85rem; }
 .img-date { color: var(--accent-text, #7a4); font-weight: 600; }
+
+
+/* ===== MI BIBLIOTECA: identidad propia (papel, tinta y letra con serifa en los títulos) ===== */
+:root { --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; }
+.page-title, .hero-title, .section-title, .logo-text h1, .modal-title { font-family: var(--font-serif); }
+.page-title { letter-spacing: -0.015em; }
+.hero-title { letter-spacing: -0.02em; font-weight: 700; }
+.section-title { font-weight: 700; }
+.nav-item.active { box-shadow: inset 3px 0 0 var(--accent); border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+.saga-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-full); background: var(--accent-soft); color: var(--accent-text); }
