@@ -75,7 +75,7 @@ test('Qué ver: Maratón dice qué cabe en tus horas y las parecidas explican el
     await expect(page.locator('#marathonBody')).not.toContainText('Cola Uno'); // 6 h no cabe en 3 h
     await page.fill('#marathonHours', '7');
     await expect(page.locator('#marathonBody')).toContainText('Cola Uno');
-    await page.fill('#marathonHours', '0.2');
+    await page.fill('#marathonHours', '0.01');
     await expect(page.locator('#marathonBody')).toContainText('no cabe nada entero');
     await expect(page.locator('#queueSimilar')).toContainText('Cola Dos');
     await expect(page.locator('#queueSimilar')).toContainText('Porque te gustó Me Gustó');

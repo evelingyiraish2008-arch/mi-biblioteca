@@ -155,7 +155,8 @@ function fieldChanges(prev, next) {
         if (VERSION_IGNORED.has(f)) return;
         const a = prev[f], b = next[f];
         const empty = v => v === undefined || v === null || v === '';
-        if (empty(a) && empty(b)) return;
+        const blank = v => empty(v) || v === false || v === 0; // sin valor ≈ 0 o falso (los campos nuevos del formulario)
+        if ((empty(a) && blank(b)) || (empty(b) && blank(a))) return;
         if (!sameValue(a, b)) out[f] = [a ?? null, b ?? null];
     });
     return out;
