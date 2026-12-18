@@ -26,7 +26,7 @@ test('autores como chips: sugerencias, "ya añadido", nombres parecidos y teclad
     await page.evaluate(() => openWorkModal('book'));
     await page.fill('#f_title', 'Mi libro');
     const entry = page.locator('#chip_author');
-    await entry.pressSequentially('pa');
+    await entry.fill('pa');
     await expect(sug(page)).toBeVisible();
     await expect(sug(page)).toContainText('Ya tienes registradas');
     await expect(sug(page).locator('.chip-opt').first()).toContainText('Patrick Rothfuss');
@@ -36,11 +36,11 @@ test('autores como chips: sugerencias, "ya añadido", nombres parecidos y teclad
     await expect(page.locator('[data-chip-field="author"] .pchip')).toHaveCount(1);
     await expect(page.locator('#f_author')).toHaveValue('Patrick Rothfuss');
     // La que ya está añadida sale marcada
-    await entry.pressSequentially('patr');
+    await entry.fill('patr');
     await expect(sug(page).locator('.chip-opt', { hasText: 'Patrick Rothfuss' })).toContainText('Ya añadido');
     await entry.fill('');
     // Un nombre mal escrito: "¿Quizás quisiste decir…?"
-    await entry.pressSequentially('Liu Cixn');
+    await entry.fill('Liu Cixn');
     await expect(sug(page)).toContainText('¿Quizás quisiste decir');
     await sug(page).locator('.chip-opt', { hasText: 'Liu Cixin' }).click();
     await expect(page.locator('#f_author')).toHaveValue('Patrick Rothfuss, Liu Cixin');
@@ -48,7 +48,7 @@ test('autores como chips: sugerencias, "ya añadido", nombres parecidos y teclad
     await entry.press('Backspace');
     await expect(page.locator('#f_author')).toHaveValue('Patrick Rothfuss');
     // Enter con un nombre parcial elige la primera coincidencia (y no guarda el libro)
-    await entry.pressSequentially('liu');
+    await entry.fill('liu');
     await entry.press('Escape');
     await entry.press('Enter');
     await expect(page.locator('#f_author')).toHaveValue('Patrick Rothfuss, Liu Cixin');
@@ -66,7 +66,7 @@ test('crear un autor al momento, sin foto, y queda vinculado por id aunque cambi
     await openApp(page);
     await page.evaluate(() => openWorkModal('book'));
     await page.fill('#f_title', 'La casa de los espíritus');
-    await page.locator('#chip_author').pressSequentially('Isabel Allende');
+    await page.locator('#chip_author').fill('Isabel Allende');
     await page.locator('#chip_author').press('Enter');
     await expect(page.locator('#quickPerson')).toBeVisible();
     await expect(page.locator('#qpName')).toHaveValue('Isabel Allende');
@@ -87,11 +87,11 @@ test('crear un autor al momento, sin foto, y queda vinculado por id aunque cambi
     await page.fill('#personName', 'Isabel A.');
     await page.fill('#personAliases', 'Isabel Allende');
     await page.click('#personSaveBtn');
-    expect(await page.evaluate(() => appData.works.find(x => x.title === 'La casa de los espíritus').author)).toBe('Isabel A.');
+    await expect.poll(() => page.evaluate(() => appData.works.find(x => x.title === 'La casa de los espíritus').author)).toBe('Isabel A.');
     // y se le sigue encontrando por su otro nombre
     await page.evaluate(() => openWorkModal('book'));
     await page.fill('#f_title', 'Otro');
-    await page.locator('#chip_author').pressSequentially('Isabel Allende');
+    await page.locator('#chip_author').fill('Isabel Allende');
     await expect(sug(page).locator('.chip-opt').first()).toContainText('Isabel A.');
 });
 
@@ -118,7 +118,7 @@ test('si cierras sin guardar, ofrece borrar las personas creadas y sin obra', as
     await openApp(page);
     await page.evaluate(() => openWorkModal('book'));
     await page.fill('#f_title', 'Borrador');
-    await page.locator('#chip_author').pressSequentially('Persona Suelta');
+    await page.locator('#chip_author').fill('Persona Suelta');
     await page.locator('#chip_author').press('Enter');
     await page.click('[data-act="quick-create"][data-id="nophoto"]');
     expect(await page.evaluate(() => appData.persons.some(p => p.name === 'Persona Suelta'))).toBe(true);
@@ -135,7 +135,7 @@ test('buscar la foto de una persona nueva en varias fuentes y guardarla en cuadr
     await mockImageSources(page);
     await page.evaluate(() => openWorkModal('book'));
     await page.fill('#f_title', 'Otra');
-    await page.locator('#chip_author').pressSequentially('Isabel Allende');
+    await page.locator('#chip_author').fill('Isabel Allende');
     await page.locator('#chip_author').press('Enter');
     await page.click('[data-act="quick-create"][data-id="photo"]');
     const panel = page.locator('#imgSearchModal');
@@ -206,7 +206,7 @@ test('Personalizar: auto-vinculación (crear automáticamente) y limpiar huérfa
     await expect(auto).toHaveAttribute('aria-checked', 'true');
     await page.evaluate(() => openWorkModal('book'));
     await page.fill('#f_title', 'Con auto');
-    await page.locator('#chip_author').pressSequentially('Nombre Nuevo');
+    await page.locator('#chip_author').fill('Nombre Nuevo');
     await page.locator('#chip_author').press('Enter');
     await expect(page.locator('#quickPerson')).toHaveCount(0); // sin preguntar
     expect(await page.evaluate(() => appData.persons.some(p => p.name === 'Nombre Nuevo' && p.autoCreated))).toBe(true);
@@ -222,7 +222,7 @@ test('Personalizar: auto-vinculación (crear automáticamente) y limpiar huérfa
     await page.locator('[data-act="link-toggle"][data-id="linkSuggest"]').click();
     await page.evaluate(() => openWorkModal('book'));
     await page.fill('#f_title', 'Sin sugerencias');
-    await page.locator('#chip_author').pressSequentially('patr');
+    await page.locator('#chip_author').fill('patr');
     await expect(sug(page)).toBeHidden();
 });
 

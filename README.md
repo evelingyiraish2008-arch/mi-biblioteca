@@ -11,7 +11,7 @@ Primera versión de la separación (base técnica):
 - Datos propios (IndexedDB `mi_biblioteca_db`), sin mezclarse con los de Mi Mundo.
 - Menú reducido a libros, autores, qué leer, colecciones, estadísticas, notas y personalizar.
 - **Importar** una copia de seguridad de Mi Mundo (Personalizar → Copias de seguridad): se toman los libros, sus autores, colecciones y notas; lo demás se deja fuera.
-- Pruebas unitarias (`npm run test:unit`). Las pruebas de navegador se están reescribiendo para libros.
+- Pruebas unitarias (`npm run test:unit`) y de navegador (`npm run test:e2e`, escritorio y móvil), ya adaptadas a libros y activas en CI.
 
 Pendiente: rediseño propio de libros (estantes, sagas, formatos, lecturas, citas, retos), limpieza del código heredado y sus pruebas.
 

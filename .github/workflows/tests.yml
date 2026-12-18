@@ -21,12 +21,9 @@ jobs:
       - run: npm ci
       - name: Tests unitarios
         run: npm run test:unit
-      # PENDIENTE: las pruebas de navegador vienen de Mi Mundo (series, anime…) y se están reescribiendo para libros.
       - name: Instalar Chromium
-        if: false
         run: npx playwright install --with-deps chromium
       - name: Tests de punta a punta
-        if: false
         run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
