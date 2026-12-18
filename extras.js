@@ -133,7 +133,6 @@ const MOODS = {
     sad: { icon: '😢', label: 'Con ganas de llorar', want: w => (Number(w.sadness) || 0) >= 4, why: 'una historia para soltar lágrimas' },
     romantic: { icon: '🥰', label: 'Con ganas de romance', want: w => /romance|bl|amor/i.test(w.tags || '') || w.bl, why: 'mucho romance' },
     spicy: { icon: '🌶️', label: 'Con ganas de algo picante', want: w => (Number(w.spicy) || 0) >= 3, why: 'algo picante' },
-    tired: { icon: '😴', label: 'Sin energía', want: w => (w.type === 'series' || w.type === 'anime' || w.type === 'manhwa') && (Number(w.sadness) || 0) <= 3, why: 'algo fácil, sin esfuerzo' },
     adventure: { icon: '⚔️', label: 'Con ganas de aventura', want: w => /acci[oó]n|aventura|fantas[ií]a|shonen|wuxia/i.test(norm(w.tags) + ' ' + norm(w.genre)), why: 'acción y aventura' }
 };
 /** Propuestas para tu estado de ánimo: primero lo que tienes en curso, luego pendientes, y al final lo que te encantó (para repetir). */

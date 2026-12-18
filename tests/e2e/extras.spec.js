@@ -7,12 +7,14 @@ test('página Extras: cronología, diario, ánimo, juego, retos, limpieza y preg
     await goTo(page, 'extras');
     await expect(page.locator('#extrasBody .tl-item').first()).toBeVisible();
     await page.click('[data-act="extras-tab"][data-id="diary"]');
-    await page.fill('#diaryText', 'Hoy lloré con The Untamed');
+    await page.fill('#diaryText', 'Hoy lloré con un libro');
     await page.click('[data-act="diary-add"]');
     await expect(page.locator('#extrasBody .diary-entry')).toContainText('lloré');
     await page.click('[data-act="extras-tab"][data-id="mood"]');
+    await page.evaluate(() => { getWorkById('w2').sadness = 5; saveData(); });
     await page.click('[data-act="mood-pick"][data-id="sad"]');
-    await expect(page.locator('#extrasBody .pick-item').first()).toContainText('The Untamed');
+    await expect(page.locator('#extrasBody .pick-item').first()).toBeVisible();
+    await page.evaluate(() => { appData.works.forEach(w => { w.image = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="6"/>'); }); saveData(); });
     await page.click('[data-act="extras-tab"][data-id="guess"]');
     await page.locator('[data-act="guess-pick"]').first().click();
     await expect(page.locator('.guess-result')).toBeVisible();
@@ -54,7 +56,7 @@ test('modo solo lectura: no deja cambiar nada', async ({ page }) => {
     await expect(page.locator('html')).toHaveClass(/read-only/);
     await page.evaluate(() => changeProgress('w4', 1));
     await expect(page.locator('.toast').last()).toContainText('solo lectura');
-    expect(await page.evaluate(() => getWorkById('w4').progress)).toBe(6);
+    expect(await page.evaluate(() => getWorkById('w4').progress)).toBe(0);
     await goTo(page, 'books');
     await expect(page.locator('#page-books [data-add]')).toBeHidden();
 });
@@ -76,15 +78,9 @@ test('idioma: inglés y portugués para la interfaz, con fechas de su región', 
     await expect(page.locator('.sidebar [data-nav="home"] .label')).toHaveText('Inicio');
 });
 
-test('calendario .ics, compartir, nota rápida y presentación', async ({ page }) => {
+test('compartir, nota rápida y presentación', async ({ page }) => {
     await openApp(page);
-    await goTo(page, 'emission');
-    const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="export-ics"]')]);
-    const ics = require('fs').readFileSync(await download.path(), 'utf8');
-    expect(ics).toContain('SUMMARY:🎬 The Untamed');
-    expect((ics.match(/BEGIN:VEVENT/g) || []).length).toBe(3); // las 3 en curso con día de emisión
-
-    await page.evaluate(() => { navigateTo('books'); });
+    await goTo(page, 'books');
     await page.locator('#booksGrid .card').first().hover();
     await page.locator('#booksGrid .card').first().locator('[data-act="quick-note"]').click({ force: true });
     await page.fill('#quickNoteText', 'Idea rápida');
@@ -106,7 +102,7 @@ test('calendario .ics, compartir, nota rápida y presentación', async ({ page }
 
 test('sugerencias en la ficha y aviso de obras sin valorar', async ({ page }) => {
     await openApp(page);
-    await page.evaluate(() => { const w = getWorkById('w4'); w.progress = 12; saveData(); openDetail('w4'); });
+    await page.evaluate(() => { const w = getWorkById('w4'); w.progress = 471; w.status = 'leyendo'; saveData(); openDetail('w4'); });
     const sugg = page.locator('#detailPanel .smart-sugg', { hasText: 'Ya llegaste al final' });
     await expect(sugg).toBeVisible();
     await sugg.locator('[data-act="sugg-finish"]').click();
@@ -120,7 +116,7 @@ test('guardar desde otra web con el marcador abre el formulario con los datos', 
     await expect(page.locator('html[data-ready="true"]')).toHaveCount(1);
     await expect(page.locator('#workModal')).toHaveClass(/active/);
     await expect(page.locator('#f_title')).toHaveValue('Lore Olympus | WEBTOON'.replace(/\s*\|\s*WEBTOON/i, ''));
-    await expect(page.locator('#workTypeTabs .seg-btn.active')).toHaveAttribute('data-type', 'manhwa');
+    await expect(page.locator('#workTypeTabs .seg-btn.active')).toHaveAttribute('data-type', 'book');
 });
 
 test('plantillas de colecciones y favicon con avisos', async ({ page }) => {

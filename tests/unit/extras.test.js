@@ -94,9 +94,9 @@ describe('idiomas y marcador', () => {
         assert.equal(i18n.detectLang('pt'), 'pt');
         assert.ok(i18n.I18N_ROWS.every(r => r.length === 3 && r.every(Boolean)));
     });
-    it('el marcador trae título, portada y tipo según la web', () => {
-        const p = play.presetFromParams(new URLSearchParams('titulo=The%20Untamed%20%7C%20Netflix%20Official%20Site&imagen=https%3A%2F%2Fx%2Fp.jpg&enlace=https%3A%2F%2Fwww.netflix.com%2Ftitle%2F1'));
-        assert.deepEqual(p, { type: 'series', preset: { title: 'The Untamed', image: 'https://x/p.jpg', synopsis: 'Guardado desde www.netflix.com' } });
+    it('el marcador trae título y portada', () => {
+        const p = play.presetFromParams(new URLSearchParams('titulo=Dune%20%7C%20Goodreads&imagen=https%3A%2F%2Fx%2Fp.jpg&enlace=https%3A%2F%2Fwww.goodreads.com%2Fbook%2F1'));
+        assert.deepEqual(p, { type: 'book', preset: { title: 'Dune', image: 'https://x/p.jpg', synopsis: 'Guardado desde www.goodreads.com' } });
         assert.equal(play.presetFromParams(new URLSearchParams('titulo=Lore&enlace=https://www.webtoons.com/x&imagen=javascript:1')).preset.image, undefined);
         global.location = { protocol: 'https:', origin: 'https://ejemplo.github.io', pathname: '/y/' };
         assert.match(decodeURIComponent(play.clipperBookmarklet()), /^javascript:.*https:\/\/ejemplo.github.io\/y\/\?accion=agregar/);

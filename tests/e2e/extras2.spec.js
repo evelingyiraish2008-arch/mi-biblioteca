@@ -9,34 +9,22 @@ async function openFilters(page, bar) {
 
 test('filtro por país: aparece con bandera y cantidad, filtra y se guarda en las vistas', async ({ page }) => {
     const errors = await openApp(page);
-    await goTo(page, 'series');
-    await openFilters(page, 'seriesFilterBar');
-    const sel = page.locator('#seriesCountryFilter');
+    await page.evaluate(() => { getWorkById('w1').country = 'China'; getWorkById('w2').country = 'Estados Unidos'; getWorkById('w3').country = 'China'; saveData(); refreshView(); });
+    await goTo(page, 'books');
+    await openFilters(page, 'booksFilterBar');
+    const sel = page.locator('#booksCountryFilter');
     const labels = await sel.locator('option').allTextContents();
     expect(labels[0]).toContain('País: todos');
-    expect(labels.join('|')).toMatch(/🇹🇭 Tailandia \(1\)/);
-    expect(labels.join('|')).toMatch(/🇰🇷 Corea del Sur \(1\)/);
-    await sel.selectOption('tailandia');
-    await expect(page.locator('#seriesGrid .card')).toHaveCount(1);
-    await expect(page.locator('#seriesGrid')).toContainText('Only Friends');
-    // Anime: otro filtro con sus propios países
-    await goTo(page, 'anime');
-    await openFilters(page, 'animeFilterBar');
-    await expect(page.locator('#animeCountryFilter option')).toContainText(['🌍 País: todos', '🇯🇵 Japón (2)']);
-    await page.locator('#animeCountryFilter').selectOption('japon');
-    await expect(page.locator('#animeGrid .card')).toHaveCount(2);
-    // Solo BL
-    await goTo(page, 'bl');
-    await openFilters(page, 'blFilterBar');
-    await page.locator('#blCountryFilter').selectOption('corea del sur');
-    await expect(page.locator('#blGrid')).toContainText('Semantic Error');
-    await expect(page.locator('#blGrid')).not.toContainText('Only Friends');
+    expect(labels.join('|')).toMatch(/🇨🇳 China \(2\)/);
+    await sel.selectOption('china');
+    await expect(page.locator('#booksGrid .card')).toHaveCount(2);
+    await expect(page.locator('#booksGrid')).not.toContainText('El Nombre del Viento');
     // Una vista guardada recuerda el país
-    page.once('dialog', d => d.accept('BL de Corea'));
-    await page.click('[data-saved-views="bl"] [data-act="view-save"]');
-    await page.locator('#blCountryFilter').selectOption('all');
-    await page.click('[data-saved-views="bl"] [data-act="view-apply"]');
-    await expect(page.locator('#blCountryFilter')).toHaveValue('corea del sur');
+    page.once('dialog', d => d.accept('Libros de China'));
+    await page.click('[data-saved-views="books"] [data-act="view-save"]');
+    await sel.selectOption('all');
+    await page.click('[data-saved-views="books"] [data-act="view-apply"]');
+    await expect(sel).toHaveValue('china');
     expect(errors).toEqual([]);
 });
 
@@ -48,7 +36,7 @@ test('el formulario de libros y manhwas también tiene País', async ({ page }) 
 
 test('etiquetas: sugerencias detalladas, autocompletar y todas por grupos', async ({ page }) => {
     const errors = await openApp(page);
-    await page.evaluate(() => openWorkModal('series'));
+    await page.evaluate(() => openWorkModal('book'));
     await page.locator('#f_bl, [data-field="bl"]').first().check().catch(() => {});
     await page.fill('[data-field="country"]', 'Tailandia');
     await page.fill('#f_tags', 'BL, ');
@@ -79,9 +67,10 @@ test('sinopsis en español: Rellenar datos la traduce, el botón del formulario 
         asked.push(q);
         route.fulfill({ json: { responseStatus: 200, responseData: { translatedText: 'Dos jóvenes se enamoran en la universidad.' } } });
     });
-    await page.route('https://api.tvmaze.com/search/**', route => route.fulfill({ json: [{ show: { id: 5, name: 'Love Class', premiered: '2022-01-01', summary: '<p>Two young men fall in love while they study at the university for the world.</p>', genres: ['Drama'] } }] }));
-    await page.route('https://api.tvmaze.com/shows/**', route => route.fulfill({ json: { _embedded: { episodes: [], cast: [] } } }));
-    await page.evaluate(() => openWorkModal('series'));
+    await page.route('https://www.googleapis.com/**', route => route.fulfill({ json: {} }));
+    await page.route('https://openlibrary.org/search.json**', route => route.fulfill({ json: { docs: [{ key: '/works/OL5W', title: 'Love Class', first_publish_year: 2022, subject: ['Drama'] }] } }));
+    await page.route('https://openlibrary.org/works/**', route => route.fulfill({ json: { description: 'Two young men fall in love while they study at the university for the world.' } }));
+    await page.evaluate(() => openWorkModal('book'));
     await page.fill('#f_title', 'Love Class');
     await page.click('[data-act="meta-search"]');
     await expect(page.locator('#metaTranslate')).toBeChecked();
@@ -99,43 +88,23 @@ test('sinopsis en español: Rellenar datos la traduce, el botón del formulario 
     await page.click('[data-act="synopsis-translate"]');
     await expect(page.locator('[data-field="synopsis"]')).toHaveValue('Dos jóvenes se enamoran en la universidad.');
     // En la ficha de una obra guardada (con deshacer)
-    await page.evaluate(() => { closeModal('workModal', { force: true }); const w = appData.works.find(x => x.id === 'w5'); w.synopsis = 'Sorcerers fight curses that are born from the world and the people.'; saveData(); openDetail('w5'); });
+    await page.evaluate(() => { closeModal('workModal', { force: true }); const w = appData.works.find(x => x.id === 'w4'); w.synopsis = 'Sorcerers fight curses that are born from the world and the people.'; saveData(); openDetail('w4'); });
     await page.locator('#detailPanel [data-act="work-translate"]').click();
-    await expect(page.locator('#toastStack')).toContainText('Sinopsis traducida');
-    const w5 = (await stored(page)).works.find(x => x.id === 'w5');
-    expect(w5.synopsis).toBe('Dos jóvenes se enamoran en la universidad.');
-    expect(w5.synopsisOriginal).toContain('Sorcerers');
+    await expect.poll(async () => (await stored(page)).works.find(x => x.id === 'w4').synopsis).toBe('Dos jóvenes se enamoran en la universidad.');
+    const w4 = (await stored(page)).works.find(x => x.id === 'w4');
+    expect(w4.synopsis).toBe('Dos jóvenes se enamoran en la universidad.');
+    expect(w4.synopsisOriginal).toContain('Sorcerers');
     expect(errors).toEqual([]);
 });
 
 test('si la traducción falla, se queda la sinopsis original y se avisa', async ({ page }) => {
     await openApp(page);
     await page.route('https://api.mymemory.translated.net/**', route => route.fulfill({ json: { responseStatus: 200, responseData: { translatedText: 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY' } } }));
-    await page.evaluate(() => openWorkModal('series'));
+    await page.evaluate(() => openWorkModal('book'));
     await page.fill('[data-field="synopsis"]', 'Two young men fall in love while they study at the university for the world.');
     await page.click('[data-act="synopsis-translate"]');
     await expect(page.locator('#toastStack')).toContainText('No pude traducirla');
     await expect(page.locator('[data-field="synopsis"]')).toHaveValue(/Two young men/);
-});
-
-test('rellenar datos trae un reparto más amplio y la dirección (con Wikidata cuando la fuente no la da)', async ({ page }) => {
-    const errors = await openApp(page);
-    await page.route('https://api.tvmaze.com/search/**', route => route.fulfill({ json: [{ show: { id: 7, name: 'Gran Reparto', premiered: '2023-01-01', genres: ['Drama'], summary: '<p>Una historia con mucho reparto para todos los que la ven en casa.</p>' } }] }));
-    await page.route('https://api.tvmaze.com/shows/**', route => route.fulfill({ json: { _embedded: { episodes: [], cast: Array.from({ length: 12 }, (_, i) => ({ person: { name: 'Actor ' + (i + 1) }, character: { name: 'Pers ' + (i + 1) } })) } } }));
-    await page.route(/wikidata\.org/, route => {
-        const u = route.request().url();
-        route.fulfill({ json: u.includes('wbsearchentities') ? { search: [{ id: 'Q2', label: 'Gran Reparto', description: 'serie de televisión de 2023', match: { text: 'Gran Reparto' } }] }
-            : u.includes('props=claims') ? { entities: { Q2: { claims: { P57: [{ mainsnak: { datavalue: { value: { id: 'Q10' } } } }] } } } }
-            : { entities: { Q10: { labels: { en: { value: 'Jojo Tichakorn' } } } } } });
-    });
-    await page.evaluate(() => openWorkModal('series'));
-    await page.fill('#f_title', 'Gran Reparto');
-    await page.click('[data-act="meta-search"]');
-    await page.locator('#sheetBody .meta-result').first().click();
-    await expect(page.locator('[data-field="actors"]')).toHaveValue(/Actor 1, .*Actor 10$/);
-    expect((await page.locator('[data-field="actors"]').inputValue()).split(', ')).toHaveLength(10);
-    await expect(page.locator('[data-field="directors"]')).toHaveValue('Jojo Tichakorn');
-    expect(errors).toEqual([]);
 });
 
 test('buscador de imágenes: Openverse y Commons recientes aportan fotos más actuales sin salir de la app', async ({ page }) => {
@@ -161,34 +130,26 @@ test('buscador de imágenes: Openverse y Commons recientes aportan fotos más ac
     expect(errors).toEqual([]);
 });
 
-test('rellenar por el título trae más detalles (se ven en el formulario y en la ficha) y la ficha ofrece Volver a ver', async ({ page }) => {
+test('rellenar por el título trae más detalles (se ven en el formulario) y la ficha ofrece Volver a leer', async ({ page }) => {
     const errors = await openApp(page);
-    await page.route('https://api.tvmaze.com/search/**', route => route.fulfill({ json: [{ show: { id: 8, name: 'Detalles Test', premiered: '2023-01-01', status: 'Ended', averageRuntime: 50, language: 'Thai', rating: { average: 7.64 }, officialSite: 'https://oficial.test/serie', genres: ['Drama'], summary: '<p>Una historia con muchos detalles para todos los que la ven en casa.</p>' } }] }));
-    await page.route('https://api.tvmaze.com/shows/**', route => route.fulfill({ json: { _embedded: { episodes: [], cast: [] } } }));
-    await page.route(/wikidata\.org/, route => route.fulfill({ json: {} }));
-    await page.evaluate(() => openWorkModal('series'));
+    await page.route('https://www.googleapis.com/**', route => route.fulfill({ json: {} }));
+    await page.route('https://openlibrary.org/search.json**', route => route.fulfill({ json: { docs: [{ key: '/works/OL8W', title: 'Detalles Test', first_publish_year: 2023, publisher: ['Planeta'], language: ['spa'], number_of_pages_median: 300, subject: ['Drama'] }] } }));
+    await page.route('https://openlibrary.org/works/**', route => route.fulfill({ json: { description: 'Una historia con muchos detalles para todos los que la leen en casa.' } }));
+    await page.evaluate(() => openWorkModal('book'));
     await expect(page.locator('#moreDetails')).not.toHaveAttribute('open', '');
     await page.fill('#f_title', 'Detalles Test');
     await page.click('[data-act="meta-search"]');
     await page.locator('#sheetBody .meta-result').first().click();
     await expect(page.locator('#moreDetails')).toHaveAttribute('open', '');
-    await expect(page.locator('[data-field="airStatus"]')).toHaveValue('Finalizada');
-    await expect(page.locator('[data-field="runtime"]')).toHaveValue('50');
-    await expect(page.locator('[data-field="language"]')).toHaveValue('Tailandés');
-    await expect(page.locator('[data-field="score"]')).toHaveValue('7.6');
-    await expect(page.locator('[data-field="officialUrl"]')).toHaveValue('https://oficial.test/serie');
-    await page.fill('[data-field="altTitle"]', 'เรื่องทดสอบ');
+    await expect(page.locator('[data-field="language"]')).toHaveValue('Español');
+    await expect(page.locator('[data-field="publisher"]')).toHaveValue('Planeta');
+    await page.fill('[data-field="altTitle"]', 'Título alternativo');
     await page.locator('#f_status').selectOption('terminado');
     await page.click('#workSaveBtn');
     const w = (await stored(page)).works.find(x => x.title === 'Detalles Test');
-    expect([w.airStatus, w.runtime, w.language, w.score, w.altTitle]).toEqual(['Finalizada', 50, 'Tailandés', 7.6, 'เรื่องทดสอบ']);
+    expect([w.language, w.publisher, w.altTitle, w.pages]).toEqual(['Español', 'Planeta', 'Título alternativo', 300]);
     await page.evaluate(id => openDetail(id), w.id);
-    const facts = page.locator('#detailPanel .kv');
-    await expect(facts).toContainText('Estado de emisión');
-    await expect(facts).toContainText('50 min por episodio');
-    await expect(facts).toContainText('★ 7.6/10');
-    await expect(facts.locator('a[href="https://oficial.test/serie"]')).toHaveAttribute('rel', /noopener/);
-    // Terminada: botón visible para volver a verla
+    // Terminado: botón visible para volver a leerlo
     await page.locator('#detailPanel [data-act="reread-start"]').first().click();
     await expect(page.locator('#toastStack')).toContainText('2ª vez');
     await expect(page.locator('#detailPanel .detail-actions [data-act="reread-finish"]')).toBeVisible();

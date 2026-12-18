@@ -331,7 +331,7 @@ function presetFromParams(params) {
     const image = safeUrl(params.get('imagen'));
     const link = safeUrl(params.get('enlace'));
     const host = link ? new URL(link).hostname : '';
-    const type = /webtoon|tapas|lezhin|mangadex/.test(host) ? 'manhwa' : /crunchyroll|myanimelist|anilist/.test(host) ? 'anime' : /goodreads|casadellibro|amazon|books\.google/.test(host) ? 'book' : /netflix|viki|primevideo|disney|imdb|mydramalist/.test(host) ? 'series' : 'book';
+    const type = 'book';
     return { type, preset: { ...(title ? { title } : {}), ...(image ? { image } : {}), ...(link ? { synopsis: `Guardado desde ${host}` } : {}) } };
 }
 
